@@ -214,11 +214,9 @@ int main(int argc, char **argv)
             int       pmin = 0x7FFFFFFF, pmax = -0x7FFFFFFF;
             int       n, first;
 
-            /* 与 main.c 的取种子方式保持逐位一致：同一 seed 下
+            /* 与 main.c 共用同一取种子函数：同一 (seed,cat,idx) 下
              * 模型自检与向量导出看到的是同一批输入。 */
-            if (cat == CAT_RESET)      vec_seed(seed + (uint64_t)idx * 7919u);
-            else if (cat == CAT_CONT)  vec_seed(seed + 1000003u);
-            else                       vec_seed(seed + (uint64_t)cat * 100003u);
+            vec_seed_task(seed, cat, idx);
 
             vec_make(cat, idx, &in);
             attn_fixed(&cfg, &in, &out);

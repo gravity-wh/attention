@@ -25,6 +25,12 @@ const char *cat_name(cat_t c);
 /* 复位生成器到指定 seed（确定性） */
 void vec_seed(uint64_t seed);
 
+/* 每类每任务一个独立种子流：base = seed + cat*100003 + idx*7919。
+ * 100003 与 7919 互素，cat<6、idx<200 时 (cat,idx) 到 seed 的映射无碰撞，
+ * 保证六类 × 每个任务互不相同；dumpvec.c 与 main.c 共用这一处，
+ * 同一 (seed,cat,idx) 下模型自检与向量导出看到的是同一批输入。 */
+void vec_seed_task(uint64_t seed, cat_t c, int idx);
+
 /* 生成第 idx 个任务（idx 用于在同一类内产生不同样本） */
 void vec_make(cat_t c, int idx, mat_in_t *out);
 

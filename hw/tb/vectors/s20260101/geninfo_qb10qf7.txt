@@ -1,5 +1,5 @@
-generated = 2026-10-29T20:03:28+08:00
-host      = LAPTOP-3O3VAI1N
-gcc       = gcc.exe (conda-forge gcc 15.2.0-20) 15.2.0
+generated = 2026-11-19T05:33:42+0800
+host      = localnode
+gcc       = gcc (GCC) 4.8.5 20150623 (Red Hat 4.8.5-44)
 mode      = smoke
 cfg       = qb10qf7

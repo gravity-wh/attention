@@ -111,7 +111,7 @@ static void run_category(const attn_cfg_t *cfg, cat_t cat, uint64_t seed, cat_st
             double    rmse, ae, pd;
             int       fbad, bdiff;
 
-            vec_seed(seed + (uint64_t)i * 7919u);
+            vec_seed_task(seed, cat, i);
             vec_make(cat, i, &in);
 
             attn_fixed(cfg, &in, &a);
@@ -127,13 +127,13 @@ static void run_category(const attn_cfg_t *cfg, cat_t cat, uint64_t seed, cat_st
 
     if (cat == CAT_CONT) {
         /* 连续 n 个任务，不复位，每个都要和"单独跑"的结果逐位一致 */
-        vec_seed(seed + 1000003u);
         for (i = 0; i < n; i++) {
             mat_in_t  in;
             mat_out_t chain, solo;
             double    rmse, ae, pd;
             int       fbad, bdiff;
 
+            vec_seed_task(seed, cat, i);
             vec_make(cat, i, &in);
             attn_fixed(cfg, &in, &chain);      /* 在"脏"状态下算 */
             attn_reset();
@@ -146,12 +146,12 @@ static void run_category(const attn_cfg_t *cfg, cat_t cat, uint64_t seed, cat_st
         return;
     }
 
-    vec_seed(seed + (uint64_t)cat * 100003u);
     for (i = 0; i < n; i++) {
         mat_in_t in;
         double   rmse, ae, pd;
         int      fbad;
 
+        vec_seed_task(seed, cat, i);
         vec_make(cat, i, &in);
         eval_one(cfg, &in, &rmse, &ae, &fbad, &pd);
         bump(st, rmse, ae, fbad, 0, pd);

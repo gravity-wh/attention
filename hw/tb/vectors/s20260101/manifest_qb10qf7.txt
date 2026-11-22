@@ -18,12 +18,12 @@ random_1         random            65534    65537
 zero_0           all-zero          65536    65536
 zero_1           all-zero          65536    65536
 extreme_0        extreme           65533    65538
-extreme_1        extreme           65533    65538
+extreme_1        extreme           65533    65539
 cancel_0         cancellation      65536    65536
 cancel_1         cancellation      65535    65537
-reset_0          reset-recover     65534    65537
-reset_1          reset-recover     65534    65537
-cont_0           consecutive       65535    65538
-cont_1           consecutive       65535    65538
+reset_0          reset-recover     65533    65538
+reset_1          reset-recover     65534    65538
+cont_0           consecutive       65534    65538
+cont_1           consecutive       65534    65538
 #
 # 任务总数: 12

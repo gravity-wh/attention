@@ -64,6 +64,11 @@ void vec_seed(uint64_t seed)
     for (int i = 0; i < 16; i++) (void)rng_next();
 }
 
+void vec_seed_task(uint64_t seed, cat_t c, int idx)
+{
+    vec_seed(seed + (uint64_t)c * 100003u + (uint64_t)idx * 7919u);
+}
+
 int cat_runs(cat_t c)
 {
     switch (c) {
