@@ -78,4 +78,11 @@ model/attn_dumpvec --check "$SEED" "$OUT" "$MODE" "$QB" "$QF" "$LUT" || {
     exit 1
 }
 
+# 写内容哈希：测试集版本 = seed + sha256，报告表 1 的「测试集版本及随机种子」用。
+# 用 python hashlib（本工程已依赖），Windows / Linux 都能跑；PY 可由 make 覆盖。
+${PY:-python3} flow/sim/hashvec.py write "$OUT" || {
+    echo "✗ 向量哈希写入失败"
+    exit 1
+}
+
 echo "[vec] → $OUT  ($(ls "$OUT" | wc -l) 个文件)"

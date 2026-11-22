@@ -47,6 +47,8 @@ FLIST   := rtl/$(VARIANT)/filelist.f
 TOP     := $(top_$(VARIANT))
 CLOCK   := $(clock_$(VARIANT))
 VECDIR  := tb/vectors/s$(SEED)
+# 向量目录后缀：smoke 无后缀，full 带 _full（与 genvec.sh / run.sh 同一套命名）
+VECSUF  := $(if $(filter full,$(MODE)),_full,)
 
 # 数值格式：从 config/variants.mk 按方案取，绝不在脚本里另写一份默认值。
 # CFGTAG 同时决定三处：C 模型导出哪个黄金值、RTL 编译时的 Q_BITS/Q_FRAC、
@@ -56,14 +58,14 @@ QF      := $(qf_$(VARIANT))
 LUT     := $(lut_$(VARIANT))
 CFGTAG  := qb$(QB)qf$(QF)
 
-export VARIANT TAG SEED RUN FLIST TOP CLOCK PVT MODE CAT N VERBOSE QB QF LUT CFGTAG
+export VARIANT TAG SEED RUN FLIST TOP CLOCK PVT MODE CAT N VERBOSE QB QF LUT CFGTAG PY
 
 # 综合相关的变量也导出：run_syn.sh / syn.tcl 只从环境读，不自己解释 config。
 export PDK CORNER SYN_LIB SYN_LEF SYN_DRIVE_CELL SYN_LOAD_PF \
        SYN_CLK_UNCERT_PCT SYN_IO_DELAY_PCT SYN_TOGGLE_RATE SYN_STATIC_PROB \
        SYN_CPUS SYN_PHYS
 
-.PHONY: all help check model modeltest err vec vecfsck vecfsck1 cfgof sim regress flowtest unit unitall lint syn synall pair pairall power pdkcheck env collect table manifest preflight clean
+.PHONY: all help check model modeltest err vec vecfsck vecfsck1 vechash cfgof sim regress flowtest unit unitall lint syn synall pair pairall power pdkcheck env collect table table1 manifest preflight clean
 
 # 说明：这里刻意不用 shell 循环做变量间接引用——
 #       某些 Windows 环境下长命令行里的非 ASCII 会被截断，导致引号失配。
@@ -76,6 +78,7 @@ help:
 	@echo "  make err     SEED=...                误差基线 -> results/error_baseline.txt"
 	@echo "  make vec     SEED=... MODE=smoke|full VARIANT=<v>  黄金模型导出 RTL 向量"
 	@echo "  make vecfsck  SEED=...               回读校验：向量是否仍与模型一致"
+	@echo "  make vechash  SEED=...               校验向量内容哈希（测试集版本）"
 	@echo "  make flowtest                        自检流程本身（不需要 RTL）"
 	@echo "  make unit     VARIANT=<v>            四个数值件的单元穷举对拍"
 	@echo "  make unitall                         所有方案的单元对拍（验参数化）"
@@ -91,6 +94,7 @@ help:
 	@echo "  make env                             采集环境清单 -> runs/env/ENV.md（工具版本/PDK文件/license）"
 	@echo "  make collect                         汇总 runs/ -> results/metrics.csv"
 	@echo "  make table                           生成报告用 markdown 表格"
+	@echo "  make table1                          生成表 1（功能与精度验证）"
 	@echo "  make manifest VARIANT=<v> TAG=<t>    写本次运行的可复现清单"
 	@echo "  make clean                           清掉运行产物（保留 runs/ 里的报告）"
 	@echo "-- variants ---------------------------------------------------"
@@ -145,6 +149,10 @@ cfgof:
 
 vecfsck1:
 	bash flow/sim/genvec.sh $(SEED) $(MODE) check
+
+# 校验向量内容哈希（轻量完整性检查，与 vecfsck 的模型重算互补）
+vechash:
+	$(PY) flow/sim/hashvec.py check tb/vectors/s$(SEED)$(VECSUF)
 
 # 流程自检：不需要任何 RTL，验证 tb / 驱动 / 判据 / 退出码这条链路
 flowtest:
@@ -332,6 +340,11 @@ table:
 	PYTHONIOENCODING=utf-8 $(PY) flow/collect/make_table.py results/metrics.csv $(TABLE_PDK) > $(TABLE_OUT)
 	@echo "-> $(TABLE_OUT)"
 
+# 表 1（功能与精度验证）：summary.csv 的六类明细 + INFO.txt 的 seed/hash
+table1:
+	PYTHONIOENCODING=utf-8 $(PY) flow/collect/make_table1.py runs/ results/table1.md
+	@echo "-> results/table1.md"
+
 # ---------------- 5. 可复现清单 ----------------
 # commit 的取法有三档，按顺序退：
 #   1) git rev-parse —— 在 NAS 工作区里跑当然有；
@@ -346,6 +359,7 @@ manifest: check
 	  echo "top      : $(TOP)"; \
 	  echo "tag      : $(TAG)"; \
 	  echo "seed     : $(SEED)"; \
+	  echo "vec_sha256: $$($(PY) flow/sim/hashvec.py total tb/vectors/s$(SEED)$(VECSUF) 2>/dev/null || echo NO-VEC-HASH)"; \
 	  echo "clock    : $(CLOCK) MHz"; \
 	  echo "pvt      : $(PVT)"; \
 	  echo "pdk      : $(PDK)"; \

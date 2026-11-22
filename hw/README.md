@@ -19,7 +19,7 @@
 | `tb/cov/` | 覆盖点定义、覆盖率合并脚本 | 覆盖率数据库产物 |
 | `flow/` | 仿真/综合/汇总脚本 | 手敲命令的临时脚本 |
 | `flow/synth/` | Genus 综合：`syn.tcl` + `run_syn.sh`（预检/SDC/解析/面积体检）+ `parse_syn.py` | 直接手敲 genus |
-| `flow/collect/` | `collect.py`（runs/ → `results/metrics.csv`）、`make_table.py`（→ 报告表 2/表 3） | 人眼抄 `runs/` 里的数字 |
+| `flow/collect/` | `collect.py`（runs/ → `results/metrics.csv`）、`make_table.py`（→ 报告表 2/表 3）、`make_table1.py`（→ 报告表 1） | 人眼抄 `runs/` 里的数字 |
 | `config/variants.mk` | 方案注册表 + 每方案数值格式 QB/QF/LUT（唯一真源） | 别处再写一份方案清单 |
 | `config/pdk.mk` | 工艺库/角/PVT/驱动单元/负载/活动率（综合的唯一真源） | 在 syn 脚本里写死库路径 |
 | `runs/` | 每次运行的产物（**不进版本库**） | 源码 |
@@ -125,6 +125,11 @@ module top_varB `ATTN_TOP_PORTS;
 清单同样按格式分文件：`manifest_<cfg>.txt` 记 seed、定点配置、任务清单、每行的 Σp 偏差；
 `geninfo_<cfg>.txt` 记生成环境（时间、主机、编译器）。两者分开是为了让主清单**只含
 确定性内容** —— 同一 seed 重跑在 git 里是零 diff，而"谁在哪台机器上生成的"也查得到。
+
+`vectors.sha256` 记整个测试集的**内容哈希**（每文件一行 + 末尾 TOTAL），由 `flow/sim/hashvec.py`
+生成、`make vec` 自动写入、`make vechash` 回读校验。报告表 1 的「测试集版本及随机种子」
+= `seed + TOTAL 前 12 位`，`make manifest` 把 TOTAL 写进 `INFO.txt`。这样"测试集版本"
+不靠口头描述，而是一串可逐字节校验的哈希 —— 换 seed 或改向量都瞒不过它。
 
 `cat` 取 `random / zero / extreme / cancel / reset / cont` 六个短名。
 
