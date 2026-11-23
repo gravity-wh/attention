@@ -23,7 +23,11 @@
 %%%%%%%%%%%%%%%%%%
 
 %%%%-----设置字体-----%%%%
-\setsansfont[Path=fonts/]{Helvetica}
+% 必须显式给出 Bold/Italic 文件名：字体族名是自定义的 "Helvetica"（非系统已装字体），
+% 只写 \setsansfont{Helvetica} 时 fontspec 找不到 TU/Helvetica/b/n，
+% 所有拉丁加粗会静默退化成常规体——封面标题、表格里的 \textbf 数字都会「没变粗」。
+\setsansfont[Path=fonts/,BoldFont=Helvetica-Bold.ttf,ItalicFont=Helvetica-Oblique.ttf,
+             BoldItalicFont=Helvetica-BoldOblique.ttf]{Helvetica.ttf}
 \setCJKmainfont[Path=C:/Windows/Fonts/,BoldFont=simhei.ttf,ItalicFont=simkai.ttf]{simsun.ttc}
 \setCJKsansfont[Path=C:/Windows/Fonts/,BoldFont=msyhbd.ttc,AutoFakeBold=2]{msyh.ttc}
 \setCJKmonofont[Path=C:/Windows/Fonts/]{simfang.ttf}
@@ -35,6 +39,27 @@
 \definecolor{cB}{RGB}{46,104,72}
 \definecolor{cS}{RGB}{186,118,36}
 \definecolor{cW}{RGB}{150,60,48}
+
+%%%%----全局排版：正式片子不显示导航符号；数据强调只用一种颜色----%%%%
+\setbeamertemplate{navigation symbols}{}
+% 语义强调：\win 只标「这一页最好的那个数」，一页不超过 3 处
+\newcommand{\win}[1]{\textbf{\color{cW}#1}}
+% 次要说明 / 口径注脚
+\newcommand{\dimx}[1]{\textcolor{black!58}{#1}}
+% 目录页「成绩单」小方块：标签 + 大号数字
+\newcommand{\statbox}[2]{%
+  \fcolorbox{black!15}{black!4}{%
+    \parbox[c][1.12cm][c]{2.62cm}{\centering\scriptsize #1\\[0.4mm]{\large\bfseries\color{cW}#2}}}}
+% 约束页的等高三框：高度写死，长句不会漏到框外压住下面的表
+% （v2 起「三条约束」页已删，本宏暂时没有使用者；留着，要恢复那页时直接用）
+\newcommand{\constraintbox}[2]{%
+  \fcolorbox{black!16}{black!3}{%
+    \parbox[c][2.30cm][t]{90pt}{%
+      \raggedright\scriptsize\textbf{#1}\par\vspace{0.8mm}#2}}}
+% 目录用的圆角编号徽标（保证不依赖字体里的 ①②③ 字形）
+\newcommand{\secnum}[1]{%
+  \tikz[baseline=(c.base)]{\node[circle,draw=cB!65,fill=cB!10,inner sep=0.6pt,
+    minimum size=4.4mm,font=\scriptsize\bfseries,text=cB!85](c){#1};}}
 
 \tikzset{
   blk/.style={draw=black!40,fill=white,rounded corners=1.2pt,align=center,inner sep=3pt},
@@ -61,7 +86,9 @@
 \beamertemplateballitem
 
 %%%%----首页信息----%%%%
-\title[16$\times$16 注意力模块]{16$\times$16 Transformer 注意力模块\\[0.5mm]的定点化与行融合实现}
+% 乘号用文本字符 ×（Helvetica 自带 U+00D7）。原来写 $\times$ 会走 CMSY 数学符号字体，
+% 在封面与每页页脚的 "16×16" 里混进一个衬线符号，是全片「字体不统一」最显眼的一处。
+\title[16×16 注意力模块]{\textbf{16×16 Transformer 注意力模块\\[0.5mm]定点化与行融合实现}}
 \subtitle{\fontsize{9pt}{13pt}\selectfont \textbf{数字集成电路设计 · 2026 秋 · 题目一}}
 \author[汪涵\quad 黄昌文\quad 许心怡\quad 郭丰硕]{汪涵\quad 黄昌文\quad 许心怡\quad 郭丰硕}
 \institute[SEU]{东南大学 \; 集成电路学院}
@@ -75,16 +102,52 @@
 \end{frame}
 
 %%%% ============ 目录 ============
-\begin{frame}
+\begin{frame}[t]
 \frametitle{\textbf{目录}}
-\textbf{\tableofcontents}
+\footnotesize
+\begin{columns}[T,onlytextwidth]
+  \column{.38\textwidth}
+  \vspace{1mm}
+  % 不用 \tableofcontents：默认样式是六行纯文字，信息量与观感都不够
+  \begin{tabular}{@{}c@{\hspace{2.6mm}}l@{}}
+    \secnum{1} & {\normalsize\bfseries 团队分工} \\[1.5mm]
+    \secnum{2} & {\normalsize\bfseries 设计与实现} \\[1.5mm]
+    \secnum{3} & {\normalsize\bfseries 验证} \\[1.5mm]
+    \secnum{4} & {\normalsize\bfseries 结果与效率} \\[1.5mm]
+    \secnum{5} & {\normalsize\bfseries 结论} \\
+  \end{tabular}
+  \column{.58\textwidth}
+  \vspace{1mm}
+  \begin{block}{\footnotesize 三种实现的主要工作}
+    \scriptsize
+    \begin{enumerate}
+      \item \textbf{ref}（统一参考实现）：单 MAC 串行、$Q_B=16$、$S/P$ 全矩阵存储，
+            作为 $A_0$、$D_0$、$E_0$ 的基准；
+      \item \textbf{varA}（位宽 + 并行）：定点收到 10 bit，4 lane 三级流水，
+            点积 16 拍压到 4 拍，时延 2.88×；
+      \item \textbf{varB}（行融合）：$S/P$ 全矩阵改成 16 深行缓冲，
+            面积 2.33×、能耗 11.99×。
+    \end{enumerate}
+  \end{block}
+\end{columns}
+\vfill
+% 底部：把三个比值做成「成绩单」条，进场就先给结论
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.2mm}}c@{\hspace{2.2mm}}c@{\hspace{2.2mm}}c@{}}
+  \statbox{面积 $A_0/A$}{2.33} & \statbox{时延 $D_0/D$}{4.76} &
+  \statbox{能耗 $E_0/E$}{11.99} & \statbox{RMSE}{0.0025} \\
+\end{tabular}
+\end{center}
+\vspace{0.5mm}
+{\scriptsize\raggedright 瓶颈是\textbf{存储}不是算力：把 $S/P$ 全矩阵删成 16 深行缓冲，
+面积与能耗两笔收益都在这里，而位宽与 lane 数一位没动；精度另有 RMSE 限 $0.06$、实测余量 24 倍。\par}
 \end{frame}
 
 %%%% ============ 1 分工 ============
 \section[分工]{团队分工}
 
 \begin{frame}[t]
-\frametitle{\textbf{四个工作包：一条依赖链，不是四份独立的活}}
+\frametitle{\textbf{任务分工与流程划分}}
 \footnotesize
 \begin{center}
 \fitbox{%
@@ -94,20 +157,20 @@
   \midrule
   P1 \; 算法与数值 & 汪涵 \quad 266900 &
     \shortstack[l]{架构对比 \;·\; $QK^{\top}$／$PV$ \;·\; Softmax \;·\; 位宽与舍入\\
-                   模型数值契约 \;·\; 引用更正}\\[1.2mm]
+                   模型数值契约 \;·\; 引用更正}\\[0.7mm]
   P2 \; 集成与流水 & 黄昌文 \quad 266909 &
     \shortstack[l]{顶层 FSM \;·\; 行融合 \;·\; A／B／C 三级 \;·\; erow bank\\
-                   B--C 反压 \;·\; 流式输出}\\[1.2mm]
+                   B--C 反压 \;·\; 流式输出}\\[0.7mm]
   P3 \; 验证与复现 & 许心怡 \quad 269873 &
     \shortstack[l]{六类激励 \;·\; reset／cont \;·\; 向量独立性 \;·\; Table~1 原料\\
-                   回归／哈希／manifest}\\[1.2mm]
+                   回归／哈希／manifest}\\[0.7mm]
   P4 \; PPA 与报告 & 郭丰硕 \quad 266617 &
     \shortstack[l]{$D$／$E$ 口径 \;·\; 综合／功耗／P\&R \;·\; Table~2／3\\
                    claim ledger \;·\; PPT／贡献表 \;·\; TA}\\
   \bottomrule
 \end{tabular}}
 \end{center}
-\vspace{0.5mm}
+\vspace{-0.5mm}
 \begin{center}
 \begin{tikzpicture}[node distance=3mm,font=\scriptsize]
   \node[hdr,minimum width=2.15cm,minimum height=0.6cm] (p1) {P1 \; 契约};
@@ -123,166 +186,26 @@
 \begin{columns}[t,onlytextwidth]
   \column{.322\textwidth}
   \scriptsize
-  \textbf{契约先行}\; P1 出 \texttt{attn\_model.h}／\texttt{attn\_pkg.sv} 后 P2 才动 RTL；
+  \textbf{接口契约先行}\; P1 出 \texttt{attn\_model.h}／\texttt{attn\_pkg.sv} 后 P2 才动 RTL；
   契约一改，P3 必须重出全集向量。
   \column{.322\textwidth}
   \scriptsize
-  \textbf{判据只由 P3 宣布}\; 谁都不能自己说「过了」；
+  \textbf{判据的唯一发布方}\; 谁都不能自己说「过了」；
   改造自测脚本等于改造判据。
   \column{.322\textwidth}
   \scriptsize
-  \textbf{数字只从 P4 出}\; 每个数都要能顺 TAG 追回 \texttt{runs/}；
+  \textbf{数据的唯一出口}\; 每个数都要能顺 TAG 追回 \texttt{runs/}；
   $D$ 含不含装载由 P4 定一次。
 \end{columns}
 \end{frame}
 
-%%%% ============ 2 约束 ============
-\section[约束]{题目与约束}
-
-\begin{frame}[t]
-\frametitle{\textbf{题目：三条互相拉扯的约束}}
-\begin{columns}[t,onlytextwidth]
-  \column{.325\textwidth}
-  \scriptsize
-  \begin{block}{\textbf{\scriptsize ① 数值上必须「对」}}
-    输出对 float64 的 RMSE $\le0.06$、单元素 $\le0.20$，还要与\textbf{自己的}软件模型逐位一致。
-    前者管「算得准」，后者管「算得和你说的一样」。
-  \end{block}
-  \column{.325\textwidth}
-  \scriptsize
-  \begin{block}{\textbf{\scriptsize ② 结构上必须「比」}}
-    $\ge2$ 套实现 $+$ 一组单变量对照。40 分的效率项不是绝对值，是\textbf{相对统一参考实现的改善}。
-  \end{block}
-  \column{.325\textwidth}
-  \scriptsize
-  \begin{block}{\textbf{\scriptsize ③ 口径上必须「同」}}
-    同工艺、同工具、同工艺角、同电压温度、同驱动负载。这条决定了\textbf{三套实现必须能被同一份 tb 驱动}。
-  \end{block}
-\end{columns}
-\vspace{1mm}
-\scriptsize
-\begin{center}
-\fitbox{%
-\begin{tabular}{llc}
-  \toprule
-  项目 & 要求 & 性质 \\
-  \midrule
-  矩阵规模 & Q/K/V/Y 均 $16\times16$ & 锁死 \\
-  I/O 格式 & FP16（IEEE 754 binary16） & 锁死 \\
-  输入范围 & $[-2,2]$ 内有限值 & 锁死 \\
-  Softmax & 按行，16 行 $\times$ 16 列 & 锁死 \\
-  内部格式 & 浮点／定点／混合，位宽自定 & \textbf{自主} \\
-  \midrule
-  单帧 RMSE & $\le 0.06$，即尺度 2 的 3\% & 硬判据 \\
-  最大绝对误差 & $\le 0.20$，即尺度 2 的 10\% & 硬判据 \\
-  逐位一致 & 与自己软件模型 0 元素不同 & 硬判据 \\
-  方案数量 & $\ge 2$，并隔离 $\ge 1$ 个主要变量 & 硬判据 \\
-  \bottomrule
-\end{tabular}}
-\end{center}
-\end{frame}
-
-\begin{frame}[t]
-\frametitle{\textbf{评分结构把「工程组织」也算进了分}}
-\footnotesize
-\begin{center}
-\fitbox{%
-\begin{tabular}{lcp{5.4cm}}
-  \toprule
-  项目 & 分值 & 它实际要求你留下什么 \\
-  \midrule
-  功能与验证 & 30 & 自检测试平台 $+$ 六类回归记录 \\
-  理论与自主设计 & 20 & 位宽从哪来、结构为什么这么选 \\
-  报告与复现 & 10 & 每个数字能顺着 TAG 追回日志 \\
-  \textbf{综合效率} & \textbf{40} & 三套实现 $+$ 同一套约束 $+$ 成对测量 \\
-  \bottomrule
-\end{tabular}}
-\end{center}
-\vspace{1mm}
-\begin{block}{\textbf{\footnotesize 由此得到的第一条设计原则}}
-  \footnotesize
-  不要把三套实现写成三份代码。\;\textbf{接口共享 $\to$ 数据通路尽量共享 $\to$ 只有编排逻辑各占一坑}。
-  这样「其余条件一致」不是靠人守着，而是\textbf{结构上不可能不一致}。
-\end{block}
-\vspace{0.5mm}
-\footnotesize
-代价也在这里：改一次 \texttt{core/} 三套同时变，所以任何改动都必须重跑六类回归——后面「两条优化落地」正好用上这条。
-\end{frame}
-
-%%%% ============ 3 设计与实现 ============
+%%%% ============ 2 设计与实现 ============
+% v2：按评审意见删去原「题目：三条互相拉扯的约束」与「评分结构…」两页，
+% 该节因此没有内容，节标题一并去掉（否则导航栏会留一个空节、目录也要多一行）。
 \section[设计]{设计与实现}
 
 \begin{frame}[t]
-\frametitle{\textbf{计算结构：谁在等谁}}
-\footnotesize
-\[
-  Y=\mathrm{Softmax}\!\left(\frac{QK^{\top}}{4}\right)V,\qquad Q,K,V,Y\in\mathbb{R}^{16\times16}
-\]
-\vspace{-2mm}
-\begin{center}
-\fitbox{%
-\begin{tabular}{lcl}
-  \toprule
-  阶段 & 依赖关系 & 可并行度 \\
-  \midrule
-  $S=QK^{\top}$ & 256 个\textbf{互相独立}的 16 点积 & 任意并行 \\
-  Softmax（按行） & 行内 max／求和是\textbf{归约} & 行间独立，行内串行 \\
-  $Y=PV$ & 依赖整行 $p$ 才能开始 & 与上两段\textbf{严格串行} \\
-  \bottomrule
-\end{tabular}}
-\end{center}
-\vspace{1mm}
-\begin{columns}[t,onlytextwidth]
-  \column{.52\textwidth}
-  \scriptsize
-  \textbf{并行度的天花板被「行」卡住}：最多 16 行并行，再多也没有独立的活可干。
-  这也是脉动阵列在这道题里不划算的原因——它擅长二维大矩阵的复用，
-  而这里每元素只有 \textbf{1 次乘加}，装载／排空会吃掉全部收益。
-  \vspace{1mm}
-
-  \textbf{存储账（$Q_B=10$ 定点）}：$q,k,v$ 各 $256\times10$，共 7\,680 bit；
-  $S$ 若保留全矩阵要 $256\times22=5\,632$ bit，只留一行则 $16\times22=352$ bit。
-  \column{.45\textwidth}
-  \scriptsize
-  \begin{block}{\textbf{\scriptsize 主要瓶颈}}
-    三套实现的面积里 \textbf{62\,\%~64\,\% 是触发器阵列}，功耗差异也基本等于触发器数量比。
-    这是一道\textbf{存储受限}的题，不是算力受限——想省面积，第一优先级是省寄存器。
-  \end{block}
-\end{columns}
-\end{frame}
-
-\begin{frame}[t]
-\frametitle{\textbf{结构选择：为什么停在 4 lane}}
-\footnotesize
-\begin{center}
-\fitbox{%
-\begin{tabular}{lcccl}
-  \toprule
-  结构 & 乘法器 & $QK^{\top}$ 拍数 & 面积量级 & 主要问题 \\
-  \midrule
-  串行乘累加 & 1 & 4\,096 & $1\times$ & 无并行，即「不优化的定义」 \\
-  \textbf{4 lane 并行点积} & 4 & \textbf{1\,024} & $\approx4\times$ & 复用只有 16 次，4 路刚好摊平 \\
-  $16\times16$ 脉动阵列 & 256 & 256 & $\approx256\times$ & 装载 768 拍是计算 256 拍的 3 倍 \\
-  \bottomrule
-\end{tabular}}
-\end{center}
-\vspace{1mm}
-\begin{columns}[t,onlytextwidth]
-  \column{.47\textwidth}
-  \scriptsize
-  \textbf{脉动阵列为什么不行}\;阵列利用率 $\approx 256/(768+256+16)\approx 25\%$：
-  一次任务只有 256 个输出，装载与排空主导总时间；它换来的吞吐这道题用不上。
-  \column{.50\textwidth}
-  \scriptsize
-  \textbf{选 4 lane 的三条理由}\;
-  ① 每元素 1 次乘加，复用深度只有 16；
-  ② 把点积从 16 拍压到 4 拍，且\textbf{不加深逻辑级数}（三方案 Fmax 几乎相同）；
-  ③ 面积只涨 14\%——因为位宽从 16 降到 10，乘法器本身小了 61\%。
-\end{columns}
-\end{frame}
-
-\begin{frame}[t]
-\frametitle{\textbf{总体路线：单向依赖，逐层收口}}
+\frametitle{\textbf{总体路线}}
 \centering
 \begin{tikzpicture}[node distance=3mm,font=\scriptsize]
   \node[hdr,minimum width=10.1cm,minimum height=0.8cm] (l1)
@@ -311,7 +234,46 @@
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{数值契约：位宽是怎么推出来的}}
+\frametitle{\textbf{计算结构：瓶颈分析}}
+\footnotesize
+\[
+  Y=\mathrm{Softmax}\!\left(\frac{QK^{\top}}{4}\right)V,\qquad Q,K,V,Y\in\mathbb{R}^{16\times16}
+\]
+\vspace{-2mm}
+\begin{center}
+\fitbox{%
+\begin{tabular}{lcl}
+  \toprule
+  阶段 & 依赖关系 & 可并行度 \\
+  \midrule
+  $S=QK^{\top}$ & 256 个\textbf{互相独立}的 16 点积 & 任意并行 \\
+  Softmax（按行） & 行内 max／求和是\textbf{归约} & 行间独立，行内串行 \\
+  $Y=PV$ & 依赖整行 $p$ 才能开始 & 与上两段\textbf{严格串行} \\
+  \bottomrule
+\end{tabular}}
+\end{center}
+\vspace{1mm}
+\begin{columns}[t,onlytextwidth]
+  \column{.52\textwidth}
+  \scriptsize
+  \textbf{并行度的行级上限}：最多 16 行并行，再多也没有独立的活可干。
+  这也是脉动阵列在这道题里不划算的原因——它擅长二维大矩阵的复用，
+  而这里每元素只有 \textbf{1 次乘加}，装载／排空会吃掉全部收益。
+  \vspace{1mm}
+
+  \textbf{存储开销（$Q_B=10$ 定点）}：$q,k,v$ 各 $256\times10$，共 7\,680 bit；
+  $S$ 若保留全矩阵要 $256\times22=5\,632$ bit，只留一行则 $16\times22=352$ bit。
+  \column{.45\textwidth}
+  \scriptsize
+  \begin{block}{\textbf{\scriptsize 存储受限特征}}
+    三套实现的面积里 \textbf{62\,\%~64\,\% 是触发器阵列}，功耗差异也基本等于触发器数量比。
+    这是一道\textbf{存储受限}的题，不是算力受限——想省面积，第一优先级是省寄存器。
+  \end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{\textbf{数值格式与位宽设计}}
 \begin{columns}[t,onlytextwidth]
   \column{.42\textwidth}
   \scriptsize
@@ -334,7 +296,7 @@
   \end{center}
   \column{.55\textwidth}
   \scriptsize
-  \textbf{唯一的放大关系}
+  \textbf{误差放大链路}
   \[
     \delta(Q,K)\;\to\;\delta S\;\to\;\frac{\delta p}{p}\approx\delta S\;\to\;\delta Y
   \]
@@ -345,7 +307,7 @@
   {\tiny $q,k,v$ 取 $\pm4$ 是留 1 bit 幅度余量；$e,p$ 必须 17 位（$1.0=65536$）；$PV$ 紧界 $2^{25}$ 留 16 倍。}
 \end{columns}
 \vspace{1mm}
-\begin{block}{\textbf{\scriptsize 主动放弃的一件事}}
+\begin{block}{\textbf{\scriptsize 未采用的数值策略}}
   \scriptsize
   全套流水线只有\textbf{三次}尺度转换，全是 2 的幂或常量乘，\textbf{不做} per-tensor／per-row 动态缩放：
   输入范围已知，动态缩放省不出位宽，只多控制与舍入点。这一条要写进「自主设计」——它是主动放弃，不是遗漏。
@@ -353,7 +315,7 @@
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{10 bit 是选出来的，不是判据逼出来的}}
+\frametitle{\textbf{位宽设计的权衡}}
 \begin{columns}[t,onlytextwidth]
   \column{.44\textwidth}
   \scriptsize
@@ -377,44 +339,95 @@
   表中为九类激励的\textbf{最坏值}；$q_b$ 固定 16 以免饱和。}
   \column{.53\textwidth}
   \scriptsize
-  \textbf{三条读数}
+  \textbf{位宽扫描结果}
   \begin{itemize}
     \item 曲线在 $q_f\le9$ 段严格每 bit 降 2 倍 $\Rightarrow$ 误差模型与实测一致，可以据此选点；
     \item $q_f\ge10$ 段压平到 FP16 输出舍入地板（$\approx2\times10^{-4}$），再加位宽没有收益；
     \item \textbf{8 bit 的标称值 0.0195 其实能过}，但相干叠加会放大 3\textasciitilde5 倍 $\to$ 0.098，\textbf{超限}。
   \end{itemize}
   \vspace{0.5mm}
-  \begin{block}{\textbf{\scriptsize 选 10 bit 的真实理由}}
+  \begin{block}{\textbf{\scriptsize 10 bit 位宽的选取依据}}
     \scriptsize
     $10\,\text{bit}\times5=0.020$，留 \textbf{3 倍}安全垫；而乘法器面积近似随 $Q_B^2$ 缩放，
     $16\to10$ 降到 \textbf{39\%}。精度换面积这笔交易在 24 倍余量下站得住。
   \end{block}
 \end{columns}
+\vfill
+% 把「选点」压成一行可背诵的账：位宽再涨一位的边际收益在 10 bit 处拐弯
+\begin{center}
+\fitbox{%
+\begin{tabular}{lcccl}
+  \toprule
+  候选位宽 & 乘法器面积 & 最坏 RMSE & 相对限值余量 & 判定 \\
+  \midrule
+  8 bit  & $\approx25\%$ & 0.0195 & 相干叠加后 $0.098>0.06$ & 超限 \\
+  \textbf{10 bit} & \textbf{39\%} & \textbf{0.0040} & \textbf{15 倍} & \textbf{选用} \\
+  12 bit & $\approx56\%$ & 0.0009 & 67 倍（过剩） & 白付面积 \\
+  \bottomrule
+\end{tabular}}
+\end{center}
+\vspace{-0.5mm}
+{\tiny\dimx{「相对限值余量」= 判据 0.06 $\div$ 实测最坏 RMSE；面积一列以 16 bit 乘法器为 1.0。}}
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{Softmax：三处改动，一处比一处便宜}}
+\frametitle{\textbf{并行度与微架构选型}}
+\footnotesize
+{\renewcommand{\arraystretch}{1.5}
+\begin{center}
+\fitbox{%
+\begin{tabular}{lcccl}
+  \toprule
+  结构 & 乘法器 & $QK^{\top}$ 拍数 & 面积量级 & 主要问题 \\
+  \midrule
+  串行乘累加 & 1 & 4\,096 & 1× & 无并行，即「不优化的定义」 \\
+  \textbf{4 lane 并行点积} & 4 & \textbf{1\,024} & ≈4× & 复用只有 16 次，4 路刚好摊平 \\
+  16×16 脉动阵列 & 256 & 256 & ≈256× & 装载 768 拍是计算 256 拍的 3 倍 \\
+  \bottomrule
+\end{tabular}}
+\end{center}}
+\vspace{2mm}
+\begin{columns}[t,onlytextwidth]
+  \column{.47\textwidth}
+  \scriptsize
+  \textbf{脉动阵列的适用性分析}\;阵列利用率 $\approx 256/(768+256+16)\approx 25\%$：
+  一次任务只有 256 个输出，装载与排空主导总时间；它换来的吞吐这道题用不上。
+  \column{.50\textwidth}
+  \scriptsize
+  \textbf{4 lane 结构的选择依据}\;
+  ① 每元素 1 次乘加，复用深度只有 16；
+  ② 把点积从 16 拍压到 4 拍，且\textbf{不加深逻辑级数}（三方案 Fmax 几乎相同）；
+  ③ 面积只涨 14\%——因为上一节把位宽从 16 收到 10，乘法器本身小了 61\%。
+\end{columns}
+\vspace{4.5mm}
+\parbox{0.95\textwidth}{\scriptsize\raggedright
+  4 路把点积从 16 拍压到 4 拍，面积只多 14\%；再往上，面积按倍数涨、拍数按分之一的速率降，
+  投入产出比迅速变差。\textbf{真正的下一步不在加 lane}——瓶颈已经转移到存储与编排。}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{\textbf{Softmax 优化：三项结构改动}}
 \footnotesize
 \textbf{① 换成 2 的幂分解，表就只用覆盖一个区间。}\;
 $e^{-d}=2^{-d\log_2 e}=2^{-n-f}=2^{-n}\cdot2^{-f}$，$n\in\mathbb{Z}_{\ge0}$、$f\in[0,1)$。
 $n$ 的部分是\textbf{一次桶形移位}（零成本），$f$ 的部分只需覆盖 $[0,1)$，
 于是 \textbf{16 项 LUT $+$ 线性插值}就够，实测插值最大相对误差 $6.9\times10^{-5}$，等于白送。
-\vspace{1.5mm}
+\vspace{3.2mm}
 
 \textbf{② 每行一次倒数，替代 16 次除法。}\;
 $R=\mathrm{round}(2^{40}/T)$ 每行只做一次，再 $p_i=(e_i\cdot R+2^{23})\gg24$。
 除法器从 16 个降到 1 个，其余是乘法器（本来就有）；实测每行 $\sum p$ 对 65536 的偏差 $\le5$ LSB。
-\vspace{1.5mm}
+\vspace{3.2mm}
 
 \textbf{③ $n\ge16$ 直接置零。}\;
 此时 $2^{-16}$ 已低于 $p$ 的一个 LSB，置零不损失可表示信息，还省掉移位器位宽；
 同时保证 $d$ 再大也不溢出——\textbf{所以 exp 里不需要饱和保护}。
-\vspace{1.5mm}
+\vspace{3.2mm}
 
 代价：\texttt{u\_exp} 12.5\,k\,$\mu$m$^2$、\texttt{u\_rcp} 1.8\,k\,$\mu$m$^2$，合计约占总面积的 \textbf{3.8\%}
 ——\textbf{它几乎不占面积，却独占关键路径}，这就决定了下一步该改什么。
-\vspace{1mm}
-\begin{block}{\textbf{\footnotesize 一个被推翻的直觉}}
+\vspace{2.5mm}
+\begin{block}{\textbf{\footnotesize 假设与实测的偏差}}
   \footnotesize
   曾以为「把 LUT 从 16 段缩到 4 段能省面积」：实测只省 $<1$\,k\,$\mu$m$^2$，而误差涨 4 倍。
   在这个设计里 softmax 不是面积问题，是\textbf{周期结构 $+$ 关键路径}问题。
@@ -422,8 +435,11 @@ $R=\mathrm{round}(2^{40}/T)$ 每行只做一次，再 $p_i=(e_i\cdot R+2^{23})\g
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{关键路径不在乘法器上，在 softmax 的算术链上}}
+\frametitle{\textbf{关键路径分析}}
 \centering
+% v6：流程图原贴着标题（标题底 y=37.6、图顶 y=48.7，只隔 11 pt），
+% 而图注到底下正文却空 44 pt。前推 5 mm、后收 5 mm，图整体下移而正文位置不变。
+\par\vspace{5mm}
 \begin{tikzpicture}[font=\tiny,node distance=1.0mm]
   \node[blk,minimum width=1.5cm,minimum height=0.72cm] (a) {取 $S$\\{\tiny 256:1 mux}};
   \node[blk,right=of a,minimum width=1.2cm,minimum height=0.72cm] (b) {$d=m-S$\\{\tiny 23b 减法}};
@@ -436,22 +452,31 @@ $R=\mathrm{round}(2^{40}/T)$ 每行只做一次，再 $p_i=(e_i\cdot R+2^{23})\g
   \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f,f/g,g/h} \draw[arr] (\u) -- (\v);
   \node[below=1mm of c,font=\tiny,text=cW!90] {434 cell / 1.28 mW};
 \end{tikzpicture}
-\vspace{2.5mm}
+\vspace{1.5mm}
+% v5 排版：原稿把总结句单独放在页面底部通栏，左栏在 y=146 就结束、右栏到 y=197，
+% 中间空出一个 L 形洞，同时总结句下方又剩 47 pt。把总结句并入左栏，
+% 两栏落地高度基本齐平。注意 \column 之后仍是水平模式，必须先 \par 再 \vspace，
+% 否则 5 mm 会插在首段第一行之后，把段落劈成 1 行 + 2 行。
 \begin{columns}[t,onlytextwidth]
   \column{.45\textwidth}
+  \par\vspace{5mm}
   \scriptsize
   \textbf{三方案的关键路径都穿过这里}：ref 9\,449\,ps、varA 与 varB 9\,195\,ps，
   Fmax 106\textasciitilde109\,MHz。$QK^{\top}$ 与 $P\cdot V$ 的 4 路乘加\textbf{都不在这条路上}。
-  \vspace{1mm}
+  \vspace{3.5mm}
 
   所以提高并行度没有牺牲频率——它提高的是「每拍处理几个元素」，不是「每拍逻辑多深」。
+  \vspace{3.5mm}
+
+  这是一次\textbf{改表示而不是改电路}的操作：周期一拍不变，模型改一行、向量重生成，
+  收益却同时落在面积、功耗和时序三处。
   \column{.52\textwidth}
   \scriptsize
-  \begin{block}{\textbf{\scriptsize 改表示，而不是改电路}}
+  \begin{block}{\textbf{\scriptsize 指数域表示变换}}
     $k'=\mathrm{RNE}(k\cdot\log_2 e\cdot2^{Q_F})$，则 $S'=QK'^{\top}/4=\log_2 e\cdot S$，
     而 $d'$ 本身就是 $t$。乘树与紧跟的 RNE 对齐\textbf{整段消失}，LUT／插值／倒数／$P\cdot V$ 一行不动。
   \end{block}
-  \vspace{-0.5mm}
+  \vspace{4mm}
   \fitbox{%
   \begin{tabular}{@{}ll@{}}
     预估 & 9.4\,ns $\to$ 6.3\textasciitilde6.8\,ns（Fmax $+40\%$）\\
@@ -460,14 +485,10 @@ $R=\mathrm{round}(2^{40}/T)$ 每行只做一次，再 $p_i=(e_i\cdot R+2^{23})\g
     状态 & 模型自验通过、RTL 已改，\textbf{待 VCS 回归}\\
   \end{tabular}}
 \end{columns}
-\vspace{1.5mm}
-\parbox{0.95\textwidth}{\scriptsize\raggedright
-  这是一次\textbf{改表示而不是改电路}的操作：周期一拍不变，模型改一行、向量重生成，
-  收益却同时落在面积、功耗和时序三处。}
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{三套实现，一份契约}}
+\frametitle{\textbf{统一接口下的实现一致性}}
 \centering
 \begin{tikzpicture}[node distance=3mm,font=\scriptsize]
   \node[hdr,minimum width=10cm,minimum height=0.55cm] (p)
@@ -511,7 +532,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{时序：同一把尺子下的三条带}}
+\frametitle{\textbf{时序结果分析}}
 \centering
 \begin{tikzpicture}[x=0.00080cm,y=0.78cm,font=\scriptsize]
   % ref
@@ -545,7 +566,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   % 比例参考
   \draw[dashed,black!45] (10433,0.05) -- (10433,3.20);
   \draw[dashed,cB!75]    (2191,0.05)  -- (2191,3.20);
-  \node[above=0.3mm,font=\tiny,text=cB!90] at (2191,3.20) {$4.76\times$};
+  \node[above=0.3mm,font=\tiny,text=cB!90] at (2191,3.20) {4.76×};
 \end{tikzpicture}
 \vspace{1mm}
 \footnotesize
@@ -567,11 +588,11 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{varB 的关键：80 拍刚好平衡}}
+\frametitle{\textbf{行流水级间配平与存储开销}}
 \begin{columns}[t,onlytextwidth]
   \column{.50\textwidth}
   \scriptsize
-  \begin{block}{\textbf{\scriptsize A 级与 C 级等长}}
+  \begin{block}{\textbf{\scriptsize A/C 流水级配平}}
     \begin{tabular}{ll}
       A 级 & $QK^{\top}$ 64 拍 $+$ exp 16 拍 $=80$\\
       C 级 & 归一 16 拍 $+$ $P\cdot V$ 64 拍 $=80$\\
@@ -603,7 +624,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   后者约 8\,192 个 mux2，面积和触发器本身相当。}
 \end{columns}
 \vspace{1mm}
-\begin{block}{\textbf{\scriptsize 一句话}}
+\begin{block}{\textbf{\scriptsize 行融合的数据流特征}}
   \scriptsize
   行融合改的是\textbf{数据流形态}，不是并行度：算完一行 $S$ 立刻做 softmax 并加权，不落 $S/P$ 全矩阵。
   周期从 3\,623 降到 2\,191（$-40\%$），而 lane 数与数值格式一位没动。
@@ -614,7 +635,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \section[验证]{验证}
 
 \begin{frame}[t]
-\frametitle{\textbf{验证：一份 tb，两套判据}}
+\frametitle{\textbf{验证方法与正确性判据}}
 \centering
 \begin{tikzpicture}[font=\scriptsize,node distance=5mm]
   \node[blk,minimum width=2.6cm,minimum height=1.05cm,fill=cS!12,draw=cS!55] (v)
@@ -649,7 +670,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{六类激励：616 例，0 失配}}
+\frametitle{\textbf{测试向量覆盖与验证结果}}
 \footnotesize
 \begin{center}
 \fitbox{%
@@ -703,13 +724,13 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \footnotesize
 \begin{center}
 \fitbox{%
-\begin{tabular}{lccccccc}
+\begin{tabular}{lrrrrrrr}
   \toprule
   方案 & 面积 $A$ ($\mu$m$^2$) & 单元 & 触发器 & 周期数 & $D$ ($\mu$s) & $P$ (mW) & $E$ (nJ) \\
   \midrule
   ref  & 171\,005 & 57\,690 & 25\,357 & 10\,433 & 104.33 & 40.55 & 4\,230.2 \\
   varA & 149\,528 & 52\,180 & 21\,384 & 3\,623  & 36.23  & 39.14 & 1\,418.1 \\
-  varB & \textbf{73\,297} & \textbf{27\,069} & \textbf{9\,411} & \textbf{2\,191} & \textbf{21.91} & \textbf{16.10} & \textbf{352.7} \\
+  varB & \win{73\,297} & \win{27\,069} & \win{9\,411} & \win{2\,191} & \win{21.91} & \win{16.10} & \win{352.7} \\
   \bottomrule
 \end{tabular}}
 \end{center}
@@ -717,22 +738,22 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \begin{columns}[t,onlytextwidth]
   \column{.45\textwidth}
   \scriptsize
-  \textbf{三个工艺角都收敛}
+  \textbf{三工艺角时序收敛}
   \begin{center}
-  \begin{tabular}{lccc}
+  \begin{tabular}{lrrr}
     \toprule
     方案 & tt & ss & ff \\
     \midrule
     ref  & 171.0 & 182.7 & 159.7 \\
     varA & 149.5 & 162.6 & 138.9 \\
-    varB & 73.3  & 83.0  & 67.1 \\
+    varB & \win{73.3} & \win{83.0} & \win{67.1} \\
     \bottomrule
   \end{tabular}
   \end{center}
   {\tiny 面积单位 k$\mu$m$^2$；九次综合 WNS 全部 $\ge0$（最差 $+0.005$\,ns）。}
   \column{.52\textwidth}
   \scriptsize
-  \textbf{口径必须带上}（每题都会被追问）
+  \textbf{测量口径说明}（每题都会被追问）
   \begin{itemize}
     \item 面积是\textbf{纯标准单元面积}：不含布线、时钟树、IO；未用 SRAM 宏，两种面积口径下数字相同；
     \item 功耗是\textbf{固定活动率下的静态估计}，不是 VCD 反标仿真；
@@ -742,7 +763,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{相对改善：面积 2.3 倍，能耗 12 倍}}
+\frametitle{\textbf{综合效率评估}}
 \footnotesize
 \begin{center}
 \fitbox{%
@@ -752,24 +773,24 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   \midrule
   ref  & 1.00 & 1.00 & 1.00 & 1.00 \\
   varA & 1.14 & 2.88 & 2.98 & 2.14 \\
-  varB & \textbf{2.33} & \textbf{4.76} & \textbf{11.99} & \textbf{5.10} \\
+  varB & \win{2.33} & \win{4.76} & \win{11.99} & \win{5.10} \\
   \bottomrule
 \end{tabular}}
 \end{center}
-\vspace{1mm}
+\vspace{0.5mm}
 \begin{columns}[t,onlytextwidth]
   \column{.50\textwidth}
   \scriptsize
-  \textbf{为什么面积只差 2 倍、能耗差 12 倍}
+  \textbf{面积与能耗改善幅度的差异}
 
   面积只反映「\textbf{同时存在多少硬件}」，不反映「\textbf{用了多少个周期}」。
-  varB 同时赢在功耗（$2.53\times$）与周期数（$4.76\times$）上，两个因子相乘才有 12 倍。
+  varB 同时赢在功耗（2.53×）与周期数（4.76×）上，两个因子相乘才有 12 倍。
   \vspace{1mm}
 
   所以「varB 省一半面积」是\textbf{低估}，「省一个数量级的能量」才是它的卖点。
   \column{.47\textwidth}
   \scriptsize
-  \textbf{varA 只小胜，不能说成「接近一半」}
+  \textbf{varA 改善幅度的准确表述}
 
   $A_0/A=1.14$：三个角上 varA 面积都是 ref 的 0.87\textasciitilde0.89，同一量级。
   它的价值不在面积，而在\textbf{周期数 2.88 倍}——用 14\% 的面积换 2.9 倍的吞吐。
@@ -777,12 +798,33 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 
   {\tiny $J$ 本报告定义为三项改善的几何平均（题面未给公式），仅为把三个维度压成一个数。}
 \end{columns}
+\vfill
+\begin{center}
+{\tiny \textcolor{cA!75}{$\blacksquare$}\,varA（上）\qquad
+       \textcolor{cB!75}{$\blacksquare$}\,varB（下）\qquad
+       \dimx{虚线 = 统一参考实现基准 1.0；条形长度 = 改善倍数}}
+\end{center}
+\vspace{-2.5mm}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize,x=0.52cm,y=1cm]
+  \draw[black!30] (0,-1.72) -- (0,0.40);
+  \draw[black!45,dashed] (1,-1.72) -- (1,0.40);
+  \foreach \y/\lab/\va/\vb in {0/面积/1.14/2.33,-0.75/时延/2.88/4.76,-1.5/能耗/2.98/11.99}{%
+    \node[lab,anchor=east] at (-0.18,\y) {\lab};
+    \fill[cA!40,draw=cA!75] (0,\y+0.05) rectangle (\va,\y+0.29);
+    \node[lab,anchor=west] at (\va,\y+0.17) {\va×};
+    \fill[cB!40,draw=cB!75] (0,\y-0.29) rectangle (\vb,\y-0.05);
+    \node[lab,anchor=west] at (\vb,\y-0.17) {\vb×};
+  }
+\end{tikzpicture}
+\end{center}
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{对照实验：哪一条归因是干净的}}
+\frametitle{\textbf{单变量对照与归因分析}}
 \footnotesize
 \begin{center}
+{\renewcommand{\arraystretch}{1.4}
 \fitbox{%
 \begin{tabular}{lcccc c}
   \toprule
@@ -792,10 +834,10 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   varA $\to$ varB & \textbf{只改存储策略} & 2.04 & 1.65 & 4.02 & \textbf{能} \\
   位宽单扫 & 16 $\to$ 12 $\to$ 10 $\to$ 8 bit & \multicolumn{3}{c}{面积 100／56／39／25\,\%} & \textbf{能} \\
   \bottomrule
-\end{tabular}}
+\end{tabular}}}
 \end{center}
 \vspace{1mm}
-\begin{block}{\textbf{\scriptsize 把最容易出错的那条说清楚}}
+\begin{block}{\textbf{\scriptsize 归因边界与常见误读}}
   \scriptsize
   ref$\to$varA 同时改了\textbf{三个}变量，所以 1.14 倍不能归给并行度：那 4\,608 个触发器\textbf{全部来自位宽}，
   并行化本身反而净增了 528 个（双缓冲＋掩码）。正确说法是
@@ -806,7 +848,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \begin{columns}[t,onlytextwidth]
   \column{.49\textwidth}
   \scriptsize
-  \textbf{varA$\to$varB 的收益拆两半}：触发器 $21\,384\to9\,411$（$-11\,973$ 个），
+  \textbf{收益构成分解}：触发器 $21\,384\to9\,411$（$-11\,973$ 个），
   读多路器 $256:1\to16:1$。后者面积和触发器本身相当，最容易被漏掉。
   \column{.48\textwidth}
   \scriptsize
@@ -815,18 +857,18 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \end{frame}
 
 \begin{frame}[t]
-\frametitle{\textbf{面积解剖：62\,\% 是触发器，不是乘法器}}
+\frametitle{\textbf{面积构成分析}}
 \begin{columns}[t,onlytextwidth]
   \column{.48\textwidth}
   \scriptsize
   \begin{center}
-  \begin{tabular}{lcc}
+  \begin{tabular}{lrr}
     \toprule
     方案 & 面积 ($\mu$m$^2$) & 触发器 \\
     \midrule
     ref  & 171\,005 & 25\,357 \\
     varA & 149\,528 & 21\,384 \\
-    varB & 73\,297  & 9\,411 \\
+    varB & \win{73\,297} & \win{9\,411} \\
     \bottomrule
   \end{tabular}
   \end{center}
@@ -834,12 +876,12 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   {\tiny 数组占触发器 80.8\,\%（ref）与 95.7\,\%（varB）；触发器占单元面积 62\textasciitilde64\,\%（GPDK045 逐单元实测）。}
   \vspace{1.5mm}
 
-  \textbf{所以想省面积，第一优先级是省寄存器。}\;
+  \textbf{面积优化的首要目标：寄存器}\;
   三个乘法器实例（\texttt{u\_exp}、\texttt{mul\_118\_59}、\texttt{u\_quant}）加起来只占 11\% 的功耗；
-  功耗差异 $2.39\times$ 也基本等于触发器数量比 $2.18\times$。
+  功耗差异 2.39× 也基本等于触发器数量比 2.18×。
   \column{.49\textwidth}
   \scriptsize
-  \begin{block}{\textbf{\scriptsize ref 的 25\,357 个触发器从哪来}}
+  \begin{block}{\textbf{\scriptsize 参考实现的触发器构成}}
     \begin{tabular}{lr}
       $q,k,v$ & 7\,680 \\
       $S$ 全矩阵 & 5\,632 \\
@@ -847,18 +889,30 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
       其余（行缓冲/控制） & 7\,693 \\
     \end{tabular}
   \end{block}
-  \begin{block}{\textbf{\scriptsize 余额还剩多少}}
+  \begin{block}{\textbf{\scriptsize 可优化余量分析}}
     varB 的 9\,411 个里 \textbf{7\,680 是 $q/k/v$ 底座}——三个矩阵必须同时在片，除非允许重新装载。
     面积上限被它锁死，所以 varB 只赢 2.33 倍，而不是更多。
   \end{block}
 \end{columns}
+\vfill
+\begin{center}
+\fitbox{%
+\begin{tabular}{lrrr}
+  \toprule
+  方案 & 触发器 & 其中 $q/k/v$ 底座 & 可动余量 \\
+  \midrule
+  ref  & 25\,357 & 7\,680 & 17\,677 \\
+  varB & \win{9\,411} & 7\,680 & \win{1\,731} \\
+  \bottomrule
+\end{tabular}}
+\end{center}
 \end{frame}
 
 %%%% ============ 6 结论 ============
 \section[结论]{结论}
 
 \begin{frame}[t]
-\frametitle{\textbf{四条取舍，两个项目边界}}
+\frametitle{\textbf{设计权衡与研究局限}}
 \footnotesize
 \begin{center}
 \fitbox{%
@@ -867,8 +921,8 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   维度 & 做法 & 拿到什么 & 付了什么 \\
   \midrule
   精度 & 16 $\to$ 10 bit & 乘法器面积降到 39\% & RMSE 仍留 24 倍余量 \\
-  面积 & 全矩阵 $\to$ 行融合 & 面积 $2.04\times$ & 多 272 个双缓冲触发器 \\
-  时延 & 1 $\to$ 4 lane & 周期 $2.88\times$ & 4 个乘法器，面积 $1.14\times$ \\
+  面积 & 全矩阵 $\to$ 行融合 & 面积 2.04× & 多 272 个双缓冲触发器 \\
+  时延 & 1 $\to$ 4 lane & 周期 2.88× & 4 个乘法器，面积 1.14× \\
   能耗 & 以上叠加 & $E_0/E=11.99$ & 取决于前三条组合 \\
   \bottomrule
 \end{tabular}}
@@ -877,7 +931,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \begin{columns}[t,onlytextwidth]
   \column{.50\textwidth}
   \scriptsize
-  \textbf{刻意不做的四件事}（每件都能说出理由）
+  \textbf{未采用的四项优化}（每件都能说出理由）
   \begin{itemize}
     \item 动态缩放：输入范围已知，省不出位宽；
     \item 在线 softmax：\textbf{收益与行融合重复}，不是「判据禁止」；
@@ -886,7 +940,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
   \end{itemize}
   \column{.47\textwidth}
   \scriptsize
-  \textbf{两个必须写进报告的边界}
+  \textbf{两项研究局限}
   \begin{itemize}
     \item P\&R 跑通了 floorplan$\to$CTS$\to$route$\to$qrc$\to$STA，但\textbf{不可签核}：
     tech LEF 为工具生成，且未做后布线优化（38 万个 DRC marker 中相当一部分是规则失真）；
@@ -899,20 +953,20 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
 \frametitle{\textbf{结论}}
 \footnotesize
 \begin{enumerate}
-  \item \textbf{数值主线站得住。}\;
+  \item \textbf{数值有效性：}\;
   10 bit 定点 $+$ 16 项 LUT 的 $2^{-f}$ $+$ 每行一次倒数：RMSE 0.0025（限 0.06，24 倍余量）、
   MaxAE 0.0060（限 0.20，33 倍余量），乘法器面积降到 16 bit 方案的 39\%。
 
-  \item \textbf{结构主线是「删存储」而不是「加算力」。}\;
+  \item \textbf{结构优化：存储削减}\;
   62\,\% 的面积是触发器，所以行融合（$S/P$ 全矩阵 $\to$ 16 深行缓冲）才是最大的一笔：
-  面积 $2.33\times$、能耗 $11.99\times$，而 lane 数与数值格式一位没动。
+  面积 2.33×、能耗 11.99×，而 lane 数与数值格式一位没动。
 
-  \item \textbf{口径主线让结论可复现。}\;
+  \item \textbf{口径一致性与可复现性：}\;
   三套实现共享端口契约与 \texttt{core/}，一份 tb 靠 \texttt{+define+DUT} 驱动三个 DUT；
   九次综合（三方案 $\times$ 三角）全部满足 100\,MHz，最差裕量 $+0.005$\,ns。
 \end{enumerate}
 \vspace{1mm}
-\begin{block}{\textbf{\scriptsize 下一步（按依赖排序）}}
+\begin{block}{\textbf{\scriptsize 后续工作（按依赖排序）}}
   \scriptsize
   ① 在有 EDA 的机器上跑 \texttt{fold\_l2e} 的六类回归与综合，验证关键路径 9.4\,ns $\to$ 6.3\textasciitilde6.8\,ns；
   ② 频率扫描（80／100／120／150\,MHz）画「能耗—频率」曲线；
@@ -928,7 +982,7 @@ varA 与 varB 的数值格式\textbf{完全一致}——否则差异里会同时
     \centering
     \setbeamercolor{mybox}{fg=white, bg=black!60!green}
     \begin{beamercolorbox}[wd=0.72\textwidth, rounded=true, shadow=true]{mybox}
-      \LARGE \centering 谢谢，请提问
+      \LARGE \centering 请老师批评指正！
     \end{beamercolorbox}
   \end{minipage}
 \end{center}
