@@ -1,0 +1,15 @@
+Command: /root/issue11/hw/./simv_ctrl_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 -l /root/issue10_out/ctrl_varB.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 19 00:25 2026
+[CTRL] backpressure+chatter errs=0 got=256
+[CTRL] consecutive errs=0 got=256
+[CTRL] flush_errors=0 after_flush errs=0 got=256
+[CTRL] reset_mid_stream seen=1 after_reset errs=0 got=256
+[SUMMARY] dut=top_varB backpressure_errs=0 consecutive_errs=0 flush_errs=0 after_flush_errs=0 after_reset_errs=0 sva_checks=6105 sva_fail=0 status=PASS
+$finish called from file "tb/sys/tb_attn_ctrl.sv", line 207.
+$finish at simulation time             80815000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 80815000 ps
+CPU Time:      0.250 seconds;       Data structure size:   0.0Mb
+Sat Dec 19 00:25:15 2026
