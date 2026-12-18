@@ -69,10 +69,10 @@ def build():
 
     doc.add_heading("结论", level=1)
     for t in [
-        "当前 RTL 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。接口下游如果会停，有限 FIFO 只能吸收有上限的停顿。",
-        "本分支交付参数化同步 FIFO（WIDTH/DEPTH），队头直接输出。VCS 对 DEPTH=2 和 4 各跑了定向用例与 4000 拍随机反压，带 scoreboard 与 SVA；两个深度均 PASS、errors=0。",
+        "当前 RTL 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。如果下游可能停顿，有限 FIFO 只能吸收有上限的停顿。",
+        "本分支交付参数化同步 FIFO（WIDTH/DEPTH），队头直接输出。VCS 对 DEPTH=2 和 4 运行了定向用例与 4000 拍随机反压，带 scoreboard 与 SVA；两个深度均 PASS、errors=0。",
         "深度规则：下游最多停 L 拍、上游不停时，至少需要 D ≥ L。深度 4 能吸收 4 拍突发；24 bit 宽时寄存器面积下限约 402.9 µm²（varB tt 的 0.550%，不含 mux/控制）。",
-        "若 AXI 主机可无限期反压，必须把 out_ready 传回核心或冻结 C 级；只靠 FIFO 没有有限解。存完整结果 256×24 bit 的下限约 25,005 µm²，占 varB tt 面积 34.1%，不划算。",
+        "若 AXI 主机可无限期反压，必须把 out_ready 传回核心或冻结 C 级；只靠 FIFO 没有有限解。存完整结果 256×24 bit 的下限约 25,005 µm²，占 varB tt 面积 34.1%，在该配置下代价过高。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. valid/ready 边界", level=1)
