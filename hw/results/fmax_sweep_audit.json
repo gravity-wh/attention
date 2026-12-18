@@ -1,0 +1,97 @@
+{
+  "issue": "#13",
+  "scope": "read-only summary of committed hw/results/p4-sm40-20261120; no new simulator/Innovus run",
+  "sweep": {
+    "ref": [
+      {
+        "frequency_mhz": 80,
+        "preplace_setup_wns_ns": 4.184,
+        "total_mw": 11.21849862,
+        "energy_nj": 1463.032451,
+        "coverage_pct": 99.6728
+      },
+      {
+        "frequency_mhz": 100,
+        "preplace_setup_wns_ns": 1.809,
+        "total_mw": 14.02003735,
+        "energy_nj": 1462.710497,
+        "coverage_pct": 99.6728
+      },
+      {
+        "frequency_mhz": 120,
+        "preplace_setup_wns_ns": 0.226,
+        "total_mw": 16.82023118,
+        "energy_nj": 1462.495923,
+        "coverage_pct": 99.6728
+      },
+      {
+        "frequency_mhz": 150,
+        "preplace_setup_wns_ns": -1.357,
+        "total_mw": 21.02598489,
+        "energy_nj": 1462.281093,
+        "coverage_pct": 99.6728
+      }
+    ],
+    "varB": [
+      {
+        "frequency_mhz": 80,
+        "preplace_setup_wns_ns": 4.097,
+        "total_mw": 4.4816818,
+        "energy_nj": 122.74206,
+        "coverage_pct": 98.9467
+      },
+      {
+        "frequency_mhz": 100,
+        "preplace_setup_wns_ns": 1.722,
+        "total_mw": 5.60069233,
+        "energy_nj": 122.711169,
+        "coverage_pct": 98.9467
+      },
+      {
+        "frequency_mhz": 120,
+        "preplace_setup_wns_ns": 0.139,
+        "total_mw": 6.71916536,
+        "energy_nj": 122.690575,
+        "coverage_pct": 98.9467
+      },
+      {
+        "frequency_mhz": 150,
+        "preplace_setup_wns_ns": -1.444,
+        "total_mw": 8.39905703,
+        "energy_nj": 122.669958,
+        "coverage_pct": 98.9467
+      }
+    ]
+  },
+  "derived": {
+    "ref": {
+      "crossing_bracket_mhz": [
+        120,
+        150
+      ],
+      "linear_interp_zero_slack_mhz": 124.28,
+      "period_based_estimate_mhz": 123.35
+    },
+    "varB": {
+      "crossing_bracket_mhz": [
+        120,
+        150
+      ],
+      "linear_interp_zero_slack_mhz": 122.63,
+      "period_based_estimate_mhz": 122.04
+    }
+  },
+  "postroute_varB": {
+    "ss_setup_wns_ns": -0.875,
+    "ss_setup_tns_ns": -183.698,
+    "ss_setup_violations": 582.0,
+    "ff_hold_wns_ns": -0.421,
+    "ff_hold_tns_ns": -4044.4,
+    "ff_hold_violations": 11353.0,
+    "nanoroute_drc_markers": 115649.0
+  },
+  "postroute_ref_setup_hold_wns_ns": {
+    "ss_setup": -0.699,
+    "ff_hold": -0.431
+  }
+}
