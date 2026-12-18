@@ -1,0 +1,84 @@
+{
+  "issue": "#15",
+  "current_head": "98d639309eef6fb8aebbad94a7b67e061ea67e6d",
+  "p4_reproduce_worktree_commit": "9cdb03cef13a7badc2fb8c88b0cba6bc96c4ab67",
+  "p4_inputs_match_current_head": false,
+  "p4_pnr_summary": {
+    "ref": {
+      "variant": "ref",
+      "cells": 56067,
+      "cell_area_um2": 175253.249,
+      "die_width_um": 551.74,
+      "die_height_um": 549.36,
+      "die_area_um2": 303103.886,
+      "ss_setup_wns_ns": -0.699,
+      "ss_setup_tns_ns": -2004.1,
+      "ss_setup_violations": 8470,
+      "ff_hold_wns_ns": -0.431,
+      "ff_hold_tns_ns": -10411.0,
+      "ff_hold_violations": 28408,
+      "nanoroute_drc_markers": 291435,
+      "geometry_violations_reported": 1000,
+      "geometry_limit_reached": "True",
+      "connectivity": "PASS",
+      "qrc_incomplete_nets": 0
+    },
+    "varB": {
+      "variant": "varB",
+      "cells": 27797,
+      "cell_area_um2": 75162.024,
+      "die_width_um": 362.88,
+      "die_height_um": 360.36,
+      "die_area_um2": 130767.437,
+      "ss_setup_wns_ns": -0.875,
+      "ss_setup_tns_ns": -183.698,
+      "ss_setup_violations": 582,
+      "ff_hold_wns_ns": -0.421,
+      "ff_hold_tns_ns": -4044.4,
+      "ff_hold_violations": 11353,
+      "nanoroute_drc_markers": 115649,
+      "geometry_violations_reported": 1000,
+      "geometry_limit_reached": "True",
+      "connectivity": "PASS",
+      "qrc_incomplete_nets": 0
+    }
+  },
+  "p4_pnr_file_count": 23,
+  "p4_pnr_extensions": {
+    ".csv": 1,
+    ".rpt": 12,
+    ".txt": 2,
+    ".sha256": 4,
+    ".summary": 4
+  },
+  "p4_pnr_gate_netlist_artifact_present": false,
+  "p4_physical_inputs_sha256": {
+    "ref": {
+      "derived_smic40_tech.lef": "abbe14185edea91a8223823b8012ea487c065a0acbb30558fcbaae0d6a84be45",
+      "netlist_clean.sdc": "78b570cd92e302d4caa400b259e27b9fd3f87ad59c375441e43ed2fea209d0c5",
+      "netlist.v": "2f11727bfdf132251d27a063b42e302c69a9d5048f47cd654634ebc0466ee45e"
+    },
+    "varB": {
+      "derived_smic40_tech.lef": "abbe14185edea91a8223823b8012ea487c065a0acbb30558fcbaae0d6a84be45",
+      "netlist_clean.sdc": "8464e8a3ebf18c33d8b541f1320a97cbe7ecc8fe2e3dfee9f9426a26752b7e62",
+      "netlist.v": "f1f093435e7f133a98da05c54efbfd56d6188ea81a9ed011ec61fb94da9f84da"
+    }
+  },
+  "derived_tech_lef_used": true,
+  "lef_files_in_hw": 0,
+  "host_tools": {
+    "genus": null,
+    "innovus": null,
+    "calibre": null
+  },
+  "current_vm_tools_note": "VM check: genus/innovus/calibre not found; only VCS/Verdi/SCL installed",
+  "conclusion": "BLOCKED: P4 只有 ref/varB 的 post-route 文本报告，输入来自历史 worktree 9cdb03c、使用派生 tech LEF，不是当前锁定 RTL；setup/hold 与 nanoroute DRC 仍有大量违例，且仓库没有门级网表/DEF/GDS/SDF/SPEF，当前 VM 也没有 Genus/Innovus/Calibre 和官方 tech LEF。不能据此签核。",
+  "conditions_to_start": [
+    "恢复 Genus/Innovus/Calibre 工具环境，并取得与当前 RTL 锁定的官方 tech LEF 或明确其缺失",
+    "从当前 main 的锁定 RTL 重新综合和 PnR，保留网表、约束、布局、DEF、GDS 及输入/输出 SHA256",
+    "开启 timing-driven route 和 postRoute 优化，修 setup/hold；随后做三角提取和 STA",
+    "使用可追溯的官方 rule/tech LEF 做 DRC/LVS；区分流程问题与 PDK 规则限制",
+    "记录可签核项与受限项；所有产物路径、工具版本和运行条件可复查"
+  ],
+  "work_done": "只读解析 P4 post-route 报告、输入指纹和工具环境检查；未重跑综合/布线/DRC"
+}
