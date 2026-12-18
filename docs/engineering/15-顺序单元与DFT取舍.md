@@ -6,20 +6,20 @@
 ## 0. 结论
 
 **当前不把 DFF 换成 latch，不采用 latch-based time borrowing。**
-库里 latch 的单元面积确实小，但它不是免费的时序/DFT 优化：
+库里 latch 的单元面积较小，但使用时需要处理额外的时序与 DFT 代价：
 
 - 同驱动 `LATNQ_X1M` 2.394 µm² vs `DFFQ_X1M` 4.0698 µm²（−41.18%）；
   相对扫描 DFF `SDFFQ_X1M` 5.2668 µm² 小 54.5%。
   **但 54 个 LAT 单元里 0 个有 SE/SI 扫描引脚**；用 latch 必须自己加 scan test mux。
 - 当前设计是**单相边沿触发**：7 个 always_ff 全在同一个 `clk`，没有两相非交叠时钟/
-  脉宽发生器。latch 的时间借用要求透明期间/关闭沿配套的相位预算，直接替换只会
-  引入 race/hold/透明穿透，不能只靠综合器“顺手修”。
+  脉宽发生器。latch 的时间借用要求透明期间/关闭沿配套的相位预算；直接替换会
+  引入 race、hold 和透明穿透风险，不能依赖综合器自动修复。
 - 当前综合功耗分组 `latch = 0.000%`、`register = 68.70%`，说明全部是边沿触发器；
   没有 latch 存量可回收。`SDFF` 被工具用来当 load-enable mux 也不等于 DFT 已签核。
 - **采用条件：** 只有在得到一个两相（或 pulse-latch）时钟方案、逐条路径的借时预算、
   完整 hold/时序签核、同面积/覆盖率的 scan 替代方案后，才讨论 latch 存储；当前不满足。
-- **禁止条件：** 单相 `always_ff` 架构、无 scan 插入/ATPG、无 hold 约束、无 post-route
-  反标时，禁止把 DFF 改 latch，也禁止用 latch 做“省面积”的默认优化。
+- **不采用条件：** 单相 `always_ff` 架构、无 scan 插入/ATPG、无 hold 约束、无 post-route
+  反标时，不把 DFF 改为 latch，也不把 latch 作为默认的面积优化手段。
 
 ## 1. 数据：SMIC40 TT 库的 cell 级锚点
 
@@ -32,7 +32,7 @@
 | `SDFFQ_X1M_A9TR40` | scan DFF | 5.2668 | CK,D,Q,SE,SI... | 有 SE/SI；比 DFFQ_X1M **+29.41%** |
 | 全部 LAT* | 54 个 | — | 仅 D/G/Q/复位/置位 | **带 SE/SI 的 0 个** |
 
-从这些锚点得到的**上限敏感性**（仅说明“面积可以省多少”，不是推荐的网表）：
+从这些锚点得到的**面积上限敏感性**（仅用于估计面积差异，不代表推荐的网表）：
 
 ```
 varB 寄存器 9411（metrics.csv varB-sm40-tt）
@@ -41,7 +41,7 @@ varB 寄存器 9411（metrics.csv varB-sm40-tt）
 面积差 15,771.0 µm² = varB tt 面积 73,296.9 的 21.52%
 ```
 
-这是“把所有顺序位都当作同一种单元”的敏感性，不是可实现预测：实际混有复位/扫描/
+这是“把所有顺序位都当作同一种单元”的敏感性分析，不代表可实现预测：实际混有复位/扫描/
 多驱动 flop，latch 还需要额外 scan mux、相位生成与 hold 缓冲。`stdcell_dft_audit.py`
 把同一个库的原始 area/pins 解析到 JSON，方便复核。
 
@@ -53,8 +53,8 @@ varB 寄存器 9411（metrics.csv varB-sm40-tt）
 | 关键路径的时间借用 | 透明窗口允许数据在关闭前沿前到达，可能把 1 拍变“借到下一相” | 不增加平均吞吐；借来的时间要从下一相还；会改变 hold/最短路径分析。当前单时钟 SDC 没有两相约束体系 |
 | 缩短 fix2fp16 路径 | 仅在存在两个相位、且后级有空闲 slack 时才有意义 | 当前问题是单相 100 MHz 的 setup 路径；没有 phase budget 与 hold 签核就不能宣称收益 |
 
-**判定：latch 的价值主要是“带使能/透明保持的电路形态”和“跨相借时”，不是无条件
-的低面积神器。** 本设计当前是单相边沿触发器，不满足它的使用前提。
+**判定：** latch 主要适用于带使能/透明保持的电路形态，或有明确相位预算的跨相借时。
+对于单相边沿触发设计，它不构成无条件降低面积的方案；本设计不满足使用前提。
 
 ## 3. DFT 风险清单（当前没有扫描测试链）
 
@@ -62,7 +62,7 @@ varB 寄存器 9411（metrics.csv varB-sm40-tt）
    面积不再等于裸 latch 的 2.394 µm²。`SDFFQ_X1M` 已比 DFFQ_X1M 贵 29.41%。
 2. **无 scan chain/test mode/ATPG**：RTL 没有 scan_in/scan_en 端口，flow 也未见
    scan stitch 产物；当前 `SDFF` 被综合器用于 load-enable mux（docs/03 §5），
-   不能当成 DFT 已覆盖。
+   不能视为已完成 DFT 覆盖。
 3. **复位可控性**：控制状态为 `negedge rst_n` 异步复位，且 `run_syn.sh:122`
    把它 set_false_path；测试模式下如何复位/清链、recovery/removal 没有定义。
 4. **no at-speed test**：没有时钟/复位/存储器的测试模式，也没有 at-speed 捕获方案；

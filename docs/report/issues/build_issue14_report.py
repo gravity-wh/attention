@@ -118,17 +118,17 @@ def build():
         ["fix2fp16 路径（51~54%）", "只在前述两相/借时预算成立时可能有用", "当前是单相 100 MHz setup 路径；无 phase budget、无 hold 签核，不能宣称收益"],
     ], widths=[3.6, 5.6, 7.3], size=7.8)
     caption(doc, "表 2  latch 的价值来源；当前设计不满足它的使用前提。")
-    para(doc, "一句话：latch 是“带使能/透明保持的电路形态”和“跨相借时”的工具，不是无条件省面积神器。"
-              "当前设计边沿触发、单一时钟，latch 的收益没有对应结构；硬换只会引入不可测性和时序风险。")
+    para(doc, "latch 的用途限于带使能/透明保持的电路形态，以及有相位预算的跨相借时；它不是单相边沿设计的通用低面积方案。"
+              "当前设计采用单一时钟和边沿触发，缺少 latch 取得面积收益所需的结构；直接替换会引入可测性和时序风险。")
 
     doc.add_heading("3. DFT 风险清单", level=1)
     for t in [
         "扫描替代：54 个 LAT 单元无 SE/SI；若用 latch 必须加 scan mux/scan cell，面积不再等于 2.394 µm²。SDFFQ_X1 已比 DFFQ_X1 贵 29.41%。",
         "无 scan chain/test mode/ATPG：RTL 无 scan_in/scan_en 端口，flow 无 scan stitch 产物；当前 SDFF 被综合器当 load-enable mux（docs/03 §5），不能算 DFT 覆盖。",
-        "复位可控性：控制状态为 negedge rst_n 异步复位，run_syn.sh:122 set_false_path -from [get_ports rst_n]；测试模式怎样清零、recovery/removal 未定义。",
+        "复位可控性：控制状态为 negedge rst_n 异步复位，run_syn.sh:122 set_false_path -from [get_ports rst_n]；测试模式的清零方式与 recovery/removal 未定义。",
         "no at-speed test：无时钟/复位/存储器的测试模式，无 at-speed 捕获；latch 多相时钟让测试更难。",
         "未初始化存储：qm/km/vm、erow 的装载/复位协议目前只在功能仿真约束；scan 模式下无复位阵列可能 X 传播。",
-        "clock gating：当前综合禁 ICG（docs/11）；latch 若当门控会改变时钟口径，不能碰。",
+        "clock gating：当前综合禁用 ICG（docs/11）；latch 用于门控会改变时钟口径，不作为本设计的选项。",
     ]:
         bullet(doc, t)
 
