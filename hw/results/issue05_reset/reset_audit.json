@@ -3,32 +3,36 @@
   "scope": "current RTL reset-structure audit + standalone reset synchronizer VCS unit test",
   "per_file": {
     "ref/top_ref.sv": {
-      "always_ff_negedge_rst_n": 1,
+      "always_ff_negedge_rst_n": 0,
+      "always_ff_negedge_rst_sync_n": 1,
       "always_ff_posedge_clk_only": 1,
-      "uses_rst_n_in_sensitivity": true,
-      "instantiates_reset_sync": false
+      "uses_rst_n_in_sensitivity": false,
+      "instantiates_reset_sync": true
     },
     "varA/top_varA.sv": {
-      "always_ff_negedge_rst_n": 1,
+      "always_ff_negedge_rst_n": 0,
+      "always_ff_negedge_rst_sync_n": 1,
       "always_ff_posedge_clk_only": 1,
-      "uses_rst_n_in_sensitivity": true,
-      "instantiates_reset_sync": false
+      "uses_rst_n_in_sensitivity": false,
+      "instantiates_reset_sync": true
     },
     "varB/top_varB.sv": {
-      "always_ff_negedge_rst_n": 1,
+      "always_ff_negedge_rst_n": 0,
+      "always_ff_negedge_rst_sync_n": 1,
       "always_ff_posedge_clk_only": 1,
-      "uses_rst_n_in_sensitivity": true,
-      "instantiates_reset_sync": false
+      "uses_rst_n_in_sensitivity": false,
+      "instantiates_reset_sync": true
     },
     "core/recip_unit.sv": {
       "always_ff_negedge_rst_n": 1,
+      "always_ff_negedge_rst_sync_n": 0,
       "always_ff_posedge_clk_only": 0,
       "uses_rst_n_in_sensitivity": true,
       "instantiates_reset_sync": false
     }
   },
   "reset_sync_module_present": true,
-  "reset_sync_instantiated_in_tops": false,
+  "reset_sync_instantiated_in_tops": true,
   "sdc_blanket_false_path": true,
   "vcs_unit_result": {
     "pass": true,
@@ -41,5 +45,31 @@
       "new transaction after reset uses new data"
     ]
   },
-  "integration_status": "NOT INTEGRATED: tops still use raw rst_n; top-level reset-category regression and STA not run"
+  "vcs_integration_regression": {
+    "varB-full": {
+      "tasks": 616,
+      "pass": 616,
+      "fail": 0,
+      "all_pass": true
+    },
+    "varB-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true
+    },
+    "ref-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true
+    },
+    "varA-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true
+    }
+  },
+  "integration_status": "RTL integrated in ref/varA/varB; VCS varB full 616/616 pass and ref/varA smoke pass; STA/recovery-removal still not run"
 }

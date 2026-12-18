@@ -72,30 +72,31 @@ def build():
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#5   ·   P0   ·   area:digital-ic",
                  "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：复位同步器原型与单元验证完成；尚未接入 top、未跑回归/STA"]:
+                 "日期：2026-12-18", "状态：已接入三个顶层；varB full 616/616、三方案 smoke 通过；STA 未做"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
     doc.add_heading("结论", level=1)
     for t in [
-        "当前 RTL 直接使用外部 rst_n 作为异步复位：ref/varA/varB 三个顶层各 1 个控制状态块、recip_unit 1 个，共 4 个异步复位块；三块 qm/km/vm 装载数组无复位。综合 SDC 用 set_false_path -from [get_ports rst_n] 排除了整条复位路径，WNS=0 不能证明复位释放满足 recovery/removal。",
-        "本轮新增 attn_reset_sync（两级 FF，异步断言、同步释放），并用 VCS 单元测例验证：释放要两个上升沿、异步清零立即生效、事务进行中复位会清空状态且旧结果不再出现、两个沿之间的短复位脉冲也能被捕获、复位后新事务正常。",
-        "尚未接入三个顶层，也没有跑六类回归和 Genus STA。因此 #5 仍是原型验证，不关闭。",
+        "改动前，ref/varA/varB 三个顶层和 recip_unit 的 4 个控制块直接使用外部 rst_n；三块 qm/km/vm 装载数组无复位。综合 SDC 仍用 set_false_path -from [get_ports rst_n] 排除了整条复位路径，WNS=0 不能证明复位释放满足 recovery/removal。",
+        "本轮新增两级 FF 的 attn_reset_sync（异步断言、同步释放），并已接入三个顶层：外部 rst_n 只接同步器，内部状态机和 recip_unit 改用 rst_sync_n。VCS 单元测例验证了异步清零、两拍释放、事务中复位和短复位脉冲。",
+        "接入后 varB full 616/616 PASS（含 reset 4/4、cont 8/8），ref/varA/varB smoke 各 12/12 PASS，拍数与逐位结果未变。仍缺顶层计算中复位测试与 Genus recovery/removal STA，因此 #5 保持 open。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 当前复位结构", level=1)
     rows = []
     for name, r in d["per_file"].items():
-        rows.append([name, str(r["always_ff_negedge_rst_n"]), str(r["always_ff_posedge_clk_only"]), "否" if not r["instantiates_reset_sync"] else "是"])
-    add_table(doc, ["文件", "negedge rst_n 块", "posedge clk 无复位块", "已实例化同步器"], rows,
+        reset_blocks = r.get("always_ff_negedge_rst_sync_n", 0) + r.get("always_ff_negedge_rst_n", 0)
+        rows.append([name, str(reset_blocks), str(r["always_ff_posedge_clk_only"]), "是（u_rst_sync）" if r["instantiates_reset_sync"] else "由顶层生成"])
+    add_table(doc, ["文件", "内部异步复位块", "posedge clk 无复位块", "同步器"], rows,
               widths=[4.2, 3.4, 3.4, 2.8], size=8.2)
-    caption(doc, "表 1  reset_policy_audit.py 的 RTL 扫描结果；reset_sync 模块已存在，但还没接进顶层。")
+    caption(doc, "表 1  reset_policy_audit.py 的 RTL 扫描结果：三个顶层都已实例化 attn_reset_sync。")
     para(doc, "sdc_blanket_false_path=true：hw/flow/synth/run_syn.sh 生成的 SDC 中有 set_false_path -from [get_ports rst_n]。"
               "上一个审计 #16 已确认当前只有单时钟 clk，无 aclk、无 AXI wrapper 文件；所以这里不扩展成多时钟 CDC 项目。")
 
-    doc.add_heading("2. 复位契约与提议的架构", level=1)
+    doc.add_heading("2. 复位契约与已实现的架构", level=1)
     para(doc, "复位源只有外部 rst_n（低有效），单一时钟 clk（100 MHz）。软件可见状态：复位期间 busy=0、done=0、o_vld=0；"
-              "释放后从 IDLE 开始。每个顶层放一份 attn_reset_sync，外部 rst_n 只接同步器，内部状态机与 recip_unit 统一使用同步后的 rst_sync_n。")
+              "释放后从 IDLE 开始。三个顶层各放一份 attn_reset_sync，外部 rst_n 只接同步器，内部状态机与 recip_unit 统一使用同步后的 rst_sync_n。")
     para(doc, "attn_reset_sync：always_ff @(posedge clk or negedge arst_n)；arst_n=0 时两个 FF 清零，"
               "释放后 sync_ff<={sync_ff[0],1'b1}，因此第二个上升沿后 rst_sync_n 才为 1。")
     doc.add_picture(str(p05), width=Cm(15.8))
@@ -112,18 +113,22 @@ def build():
     ]: bullet(doc, t)
     para(doc, "日志（hw/results/issue05_reset/vcs_sim.log）：[TB PASS] attn_reset_sync release/async-clear/mid-txn reset checks, errors=0；"
               "compile_rc=0，sim_rc=0。单元测例只包含同步器和小事务引擎，不是完整 attention 流水。")
+    para(doc, "接入三个顶层后的 VCS 回归：varB full 616/616 PASS（random 200、zero 4、extreme 200、cancel 200、reset 4、cont 8），"
+              "worst RMSE 0.003400、max|e| 0.012006、mismatch=0；ref/varA/varB smoke 各 12/12 PASS。"
+              "汇总在 hw/results/issue05_reset/regress/。现有 testbench 不改：do_reset 释放后已等两个 posedge，随后先装载 768 拍再 start。"
+              "VM 没有 python3，首次 make regress 的向量哈希步骤失败；向量已由 C 模型生成且 fsck 通过，第二次直接仿真成功。")
 
     doc.add_heading("4. 关闭 #5 还缺什么", level=1)
     for t in [
-        "把 attn_reset_sync 接进 top_ref/top_varA/top_varB，内部复位改到 rst_sync_n，并更新 tb_attn.sv 的 do_reset：释放后等同步器输出有效再给 start；否则现有立即 start 的测试会被吞掉。",
-        "跑六类 full 回归，重点 reset 与 cont 类，确认无旧数据写回、输出无 X；本轮 VCS 只验证了同步器和小事务引擎。",
+        "补顶层“计算进行中复位”的定向测试：现有 reset 类是在任务之间复位，单元测例中的事务中复位只是同步器加 4 拍小引擎，不是完整 attention 流水；还要确认 o_vld/o_data 无 X。",
         "SDC 需去掉覆盖整条复位路径的 false_path，并对同步器第一级异步复位和第二级到各寄存器的复位释放建立 recovery/removal 检查；需要 Genus 环境重跑。当前重建 VM 没装 Genus，这一步没做。",
         "在 STA 中确认复位树负载与恢复/移除时序；重新评估面积/时序（每个顶层多 2 个同步 FF）。",
     ]: bullet(doc, t)
     doc.add_heading("5. 复现", level=1)
     para(doc, "python hw/flow/collect/reset_policy_audit.py → hw/results/issue05_reset/reset_audit.json。"
               "VCS：vcs -full64 -sverilog -timescale=1ns/1ps attn_reset_sync.sv tb_attn_reset_sync.sv -o simv_rst；./simv_rst。"
-              "代码：hw/rtl/common/attn_reset_sync.sv；tb：hw/tb/unit/tb_attn_reset_sync.sv；笔记：docs/engineering/20-复位与时钟策略.md。")
+              "代码：hw/rtl/common/attn_reset_sync.sv；tb：hw/tb/unit/tb_attn_reset_sync.sv；回归汇总：hw/results/issue05_reset/regress/；"
+              "笔记：docs/engineering/20-复位与时钟策略.md。")
     OUT.parent.mkdir(parents=True, exist_ok=True); doc.save(OUT); print("wrote", OUT); print("chart", p05)
 
 

@@ -1,0 +1,7 @@
+tag,variant,cat,tasks,pass,fail,lat_min,lat_avg,lat_max,worst_rmse,worst_maxae,mismatch,status
+reset-full,varB,random,200,200,0,1423,1423,1423,0.002209,0.012006,0,PASS,768
+reset-full,varB,zero,4,4,0,1423,1423,1423,0.000585,0.001244,0,PASS,768
+reset-full,varB,extreme,200,200,0,1423,1423,1423,0.000253,0.000736,0,PASS,768
+reset-full,varB,cancel,200,200,0,1375,1399,1423,0.003400,0.008127,0,PASS,768
+reset-full,varB,reset,4,4,0,1423,1423,1423,0.001873,0.008570,0,PASS,768
+reset-full,varB,cont,8,8,0,1423,1423,1423,0.001931,0.008247,0,PASS,768

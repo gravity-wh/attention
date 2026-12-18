@@ -14,6 +14,7 @@
 // ---- 1. 公共层：attn_pkg.sv（类型/参数）+ attn_ports.svh（统一端口宏）----
 rtl/common/attn_pkg.sv
 rtl/common/attn_ports.svh
+rtl/common/attn_reset_sync.sv
 
 // ---- 2. 共享数据通路：三方案尽量复用，以保「其余条件一致」----
 //  这五个文件是「数值契约的硬件化身」：改任何一个都等于改三套方案的数值结果，
