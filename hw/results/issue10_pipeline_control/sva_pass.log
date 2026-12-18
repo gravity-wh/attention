@@ -1,0 +1,19 @@
+issue10-smoke/sim_cancel.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-smoke/sim_cont.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-smoke/sim_extreme.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-smoke/sim_random.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-smoke/sim_reset.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-smoke/sim_zero.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_cancel.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_cont.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_extreme.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_random.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_reset.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-ref-smoke/sim_zero.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_cancel.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_cont.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_extreme.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_random.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_reset.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+issue10-varA-smoke/sim_zero.log: [SVA PASS] o_addr order, done alignment, reset/start invariants
+18 /tmp/issue10_sva_named.txt
