@@ -92,6 +92,11 @@ def build():
     para(doc, "varB：qm/km/vm=3×256×10=7680；s_row=16×32=512；pu_row=16×17=272；nzrow_r=16；erow=2×16×17=544；合计 9024 bit。"
               "ref：qm/km/vm=3×256×16=12288；sm=256×32=8192；pu=256×17=4352；erow=16×17=272；合计 25104 bit。"
               "varA：qm/km/vm=7680；sm=8192；pu=4352；nzrow=16×16=256；erow=544；合计 21024 bit。")
+    bc = d["varB_block_contract"]
+    add_table(doc, ["varB 块", "写", "读", "生命周期", "复位"], [
+        [k, v["write"], v["read"], v["lifetime"], v["reset"]] for k, v in bc.items()
+    ], widths=[1.6, 3.4, 3.3, 2.8, 3.0], size=7.3)
+    caption(doc, "表 1A  varB 每块的访问、生命周期和复位；异步复位块只清状态机/流水控制，不清这些数组。")
 
     doc.add_heading("2. 单元面积与面积下限", level=1)
     doc.add_picture(str(fig), width=Cm(16.0))
@@ -112,6 +117,12 @@ def build():
               widths=[1.4, 3.0, 2.2, 3.2, 3.4], size=8.4)
     caption(doc, "表 3  寄存器阵列是面积主项；latch 的单元面积低约 41%，但无扫描引脚、需要单相 latch 方案。")
     para(doc, "P4 varB 综合功耗报告里 register 总功耗 5.7677 mW（68.7%）；没有按块功耗，不能把 bit 比例当每块实测值。")
+    para(doc, "没有 SRAM 编译器/宏数据时使用参数化模型，不把 DFF 或 RF 单元面积当宏面积："
+              "A_est = B * (A_periph(W, bits/B) + a_bit * (bits/B))；"
+              "B 为 bank 数，a_bit 为位单元面积，A_periph 为字/行外围面积。"
+              "时序假设为 1 拍同步读、posedge 写、同拍同址 read-old；qm/km/vm 的 4-lane 读要求 B>=4 或更宽/多读口宏。"
+              "功耗模型 E_task = N_read*E_read + N_write*E_write + P_leak*T。"
+              "a_bit、A_periph、E_read、E_write、P_leak 都没有 PDK 宏数据，本报告不填造数值；只有模型和假设。")
 
     doc.add_heading("3. 每块选型与假设", level=1)
     add_table(doc, ["块", "bit", "选择", "DFF 下限 µm²", "时序/功耗假设"], [
