@@ -1,0 +1,75 @@
+Command: vcs -full64 -sverilog -timescale=1ns/1ps -pvalue+tb_attn_ctrl.CLK_MHZ=100 \
++define+DUT=top_varA +define+DUT_NAME=\"top_varA\" +define+ATTN_QB=10 +define+ATTN_QF=7 \
++define+ATTN_LUT=4 -f rtl/varA/filelist.f rtl/common/attn_out_ctrl.sv tb/sys/tb_attn_ctrl.sv \
+-Mdir=csrc_ctrl_varA -o simv_ctrl_varA -l /root/issue10_out/build_varA.log
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP2_Full64 -- Sat Dec 19 00:24:13 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/common/attn_pkg.sv'
+Parsing design file 'rtl/common/attn_ports.svh'
+Parsing design file 'rtl/core/attn_math.svh'
+Parsing design file 'rtl/core/fp16_quant.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/fp16_quant.sv'.
+Parsing design file 'rtl/core/exp2_unit.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/exp2_unit.sv'.
+Parsing design file 'rtl/core/fix2fp16.sv'
+Parsing design file 'rtl/core/recip_unit.sv'
+Parsing design file 'rtl/varA/top_varA.sv'
+Parsing included file 'rtl/common/attn_ports.svh'.
+Back to file 'rtl/varA/top_varA.sv'.
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/varA/top_varA.sv'.
+Parsing design file 'rtl/common/attn_out_ctrl.sv'
+Parsing design file 'tb/sys/tb_attn_ctrl.sv'
+Parsing included file 'rtl/common/attn_ports.svh'.
+Back to file 'tb/sys/tb_attn_ctrl.sv'.
+Top Level Modules:
+       tb_attn_ctrl
+
+Warning-[NO-GENERIC-MATCH] Generic or parameter not found
+  The generic or parameter 'tb_attn_ctrl.CLK_MHZ' specified on command line 
+  cannot be found in design hierarchy and the overriding will be ignored.
+  Please verify that the generic or parameter name is correct.
+
+TimeScale is 1 ns / 1 ps
+
+Warning-[IPO] Illegal parameter overriding
+  Cannot resolve an cross module reference given with '-pvalue' or 
+  '-parameters' switch in the command line.
+  Ignoring this parameter override: tb_attn_ctrl.CLK_MHZ=100
+
+Starting vcs inline pass...
+
+2 modules and 0 UDP read.
+recompiling module tb_attn_ctrl
+	However, due to incremental compilation, only 1 module needs to be compiled. 
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv_ctrl_varA ]; then chmod a-x ../simv_ctrl_varA; fi
+g++  -o ../simv_ctrl_varA      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_ctrl_varA.daidir \
+-Wl,-rpath=./simv_ctrl_varA.daidir -Wl,-rpath=/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib \
+-L/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1 \
+objs/amcQw_d.o   _11086_archive_1.so _prev_archive_1.so   SIM_l.o      rmapats_mop.o \
+rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf \
+-lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_tls.o \
+-Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_save_restore_new.o \
+-ldl  -lc -lm -lpthread -ldl 
+../simv_ctrl_varA up to date
+CPU time: .468 seconds to compile + .244 seconds to elab + .186 seconds to link

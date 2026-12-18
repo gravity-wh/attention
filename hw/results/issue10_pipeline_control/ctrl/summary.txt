@@ -1,0 +1,24 @@
+===== compile ctrl ref =====
+vcs_rc_ref=0
+sim_rc_ref=0
+[CTRL] backpressure+chatter errs=0 got=256
+[CTRL] consecutive errs=0 got=256
+[CTRL] flush_errors=0 after_flush errs=0 got=256
+[CTRL] reset_mid_stream seen=1 after_reset errs=0 got=256
+[SUMMARY] dut=top_ref backpressure_errs=0 consecutive_errs=0 flush_errs=0 after_flush_errs=0 after_reset_errs=0 sva_checks=6321 sva_fail=0 status=PASS
+===== compile ctrl varA =====
+vcs_rc_varA=0
+sim_rc_varA=0
+[CTRL] backpressure+chatter errs=0 got=256
+[CTRL] consecutive errs=0 got=256
+[CTRL] flush_errors=0 after_flush errs=0 got=256
+[CTRL] reset_mid_stream seen=1 after_reset errs=0 got=256
+[SUMMARY] dut=top_varA backpressure_errs=0 consecutive_errs=0 flush_errs=0 after_flush_errs=0 after_reset_errs=0 sva_checks=6279 sva_fail=0 status=PASS
+===== compile ctrl varB =====
+vcs_rc_varB=0
+sim_rc_varB=0
+[CTRL] backpressure+chatter errs=0 got=256
+[CTRL] consecutive errs=0 got=256
+[CTRL] flush_errors=0 after_flush errs=0 got=256
+[CTRL] reset_mid_stream seen=1 after_reset errs=0 got=256
+[SUMMARY] dut=top_varB backpressure_errs=0 consecutive_errs=0 flush_errs=0 after_flush_errs=0 after_reset_errs=0 sva_checks=6105 sva_fail=0 status=PASS

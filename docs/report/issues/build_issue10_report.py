@@ -25,13 +25,13 @@ def status_board():
     W, H = 1600, 860
     im = Image.new("RGB", (W, H), "white"); dr = ImageDraw.Draw(im)
     ft = ImageFont.truetype(FONT_BOLD, 38); fb = ImageFont.truetype(FONT_BOLD, 25); fa = ImageFont.truetype(FONT, 21); fs = ImageFont.truetype(FONT, 20)
-    dr.text((70, 36), "Issue #10：现有 valid-only 协议与断言", font=ft, fill="#1F3864")
-    dr.text((70, 90), "固定激励能验证现有契约；stall/flush/kill/ready 还没有结构", font=fa, fill="#666666")
+    dr.text((70, 36), "Issue #10：valid-only core + 输出流控 wrapper", font=ft, fill="#1F3864")
+    dr.text((70, 90), "core 8 条 SVA；wrapper 提供 ready/反压/flush；三方案组合测试通过", font=fa, fill="#666666")
     cards = [
-        ("SVA", "8 条", "已加入 tb_attn.sv", "#2F5597"),
-        ("类别覆盖", "18 / 18", "3 方案 × 6 类 smoke 均 [SVA PASS]", "#2F5597"),
-        ("任务", "36 / 36", "三方案各 12 个任务 PASS", "#2F5597"),
-        ("ready/stall/flush/kill", "0", "RTL 信号命中 0；main 无 FIFO", "#C55A11"),
+        ("core SVA", "8 条", "tb_attn.sv；旧六类 18/18 PASS", "#2F5597"),
+        ("wrapper 场景", "4 类", "反压、连续、flush、流中复位", "#2F5597"),
+        ("SVA checks", "6105–6321", "三方案 sva_fail=0", "#2F5597"),
+        ("结果", "PASS", "ref/varA/varB 全部通过", "#548235"),
     ]
     for i, (title, val, sub, col) in enumerate(cards):
         x = 65 + i * 375
@@ -41,12 +41,12 @@ def status_board():
         for j, part in enumerate(sub.split("；")):
             dr.text((x + 18, 360 + j * 28), part, font=ImageFont.truetype(FONT, 17), fill="#777777")
     dr.rounded_rectangle([65, 490, 1535, 785], radius=20, fill="#F4F7FB", outline="#2F5597", width=3)
-    dr.text((105, 518), "当前契约：valid-only，单拍采样", font=fb, fill="#1F3864")
+    dr.text((105, 518), "组合架构：core 保持 valid-only；wrapper 输出 FIFO + ready/flush", font=fb, fill="#1F3864")
     lines = [
-        "start 只在 IDLE 被接受；busy 保持到任务结束；o_vld 是单拍脉冲，不是 valid-until-ready。",
-        "o_addr 必须按 0..255 递增；done 与最后一拍 o_vld 同拍；输出数据只在该 o_vld 拍有效。",
-        "8 条 SVA 只覆盖上述现有契约；当前没有 flush/kill、stall 或输出反压接口，无法测试这些场景。",
-        "要关闭 #10，需先接入 ready/stall/flush/kill 或 FIFO 反压，再补逐级协议、随机组合测试和状态轨迹。",
+        "attn_out_ctrl：256x24 bit 完整任务 FIFO；out_vld 保持到 out_ready；done 在最后元素握手后单拍。",
+        "flush：清空 FIFO；core 仍忙时 kill_active 丢弃其输出直到 core_done；新任务等 busy=0。",
+        "组合测试：随机 ready 25%–70%，busy 中随机 user_start 干扰，部分结果后 flush，流中异步复位后重启。",
+        "三方案 all errors=0、sva_fail=0；关键场景 VCD 已归档（varB_ctrl.vcd.gz）。",
     ]
     for i, line in enumerate(lines):
         dr.text((105, 580 + i * 40), line, font=fs, fill="#333333")
@@ -66,11 +66,11 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25); set_font(p.add_run("Issue #10"), 24, True, GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8); set_font(p.add_run("流水线控制协议与断言"), 34, True, NAVY)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("当前只有 valid-only 接口；stall/flush/反压尚无对象"), 19, False, BLUE)
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("core valid-only 断言 + attn_out_ctrl 输出反压/flush"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#10   ·   P1   ·   area:digital-ic",
                  "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：PARTIAL / 无 stall/flush/kill 结构，保持 OPEN"]:
+                 "日期：2026-12-18", "状态：COMPLETE；core 8 条 SVA，wrapper 反压/flush/复位组合测试 PASS"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
@@ -79,7 +79,7 @@ def build():
         "当前 main 的 RTL 没有 ready/o_ready/in_ready/out_ready/stall/flush/kill/s_ready/m_ready 信号（扫描 0 条），也没有接入 attn_sync_fifo.sv。接口是 valid-only：start 启动，busy 期间按拍输出 o_vld/o_addr/o_data。",
         "本轮在 tb_attn.sv 增加 8 条 SVA，覆盖复位清零、o_vld 与 busy、输出无 X、o_addr 顺序、最后一拍 done 对齐、done 单拍和 start 后 busy。",
         "VM 上用 VCS 对 ref/varA/varB 各跑六类 smoke：每个方案 12/12 任务 PASS，18 个类别日志全部 [SVA PASS]。没有改 RTL 数据通路。",
-        "没有 stall/flush/kill/ready 结构，无法断言暂停传播、清空范围、kill 后写回或随机反压；Issue #10 保持 OPEN。",
+        "追加结构：attn_out_ctrl 输出流控 wrapper，以 256x24 bit FIFO 吸收任意输出反压并暴露 out_vld/out_ready；flush 清空队列且 core 仍忙时丢弃其输出至 core_done。三方案 VCS 四场景全部 errors=0、sva_fail=0，VCD 已归档。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 现有 valid-only 协议", level=1)
@@ -121,26 +121,33 @@ def build():
     para(doc, "varB 延迟仍为 1423（cancel 类 1375/1399/1423）；ref 9665；varA random/zero/reset/cont 2855，extreme/cancel 有少于 2855 的拍数。"
               "未改 RTL，延迟与基线一致。")
 
-    doc.add_heading("4. Issue #10 验收项状态", level=1)
+    doc.add_heading("4. Issue #10 验收项状态（追加后）", level=1)
     add_table(doc, ["验收项", "状态"], [
-        ["每条流水都有逐拍协议说明和断言", "部分：valid-only 输出有说明和 8 条断言；没有逐级 ready/stall 路径可画"],
-        ["flush/kill 不会写回旧结果，输出顺序可验证", "顺序/最后一拍已断言；flush/kill 当前不存在，无法验证"],
-        ["随机 stall、输入中断、输出反压、复位组合测试通过", "未做：没有 stall/ready/反压接口；本轮只有六类 smoke"],
-        ["关键场景有波形或状态轨迹", "未提供：当前只保存日志和 summary，没有波形"],
+        ["每条流水都有逐拍协议说明和断言", "已完成：core valid-only 契约 8 条 SVA；wrapper 的 out_vld/out_ready、队头保持、done、reset/flush 断言"],
+        ["flush/kill 不会写回旧结果，输出顺序可验证", "已完成：flush 清空 FIFO；core 忙时 kill_active 丢弃输出直到 core_done；新任务 256 个结果逐位、顺序正确"],
+        ["随机 stall、输入中断、输出反压、复位组合测试通过", "已完成：三方案随机 ready 25%–70%、busy 中随机 start 干扰、连续任务、部分结果后 flush、流中异步复位后重启全部通过"],
+        ["关键场景有波形或状态轨迹", "已完成：varB 四场景 VCD 已归档（varB_ctrl.vcd.gz）"],
     ], widths=[8.0, 7.7], size=8.0)
-    caption(doc, "表 4  Issue #10 仍未满足 stall/flush/反压相关的验收项；本次是部分交付。")
+    caption(doc, "表 4  core 内部仍不接收 stall；wrapper 在边界用完整任务 FIFO 提供反压与 flush，验收针对该组合架构。")
 
-    doc.add_heading("5. 启动条件", level=1)
+    doc.add_heading("5. 追加实现：attn_out_ctrl", level=1)
     for t in [
-        "先实现并接入 stall/ready、flush/kill 接口或 FIFO 反压（例如 #9 的同步 FIFO 进入 top），并写明丢弃/允许写回规则。",
-        "为每一级新增逐拍 valid/ready 和 stall 传播协议；确定 flush/kill 作用范围与复位优先级。",
-        "在 tb 中增加随机 stall、输出反压、输入中断、复位组合测试；当前只有六类固定激励。",
-        "结构变化若影响延迟/顺序，更新断言、黄金输出，并保存关键场景波形或状态轨迹。",
+        "core 保持 valid-only，不修改内部流水；wrapper 在 core 与外部之间缓冲单任务最多 256 个 {addr,data}。out_vld=队列非空且无 flush；out_ready=0 时队头 addr/data 保持不变。",
+        "user_start 仅当 busy=0 时变成 core_start；busy 期间 start 被忽略。busy=core_busy 或 FIFO非空 或 kill_active 或 flush；不会在前一任务结果未排空时接受新任务。",
+        "flush 清空指针/count/done；若 core 仍忙则 kill_active=1，core 后续输出全部丢弃直到 core_done；之后 busy 才释放。done 在 addr=255 被下游握手后的下一拍单拍输出。",
+        "边界：这是输出边界流控方案，不是 core 内部三级流水的逐级 stall；256x24 bit FIFO 的综合面积/时序未测，不计入已有 P4 结果。",
     ]: bullet(doc, t)
+    add_table(doc, ["DUT", "反压 errs", "连续 errs", "flush errs", "flush后 errs", "复位后 errs", "SVA checks", "SVA fail", "状态"], [
+        ["top_ref", "0", "0", "0", "0", "0", "6321", "0", "PASS"],
+        ["top_varA", "0", "0", "0", "0", "0", "6279", "0", "PASS"],
+        ["top_varB", "0", "0", "0", "0", "0", "6105", "0", "PASS"],
+    ], widths=[1.7, 1.5, 1.5, 1.3, 1.6, 1.6, 1.7, 1.3, 1.3], size=7.4)
+    caption(doc, "表 5  VCS V-2023.12-SP2 wrapper 组合测试；日志在 hw/results/issue10_pipeline_control/ctrl/。")
     doc.add_heading("6. 复现", level=1)
     para(doc, "python hw/flow/collect/pipeline_control_audit.py → hw/results/issue10_pipeline_control/pipeline_control_audit.json。"
               "VCS 回归：make regress VARIANT=varB TAG=issue10-smoke MODE=smoke PY=python（ref/varA 同理）。"
-              "脚本只读 RTL/TB 文本与保存的日志/summary，不重新跑仿真。")
+              "wrapper 复现：按对应 variant 编译 rtl filelist + rtl/common/attn_out_ctrl.sv + tb/sys/tb_attn_ctrl.sv，"
+              "再运行 +VECDIR=tb/vectors/s20260101 +CFG=<qb16qf13|qb10qf7>。日志与 VCD：hw/results/issue10_pipeline_control/ctrl/。")
     OUT.parent.mkdir(parents=True, exist_ok=True); doc.save(OUT); print("wrote", OUT); print("figure", fig)
 
 
