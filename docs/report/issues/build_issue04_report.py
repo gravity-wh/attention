@@ -61,7 +61,7 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25); set_font(p.add_run("Issue #4"), 24, True, GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8); set_font(p.add_run("SDC 完整性与 STA 覆盖审计"), 34, True, NAVY)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("静态审计：WNS=0 不是覆盖完整；缺少 check_timing 与 coverage"), 19, False, BLUE)
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("静态审计：WNS=0 不能证明覆盖完整；缺少 check_timing 与 coverage"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#4   ·   P1   ·   area:digital-ic",
                  "基线：main 98d6393（P4 SMIC40 varB）",
@@ -114,7 +114,7 @@ def build():
         ["setup/hold 覆盖全部端点并输出表", "未满足：只有 max 1/10 路径；无 report_analysis_coverage；metrics 无 hold 列"],
         ["每条 false/multicycle 有 justification + 仿真/结构证据", "未满足：唯一 false_path 只有“异步复位”注释，无结构/仿真证据；无 multicycle"],
         ["复位按同步器方案建模并检查 recovery/removal", "未满足：4 个 negedge rst_n 块无 synchronizer；false_path 屏蔽路径"],
-        ["约束审计结论写入 docs，命令/报告可复现", "部分：工程笔记与 JSON 已记录；真正 STA 复跑被 Genus 缺失阻塞"],
+        ["约束审计结论写入 docs，命令/报告可复现", "部分：工程笔记与 JSON 已记录；完整的 STA 复跑被 Genus 缺失阻塞"],
     ], widths=[6.7, 8.7], size=7.8)
     caption(doc, "表 3  当前 WNS=0 只说明已报告的最差路径满足 100 MHz，不说明 SDC 或覆盖完整。")
 

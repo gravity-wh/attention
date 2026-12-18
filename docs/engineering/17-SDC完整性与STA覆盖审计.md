@@ -12,9 +12,9 @@
 
 **状态：BLOCKED。** 不关闭 Issue #4。要补齐，需要在有 Genus 的环境重跑
 `check_timing`/`report_analysis_coverage`，并先修 SDC 和复位路径；当前重建的 VM 只装
-VCS/Verdi/SCL（未装 Genus），没有能力重跑，不能拿旧报告冒充新签核。
+VCS/Verdi/SCL（未装 Genus），无法重跑，也不能把旧报告当作当前签核结果。
 
-## 1. 已实际读到的 SDC（不是假设）
+## 1. 实际读取的 SDC
 
 `hw/results/p4-sm40-20261120/synthesis/varB/constraints.sdc` 全文（16 行）：
 
@@ -46,7 +46,7 @@ set_max_transition=0、set_max_capacitance=0、set_max_fanout=0**。
 | setup/hold 覆盖全部端点并输出表 | **未满足** | 只有 `report_timing max 1/10`；无 `report_analysis_coverage`，metrics 无 hold 列 |
 | 每条 false/multicycle 有 justification + 仿真/结构证据 | **未满足** | 唯一 `set_false_path -from [get_ports rst_n]` 只有注释“异步复位”；无仿真/结构证据；无 multicycle（count=0，但无 ledger） |
 | 复位按同步器方案建模并检查 recovery/removal | **未满足** | RTL 4 个 negedge rst_n 块没有 reset synchronizer；SDC 用 `set_false_path -from rst_n` 屏蔽了路径 |
-| 约束审计结论写入 docs，命令/报告可复现 | **部分** | 本文 + `sdc_audit.json` 已记录；真正 STA 复跑被 Genus 缺失阻塞 |
+| 约束审计结论写入 docs，命令/报告可复现 | **部分** | 本文 + `sdc_audit.json` 已记录；完整的 STA 复跑被 Genus 缺失阻塞 |
 
 ## 3. 缺口与下一步（精确）
 
@@ -60,11 +60,11 @@ set_max_transition=0、set_max_capacitance=0、set_max_fanout=0**。
    径都排除了；在没有 reset synchronizer 的情况下，recovery/removal 根本未检查。
    应先做 Issue #5 的 reset synchronizer，再对其输出建立普通时序约束，删掉这条
     blanket false path；若保留，要求给出其覆盖范围和仿真证据（目前没有）。
-4. **max transition/capacitance/fanout：** 生成 SDC 无显式 constraint；只能依赖库
-   默认/工具 DRC 报告，不能引用为审计通过。需要明确列进 SDC 或记录“库默认+报告
+4. **max transition/capacitance/fanout：** 生成 SDC 无显式 constraint；目前依赖库
+   默认/工具 DRC 报告，不能据此认定审计通过。需要明确列进 SDC 或记录“库默认+报告
    位置”。
 5. **覆盖表：** 用 `report_analysis_coverage` 的 checked/unchecked 结果做表，
-   所有未约束端点逐条有名字/理由，禁止只报 WNS。
+   所有未约束端点逐条有名字/理由，不能只报告 WNS。
 6. **重跑命令（有 Genus 时）**：在 VM 上 `cd /root/work/hw && make syn
    VARIANT=varB TAG=varB-sm40-tt CORNER=tt`，再将三个角的 `check_timing.rpt` 和
    `coverage.rpt` 一起入 `hw/results`；本环境无 Genus，不能执行，故保持 BLOCKED。
@@ -76,5 +76,5 @@ python hw/flow/collect/sdc_audit.py
 # -> hw/results/sdc_audit.json （静态源审计，不启动 EDA）
 ```
 
-**这不是 SDC 定稿，也不是签核。** 不改 `run_syn.sh`/`syn.tcl`（没有工具验证就改脚本，
-会把失败伪装成通过）；先记录，留给有 Genus 的下一轮。
+**当前 SDC 不是定稿，也不能作为签核依据。** 本轮不修改 `run_syn.sh`/`syn.tcl`：
+没有工具验证就改脚本，无法确认新命令能被工具接受。先记录，交由有 Genus 的下一轮执行。
