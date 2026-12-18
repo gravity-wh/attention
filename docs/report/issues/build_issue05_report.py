@@ -121,9 +121,9 @@ def build():
               "释放后 5 拍内没有旧结果，随后不重新装载、直接用保留的 qm/km/vm 重跑，lat=1423、mismatch=0。"
               "日志：hw/results/issue05_reset/midreset_vcs.log。")
 
-    doc.add_heading("4. 关闭 #5 还缺什么", level=1)
+    doc.add_heading("4. 关闭 #5 的剩余条件", level=1)
     for t in [
-        "AXI wrapper 不在当前 main，AXI 事务中复位没有可测对象；后续合入 wrapper 时，要给 aresetn 也加同步器并补协议测试，不能直接把本结论套过去。",
+        "AXI wrapper 不在当前 main，AXI 事务中复位没有可测对象；后续合入 wrapper 时，要给 aresetn 也加同步器并补协议测试，不能直接沿用本结论。",
         "SDC 需去掉覆盖整条复位路径的 false_path，并对同步器第一级异步复位和第二级到各寄存器的复位释放建立 recovery/removal 检查；需要 Genus 环境重跑。当前重建 VM 没装 Genus，这一步没做。",
         "在 STA 中确认复位树负载与恢复/移除时序；重新评估面积/时序（每个顶层多 2 个同步 FF）。",
     ]: bullet(doc, t)
