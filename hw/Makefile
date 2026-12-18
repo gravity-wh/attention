@@ -67,7 +67,7 @@ export PDK CORNER SYN_LIB SYN_LEF SYN_DRIVE_CELL SYN_LOAD_PF \
        SYN_CLK_UNCERT_PCT SYN_IO_DELAY_PCT SYN_TOGGLE_RATE SYN_STATIC_PROB \
        SYN_CPUS SYN_PHYS
 
-.PHONY: all help check model modeltest err vec vecfsck vecfsck1 vechash cfgof sim regress flowtest unit unitall lint syn synall pair pairall power pdkcheck env collect table table1 manifest preflight clean
+.PHONY: all help check model modeltest err vec vecfsck vecfsck1 vechash cfgof sim regress flowtest unit unitall lint syn synall pair pairall power pdkcheck env collect roofline table table1 manifest preflight clean
 
 # 说明：这里刻意不用 shell 循环做变量间接引用——
 #       某些 Windows 环境下长命令行里的非 ASCII 会被截断，导致引号失配。
@@ -95,6 +95,7 @@ help:
 	@echo "  make pdkcheck                        打印工艺库/约束参数（综合前自检）"
 	@echo "  make env                             采集环境清单 -> runs/env/ENV.md（工具版本/PDK文件/license）"
 	@echo "  make collect                         汇总 runs/ -> results/metrics.csv"
+	@echo "  make roofline                        装载带宽/计算 roofline -> results/load_roofline.csv"
 	@echo "  make table                           生成报告用 markdown 表格"
 	@echo "  make table1                          生成表 1（功能与精度验证）"
 	@echo "  make manifest VARIANT=<v> TAG=<t>    写本次运行的可复现清单"
@@ -334,6 +335,10 @@ pnr-resume: check
 # run_syn.sh 里已经 export 过一次，这里再对 collect/table 各自兜一次。
 collect:
 	PYTHONIOENCODING=utf-8 $(PY) flow/collect/collect.py runs/ results/metrics.csv
+
+# Issue #3: pure-compute (cycle_model) + measured load split + width/double-buffer model.
+roofline:
+	PYTHONIOENCODING=utf-8 $(PY) flow/collect/load_roofline.py
 
 # TABLE_PDK=SC9MC 可只出单一工艺的表；TABLE_OUT 可换输出文件。
 TABLE_OUT ?= results/tables.md
