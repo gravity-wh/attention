@@ -49,6 +49,7 @@ build() {
         -line \
         $cm \
         -pvalue+tb_attn.CLK_MHZ="$CLOCK" \
+        -pvalue+tb_attn.Q_PRELOAD_ROWS="${QPRE:-16}" \
         +define+DUT="$TOP" \
         "+define+DUT_NAME=\"$TOP\"" \
         +define+ATTN_QB="$QB" \
@@ -77,7 +78,7 @@ echo "$CM_OPTS" > "$RUN/cm_opts.txt"
 
 # 汇总表表头（只写一次）
 if [ ! -f "$RUN/summary.csv" ]; then
-    echo "tag,variant,cat,tasks,pass,fail,lat_min,lat_avg,lat_max,worst_rmse,worst_maxae,mismatch,status" \
+    echo "tag,variant,cat,tasks,pass,fail,lat_min,lat_avg,lat_max,worst_rmse,worst_maxae,mismatch,status,ld" \
         > "$RUN/summary.csv"
 fi
 

@@ -38,6 +38,10 @@ module tb_attn;
 
   // ---------------------------------------------------------------- 参数
   parameter int CLK_MHZ = 100;
+  // Q 预装载行数：装载 K 全 + V 全 + Q 前几行之后即可启动，剩余 Q 行在计算期间
+  // 流式补装（#3 装载调度优化）。ref/varA 的 QK 阶段要一次读全 Q，必须预装 16 行；
+  // varB 行融合按行读 Q，只需预装 1 行。值由 build.sh 从 config/variants.mk 传入。
+  parameter int Q_PRELOAD_ROWS = 16;
   localparam real HALF_NS = 500.0 / CLK_MHZ;
 
   localparam int NM = attn_pkg::N;        // 16
@@ -153,9 +157,10 @@ module tb_attn;
   int    ntasks;
   bit    verbose;
   int    lat, ord, recv, mismatch, nf, rdiff;
-  // 装载拍数：题目要求"从开始装载到结果全部输出"，所以这一段必须可测而不是
-  // 在脚本里硬写 768。drive_load() 返回它自己花了多少拍，主流程取最坏值上报，
-  // 由 flow/collect 折进 cycles（方案 A：不改 RTL、不改端口）。
+  // 预装载拍数：题目要求"从开始装载到结果全部输出"，这一段必须实测而不是硬写 768。
+  // drive_preload() 返回「启动前的预装载拍数」（= K+V+Q 前几行），主流程取最坏值上报，
+  // 由 flow/collect 折进 cycles（cycles = 预装载 + start→done）。剩余 Q 行在计算
+  // 期间由 run_task 流式补装，不占端到端拍数（#3 装载调度优化）。
   int    ld_cyc, ld_min, ld_max;
   bit    passv;
   real   rmse, maxae;
@@ -231,34 +236,49 @@ module tb_attn;
     end
   endtask
 
-  // 装载 3×256 个元素。地址 0..255 行主序，ld_sel: 0=Q 1=K 2=V
-  // cyc 返回 ld_en 保持为高的拍数（一拍一个元素），供 collect 折进端到端周期。
-  task automatic drive_load(output int cyc);
+  // 预装载：K 全 + V 全 + Q 的前 Q_PRELOAD_ROWS 行（一行 NM=16 个元素）。
+  // 装载顺序改成 K→V→Q：K 是 QK 阶段的硬前提（第 0 行就要读全 K），V 同理；
+  // Q 按行延迟到计算启动后由 run_task 流式补装（#3 装载调度优化）。
+  // 地址 0..255 行主序，ld_sel: 0=Q 1=K 2=V。
+  // cyc 返回启动前的预装载拍数（= 2*NE + Q_PRELOAD_ROWS*NM），供 collect 折进端到端周期。
+  task automatic drive_preload(output int cyc);
     int n;
     n = 0;
-    for (int sel = 0; sel < 3; sel++) begin
-      for (int a = 0; a < NE; a++) begin
-        @(negedge clk);
-        ld_en   = 1'b1;
-        ld_sel  = sel[1:0];
-        ld_addr = a[7:0];
-        ld_data = qkv[sel*NE + a];
-        n++;
-      end
+    for (int a = 0; a < NE; a++) begin       // K = qkv[NE : 2NE)
+      @(negedge clk);
+      ld_en = 1'b1; ld_sel = 2'd1; ld_addr = a[7:0]; ld_data = qkv[NE + a];
+      n++;
+    end
+    for (int a = 0; a < NE; a++) begin       // V = qkv[2NE : 3NE)
+      @(negedge clk);
+      ld_en = 1'b1; ld_sel = 2'd2; ld_addr = a[7:0]; ld_data = qkv[2*NE + a];
+      n++;
+    end
+    for (int a = 0; a < Q_PRELOAD_ROWS * NM; a++) begin   // Q 前几行 = qkv[0 : ...)
+      @(negedge clk);
+      ld_en = 1'b1; ld_sel = 2'd0; ld_addr = a[7:0]; ld_data = qkv[a];
+      n++;
     end
     @(negedge clk);
     ld_en = 1'b0;
     cyc = n;
   endtask
 
-  // 跑一个任务：握手 + 收输出 + 协议检查
+  // 跑一个任务：启动 + 重叠装载剩余 Q + 收输出 + 协议检查
   //
-  // 关键点：done 与第一拍 o_vld 可能是同一个周期（流式输出的实现都是这样）。
+  // 关键点 1：done 与第一拍 o_vld 可能是同一个周期（流式输出的实现都是这样）。
   // 早期版本先等 done 再开始采样，结果第 0 个元素永远漏掉——真实 DUT 会
   // 因此被冤枉成「丢数据」。所以这里每一拍都采样，done 只用来记时延。
+  //
+  // 关键点 2（#3 装载调度优化）：start 之后继续把 Q 的剩余行（Q_PRELOAD_ROWS
+  // 之后）流式装进 DUT，与计算重叠。装载用 negedge 驱动、DUT 在 posedge 采样，
+  // 与输出采样同拍并行，不改变 lat 计时（lat 仍严格等于 start→done 的纯计算拍数）。
   task automatic run_task(output int lat, output int ord_err, output int recv);
     int n;
+    int qn;                       // 剩余 Q 的装载游标（扁平地址）
     lat = -1; ord_err = 0; recv = 0;
+
+    qn = Q_PRELOAD_ROWS * NM;     // 预装载已载到 Q[0:qn)，这里接着载
 
     @(negedge clk); start = 1'b1;
     @(negedge clk); start = 1'b0;
@@ -273,8 +293,20 @@ module tb_attn;
         outv[o_addr] = o_data;
         recv++;
       end
+      // 与计算重叠：每个周期装一个剩余 Q 元素（Q_PRELOAD_ROWS 行之后）
+      @(negedge clk);
+      if (qn < NE) begin
+        ld_en   = 1'b1;
+        ld_sel  = 2'd0;
+        ld_addr = qn[7:0];
+        ld_data = qkv[qn];
+        qn++;
+      end else begin
+        ld_en = 1'b0;
+      end
     end
 
+    ld_en = 1'b0;
     if (recv < NE) $error("输出不全：只收到 %0d/%0d 个元素", recv, NE);
     if (lat < 0)   $error("超时：start 后 %0d 周期未收到 done", TIMEOUT);
   endtask
@@ -362,13 +394,13 @@ module tb_attn;
         $finish;
       end
 
-      // ---- 装载 ----
+      // ---- 预装载（K+V+Q 前几行），剩余 Q 在 run_task 里重叠补装 ----
       if (cat_name == "cont") begin
         // 连续任务：不复位，直接接着上一轮的内部状态跑
       end else begin
         do_reset(3);
       end
-      drive_load(ld_cyc);
+      drive_preload(ld_cyc);
       if (ld_cyc > ld_max || ld_max == 0) ld_max = ld_cyc;
       if (ld_cyc < ld_min || ld_min == 0) ld_min = ld_cyc;
 
@@ -383,7 +415,7 @@ module tb_attn;
       if (cat_name == "reset") begin
         for (int i = 0; i < NE; i++) outv_first[i] = outv[i];
         do_reset(3);
-        drive_load(ld_cyc);
+        drive_preload(ld_cyc);
         run_task(lat, ord, recv);
         if (lat < 0) begin n_task_fail++; continue; end
 
@@ -428,7 +460,7 @@ module tb_attn;
     $display("----------------------------------------------------------------");
     $display(" 类别 %-10s  任务 %0d/%0d 通过", cat_name, n_task_pass, n_task_pass + n_task_fail);
     if (n_task_pass + n_task_fail > 0)
-      $display(" 时延 lat: min=%0d avg=%0d max=%0d 周期（@%0d MHz）；另装载 %0d 拍/任务",
+      $display(" 时延 lat: min=%0d avg=%0d max=%0d 周期（@%0d MHz）；另预装载 %0d 拍/任务",
                lat_min, lat_sum / (n_task_pass + n_task_fail), lat_max, CLK_MHZ, ld_max);
     $display(" 最差 RMSE=%0.6f  最差 max|e|=%0.6f  最大逐位失配=%0d 个元素",
              worst_rmse, worst_ae, worst_mism);
@@ -437,8 +469,9 @@ module tb_attn;
     $display(" 覆盖率：cat=%0s lat_b=%0d mism_b=%0d", cat_name, cov_lat_b, cov_mis_b);
 
     // 机器可读汇总行：flow/ 下的脚本只认这一行，不要改成中文去 parse
-    // ld= 是方案 A 的装载拍数（实测，不硬编码）。端到端周期 = ld + lat_max，
+    // ld= 是启动前的预装载拍数（实测，不硬编码）。端到端周期 = ld + lat_max，
     // 由 flow/collect 相加；lat 本身仍是 start→done，保持与旧数据可比。
+    // 剩余 Q 行的装载与计算重叠，不计入端到端拍数。
     $display("[SUMMARY] cat=%0s tasks=%0d pass=%0d fail=%0d lat_min=%0d lat_avg=%0d lat_max=%0d ld=%0d rmse=%0.6f maxae=%0.6f mism=%0d status=%0s",
              cat_name, n_task_pass + n_task_fail, n_task_pass, n_task_fail,
              lat_min,

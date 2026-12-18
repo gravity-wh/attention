@@ -57,8 +57,10 @@ QB      := $(qb_$(VARIANT))
 QF      := $(qf_$(VARIANT))
 LUT     := $(lut_$(VARIANT))
 CFGTAG  := qb$(QB)qf$(QF)
+# Q 预装载行数（#3 装载调度优化）：tb 用它决定启动前预装多少行 Q
+QPRE    := $(qpre_$(VARIANT))
 
-export VARIANT TAG SEED RUN FLIST TOP CLOCK PVT MODE CAT N VERBOSE QB QF LUT CFGTAG PY
+export VARIANT TAG SEED RUN FLIST TOP CLOCK PVT MODE CAT N VERBOSE QB QF LUT CFGTAG PY QPRE
 
 # 综合相关的变量也导出：run_syn.sh / syn.tcl 只从环境读，不自己解释 config。
 export PDK CORNER SYN_LIB SYN_LEF SYN_DRIVE_CELL SYN_LOAD_PF \
