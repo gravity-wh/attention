@@ -1,0 +1,45 @@
+{
+  "issue": "#5",
+  "scope": "current RTL reset-structure audit + standalone reset synchronizer VCS unit test",
+  "per_file": {
+    "ref/top_ref.sv": {
+      "always_ff_negedge_rst_n": 1,
+      "always_ff_posedge_clk_only": 1,
+      "uses_rst_n_in_sensitivity": true,
+      "instantiates_reset_sync": false
+    },
+    "varA/top_varA.sv": {
+      "always_ff_negedge_rst_n": 1,
+      "always_ff_posedge_clk_only": 1,
+      "uses_rst_n_in_sensitivity": true,
+      "instantiates_reset_sync": false
+    },
+    "varB/top_varB.sv": {
+      "always_ff_negedge_rst_n": 1,
+      "always_ff_posedge_clk_only": 1,
+      "uses_rst_n_in_sensitivity": true,
+      "instantiates_reset_sync": false
+    },
+    "core/recip_unit.sv": {
+      "always_ff_negedge_rst_n": 1,
+      "always_ff_posedge_clk_only": 0,
+      "uses_rst_n_in_sensitivity": true,
+      "instantiates_reset_sync": false
+    }
+  },
+  "reset_sync_module_present": true,
+  "reset_sync_instantiated_in_tops": false,
+  "sdc_blanket_false_path": true,
+  "vcs_unit_result": {
+    "pass": true,
+    "release_edges": 2,
+    "checks": [
+      "async clear immediate",
+      "release after two rising edges",
+      "mid-transaction reset clears busy/out_valid/out_data",
+      "short async reset pulse between clock edges captured",
+      "new transaction after reset uses new data"
+    ]
+  },
+  "integration_status": "NOT INTEGRATED: tops still use raw rst_n; top-level reset-category regression and STA not run"
+}
