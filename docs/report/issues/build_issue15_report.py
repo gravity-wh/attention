@@ -92,11 +92,11 @@ def build():
     para(doc, "P4 汇总还记录：ref 56067 cells、cell area 175253.249 µm²、die 303103.886 µm²；"
               "varB 27797 cells、cell area 75162.024 µm²、die 130767.437 µm²。这些数据只能说明 P4 跑过流程，不能证明当前 RTL 可签核。")
 
-    doc.add_heading("2. 为什么 P4 不能当签核证据", level=1)
+    doc.add_heading("2. P4 报告不能作为签核证据的原因", level=1)
     for t in [
         "基线不同：P4 复现说明从 9cdb03c worktree 跑；当前 main 是 98d6393。当前 RTL 需要新的综合、PnR、提取和报告。",
         "规则不完整：输入指纹包含 derived_smic40_tech.lef，是 PDK techfile 派生的；docs/08 记录本地没有官方 tech LEF，Calibre rule deck 存在但当前 VM 无 Calibre。",
-        "没有后布线优化闭环：报告显示 setup/hold 仍违例、DRC 未收敛，geometry_limit_reached=True；需要 timing-driven route、postRoute 优化、再提取、再报告。",
+        "未完成布线后优化：报告显示 setup/hold 仍违例、DRC 未收敛，geometry_limit_reached=True；需要 timing-driven route、postRoute 优化、再提取、再报告。",
         "产物缺失：P4 PnR 归档只有 23 个文件（csv 1、rpt 12、txt 2、sha256 4、summary 4），没有 .v/.def/.gds/.sdf/.spef；不能独立复查网表/版图/寄生，也不能支撑 #7 的门级仿真。",
     ]: bullet(doc, t)
     add_table(doc, ["P4 输入/环境", "值"], [
