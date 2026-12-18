@@ -87,7 +87,7 @@ def build():
         ["窗口","第一拍装载到最后一个输出；varB random_0 为 21.91 µs","power/summary.csv"],
     ], widths=[2.8, 7.0, 6.0], size=7.8)
     caption(doc, "表 1  两类功耗数据来自不同工具/活动率模型，不能直接相减当作同工具收益。")
-    para(doc, "活动率功耗是 pre-place、零延迟门级 VCD 反标，未计 CTS 后的时钟树，也无 SDF 毛刺；与 post-route 签核功耗不是一回事。"
+    para(doc, "活动率功耗是 pre-place、零延迟门级 VCD 反标，未计 CTS 后的时钟树，也无 SDF 毛刺；它不等同于 post-route 签核功耗。"
               "P4 vector 类别只有 random/zero/extreme/cancel；power/summary.csv 里 varB 100 MHz 四类的 coverage 均为 98.9467%。")
 
     doc.add_heading("2. vectorless 与活动率对比", level=1)
@@ -120,7 +120,7 @@ def build():
     add_table(doc, ["候选","活动特征","可能的收益","代价/风险"], [
         ["qm/km/vm 装载数组","只在 ld_en 时写；计算期间只读不改","粗上限 4.7 mW（vectorless）/4.15 mW（random 口径）","流程为公平对比禁用 ICG；启用会改变面积/时序比较，须整套重跑；需 test mode/scan、复位与使能时序检查"],
         ["erow/s_row/pu_row 行缓冲","按行写/读","bit 数小（544/512/272），约 0.3–0.5 mW 级粗估","行级使能已存在；加 ICG 需处理 bank 占用/释放时序，收益小、验证成本高"],
-        ["u_quant/u_exp/乘法器","随输入变化","操作数隔离可能减翻转","关键路径加 mux 会吃 slack；组合只占 9.25% 活动率功耗，上限低"],
+        ["u_quant/u_exp/乘法器","随输入变化","操作数隔离可能减翻转","关键路径加 mux 会消耗时序余量；组合只占 9.25% 活动率功耗，上限低"],
     ], widths=[3.2, 3.0, 4.0, 5.6], size=7.6)
     caption(doc, "表 4  候选与风险；收益数字只是按 bit 比例的粗上限，不是实现预测。")
     para(doc, "粗上限算法：varB register 总功耗 5.7677 mW × 7680/9411 = 4.707 mW（vectorless）；"
