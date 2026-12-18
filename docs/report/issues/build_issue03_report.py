@@ -231,7 +231,7 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8)
     set_font(p.add_run("装载带宽与计算吞吐 roofline"), size=34, bold=True, color=NAVY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12)
-    set_font(p.add_run("768 拍装载是否值得隐藏"), size=20, color=BLUE)
+    set_font(p.add_run("768 拍装载的隐藏收益与接口宽度取舍"), size=20, color=BLUE)
     rule(doc)
     for line in [
         "仓库：github.com/gravity-wh/attention",
@@ -245,20 +245,20 @@ def build():
     doc.add_page_break()
 
     doc.add_heading("摘要", level=1)
-    para(doc, "本报告回答 Issue #3：varB 的 768 拍装载是否值得隐藏，以及接口宽度和双缓冲该怎么取舍。"
+    para(doc, "本报告分析 Issue #3：varB 的 768 拍装载能否隐藏，以及接口宽度和双缓冲的取舍。"
               "基线来自 hw/results/metrics.csv 的三个 SMIC40 角：端到端 2191 = 纯计算 1423 + 装载 768，"
               "装载占 35.05%。模型同时用 cycle_model.sim_varb(early_release=True) 复算 1423 拍，"
-              "并核对 768 拍是实测的 cycles−cycles_calc，不是脚本补数。")
+              "并核对 768 拍来自实测的 cycles−cycles_calc，并非脚本估算。")
     for t in [
         "首选把装载接口从 16 bit 加宽到 64 bit（K=4）：端到端 2191→1615，−26.29%。代价是 3 个额外 fp16_quant，约 966.7 µm²（同轮 varB 面积 1.42%），不新增存储 bit。",
-        "32 bit 是最小改动方案：2191→1807，−17.53%，只多 1 个量化器；64 bit 是收益拐点，128 bit 只多省 4.38% 却再要 4 个量化器。",
-        "现在不做双缓冲。它只对 N≥2 的背靠背任务有效，单任务从开始装载计时完全不变；完整第二套 Q/K/V 需 7680 bit，相当于当前 9411 个寄存器的 81.6%。",
-        "64 bit 后 compute 已占端到端 88.1%，下一步应优化计算路径，而不是继续堆接口宽度；理论带宽无限的下限就是 1423 拍。",
+        "32 bit 是改动最小的方案：2191→1807，−17.53%，只多 1 个量化器；64 bit 的收益与额外量化器数量更均衡，128 bit 只再省 4.38%，却要再增加 4 个量化器。",
+        "本轮不采用双缓冲。它只对 N≥2 的背靠背任务有效，单任务从开始装载计时没有变化；完整的第二套 Q/K/V 需 7680 bit，相当于当前 9411 个寄存器的 81.6%。",
+        "64 bit 后 compute 已占端到端 88.1%，后续应优化计算路径，不再继续增加接口宽度；理论带宽无限时的下限是 1423 拍。",
     ]:
         bullet(doc, t)
 
     doc.add_heading("1. 问题与基线口径", level=1)
-    para(doc, "先区分三个量：cycles（端到端，含装载）、cycles_calc（start→done，纯计算）、ld（tb 实测装载拍数）。"
+    para(doc, "这里区分三个量：cycles（端到端，含装载）、cycles_calc（start→done，纯计算）、ld（tb 实测装载拍数）。"
               "2026-11-14 起 collect 按 cycles = cycles_calc + ld 汇总；三个 SMIC40 角一致。")
     add_table(doc, ["段", "拍数", "依据"], [
         ["装载 load", "768", "metrics.csv：cycles−cycles_calc；equals 3×256×16bit / 16bit per cycle；tb drive_load 实测 ld=768"],
@@ -269,9 +269,9 @@ def build():
     caption(doc, "表 1  1423 / 768 / 2191 的口径链；数字来自 hw/results/metrics.csv 与 cycle_model.py。")
     para(doc, "模型 trace 的内部边界：first a_start=2，first c_done=208（首个输出），last a_start=1217，last c_done=done=1423。"
               "因此最后一个 A 行进入后还有 206 拍 tail drain（在 1423 内），done 之后没有额外拍。"
-              "另有 207 拍左右的首行填充；这两段都在 cycles_calc 的 1423 里，不能分开重复计。")
-    para(doc, "口径陷阱：cycle_model.py 的无参默认输出仍是 1738（早释放补丁前）；当前主线的 1423 来自 "
-              "sim_varb(early_release=True)。新脚本同时断言 1738 旧值与 1423 新值，避免把基线代错。", size=9.5, color=GREY)
+              "另有 207 拍左右的首行填充；这两段都在 cycles_calc 的 1423 内，不能重复计数。")
+    para(doc, "口径注意：cycle_model.py 的无参默认输出仍是 1738（早释放补丁前）；当前主线的 1423 来自 "
+              "sim_varb(early_release=True)。新脚本同时断言 1738 旧值与 1423 新值，以确保基线取值正确。", size=9.5, color=GREY)
 
     doc.add_heading("2. Roofline 模型", level=1)
     para(doc, "令 W 为 ld_data 宽度（bit），K = W/16 为每拍并行送入的 FP16 元素数。原设计单缓冲、无 overlap，"
@@ -304,14 +304,14 @@ def build():
     para(doc, "面积锚点只在同一份 hw/results/p4-sm40-20261120/synthesis/varB/area.rpt 内相除："
               "u_quant 322.232 µm² 是 varB 报告里 280 cells 的真实实例面积；主表仍保留 metrics.csv 的 73,296.9 µm²，"
               "两者不混作同一轮。即使按 73,296.9 的旧分母，额外比例也仅 0.44%/1.32%/3.08%，量级结论不变。")
-    para(doc, "为什么拐点是 64 bit：16→32 用 1 个量化器换 384 拍（−17.53%）；32→64 用 2 个换 192 拍（再 −8.76%）；"
-              "64→128 要 4 个才换 96 拍（再 −4.38%，且多 112 根数据脚）。32 bit 是最小改动备选；"
-              "64 bit 是首选均衡点；128 bit 收益递减，不推荐。")
+    para(doc, "加宽到 64 bit 的依据：16→32 用 1 个量化器换 384 拍（−17.53%）；32→64 用 2 个换 192 拍（再 −8.76%）；"
+              "64→128 要 4 个才换 96 拍（再 −4.38%，且多 112 根数据脚）。32 bit 是改动最小的方案；"
+              "64 bit 在收益和额外量化器数量之间更均衡；128 bit 的新增收益有限，不采用。")
     para(doc, "时序/端口代价：单 lane 的 ld_data→fp16_quant→qm/km/vm 组合深度不变，但 ld_en/ld_sel 的 fanout 变 K 倍，"
-              "宽数据线负载、输入 capture 和 I/O pad 未计；本报告不对改后 WNS 作保证。落地判据："
+              "宽数据线负载、输入 capture 和 I/O pad 未计；改后 WNS 仍需综合验证。实施判据："
               "共享 attn_ports.svh 三方案同步改后，VCS 616 例回归过，且 tt/ss/ff make syn 仍 WNS≥0、面积增幅不超过下界太多。")
 
-    doc.add_heading("4. 双缓冲是否值得做", level=1)
+    doc.add_heading("4. 双缓冲的周期收益与代价", level=1)
     para(doc, "完整 ping-pong 需要第二套 Q/K/V：3×256×QB。varB QB=10 时为 7680 bit（960 B），"
               "把当前 9411 个寄存器推到 17091（+81.6%，不计 bank mux/控制）。"
               "这比 64bit 接口的 3 个量化器（1.42% 面积）贵几十倍。")
@@ -324,16 +324,16 @@ def build():
         ["128 bit", "1519", "3038", "2942（−3.2%）", "1423"],
     ], widths=[2.3, 3.0, 2.8, 3.9, 3.4], size=8.7)
     caption(doc, "表 3  双缓冲只在背靠背任务流中摊薄首次装载；T_stream(N,W,DB)=T_load(W)+N×1423。")
-    para(doc, "判断：现在不做。当前评分是从开始装载到结果全部输出的单任务端到端，第一笔 768 拍在 start 前，"
-              "双缓冲对 T_single 没有任何改善。即使按吞吐流，64bit 之后双缓冲最多再省 192 拍（8.8%），"
-              "却要 +7680 FF（+81.6% 寄存器）。只有“稳定背靠背任务流 + 面积预算 + 64bit 已落地”三者同时成立才重新评估。")
+    para(doc, "结论：本轮不采用双缓冲。当前评分是从开始装载到结果全部输出的单任务端到端，第一笔 768 拍发生在 start 前，"
+              "双缓冲对 T_single 没有改善。即使按吞吐流计算，64 bit 之后双缓冲最多再省 192 拍（8.8%），"
+              "却要增加 7680 FF（+81.6% 寄存器）。只有“稳定背靠背任务流 + 面积预算 + 64 bit 已实施”三者同时成立时才重新评估。")
 
     doc.add_heading("5. 建议与可执行验证", level=1)
     for t in [
         "先做 64 bit 接口试点（K=4，4 个 fp16_quant）：预计 2191→1615 拍，−26.29%；如只允许最小改动则 32 bit（−17.53%）。",
         "不改 128 bit，不做双缓冲；64 bit 后把预算投到 compute/softmax 路径。",
-        "落地清单：同步修改 hw/rtl/common/attn_ports.svh、三个 top 的加载端口与 tb_attn.sv 的 drive_load；跑 616 例 full 回归；三温 make syn 检查 WNS/面积。若 WNS<0 或新增面积超过 2%，回退到 32 bit。",
-        "所有当前数字是理想接口模型值，不是 RTL 实测；改完必须用同一 commit/TAG 重跑并更新 metrics。",
+        "实施步骤：同步修改 hw/rtl/common/attn_ports.svh、三个 top 的加载端口与 tb_attn.sv 的 drive_load；运行 616 例 full 回归；三温 make syn 检查 WNS/面积。若 WNS<0 或新增面积超过 2%，回退到 32 bit。",
+        "当前数字均为理想接口模型估算，不是 RTL 实测值；修改后需用同一 commit/TAG 重跑并更新 metrics。",
     ]:
         bullet(doc, t)
     para(doc, "复现：在仓库根目录运行 python hw/flow/collect/load_roofline.py（或 cd hw && make roofline）。"
@@ -341,8 +341,8 @@ def build():
               "本文数据：hw/results/metrics.csv 的 varB-sm40-{tt,ss,ff} 三行；hw/results/p4-sm40-20261120/synthesis/varB/area.rpt；"
               "模型：hw/flow/collect/cycle_model.py（sim_varb(early_release=True)）；"
               "叙述：docs/engineering/13-装载带宽与计算吞吐roofline.md。")
-    para(doc, "边界声明：这是控制级周期模型 + 一阶面积下界；未改 RTL，不替代 VCS 回归/Genus 三角综合。"
-              "如果 K 路量化、宽 mux 或 I/O pad 使 WNS 变负，应按真实综合结果回收宽度。", size=9.3, color=GREY)
+    para(doc, "边界说明：这是控制级周期模型与一阶面积下界；未改 RTL，不能替代 VCS 回归或 Genus 三角综合。"
+              "如果 K 路量化、宽 mux 或 I/O pad 使 WNS 变负，应按真实综合结果重新选择宽度。", size=9.3, color=GREY)
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(OUTPUT)
