@@ -49,7 +49,7 @@ varB 寄存器 9411（metrics.csv varB-sm40-tt）
 
 | 候选用途 | latch 能解决 | 不能解决 / 会引入 |
 |---|---|---|
-| 带使能的存储阵列（qm/km/vm、erow） | latch 天然“不透明保持”，可省一个 load-enable mux 的深度；理论单 bit 面积小 | 当前已是单相边沿；必须改两相/脉冲控制，且 54 个 latch 无 scan 引脚，scan mux 会把面积优势吃掉一部分 |
+| 带使能的存储阵列（qm/km/vm、erow） | latch 天然“不透明保持”，可省一个 load-enable mux 的深度；理论单 bit 面积小 | 当前已是单相边沿；必须改两相/脉冲控制，且 54 个 latch 无 scan 引脚，scan mux 会抵消一部分面积优势 |
 | 关键路径的时间借用 | 透明窗口允许数据在关闭前沿前到达，可能把 1 拍变“借到下一相” | 不增加平均吞吐；借来的时间要从下一相还；会改变 hold/最短路径分析。当前单时钟 SDC 没有两相约束体系 |
 | 缩短 fix2fp16 路径 | 仅在存在两个相位、且后级有空闲 slack 时才有意义 | 当前问题是单相 100 MHz 的 setup 路径；没有 phase budget 与 hold 签核就不能宣称收益 |
 
@@ -59,20 +59,20 @@ varB 寄存器 9411（metrics.csv varB-sm40-tt）
 ## 3. DFT 风险清单（当前没有扫描测试链）
 
 1. **扫描替代**：54 个 LAT 单元无 SE/SI；若改用 latch，必须加 scan mux/scan cell，
-   面积不再等于裸 latch 的 2.394 µm²。`SDFFQ_X1M` 已比 DFFQ_X1M 贵 29.41%。
+   面积不再等于裸 latch 的 2.394 µm²。`SDFFQ_X1M` 已比 DFFQ_X1M 高 29.41%。
 2. **无 scan chain/test mode/ATPG**：RTL 没有 scan_in/scan_en 端口，flow 也未见
    scan stitch 产物；当前 `SDFF` 被综合器用于 load-enable mux（docs/03 §5），
    不能视为已完成 DFT 覆盖。
 3. **复位可控性**：控制状态为 `negedge rst_n` 异步复位，且 `run_syn.sh:122`
-   把它 set_false_path；测试模式下如何复位/清链、recovery/removal 没有定义。
+   把它 set_false_path；测试模式下的复位/清链方式、recovery/removal 没有定义。
 4. **no at-speed test**：没有时钟/复位/存储器的测试模式，也没有 at-speed 捕获方案；
    latch 引入多相时钟后 at-speed 测试更复杂。
 5. **未初始化存储**：qm/km/vm 与 erow 的装载/复位协议在 docs/12 和 RTL 中是读写约束；
    scan 模式下这些无复位阵列可能 X 传播。
 6. **clock gating**：当前综合明确禁用 ICG（docs/11），latch 若被当门控会产生
-   非预期时钟；不能碰现有门控口径。
+   非预期时钟；不作为本设计的门控选项。
 
-## 4. 采用/禁止条件（给后续决定的 checklist）
+## 4. 采用/禁止条件（后续决策检查表）
 
 **采用 latch 必须同时满足：**（a）有两相非交叠时钟或自定时 pulse-latch 方案，并在
 SDC 中显式建模；（b）逐路径有借时预算，setup+hold 在三角完成；（c）同覆盖率 scan

@@ -113,7 +113,7 @@ def build():
 
     doc.add_heading("2. latch 只解决哪类问题", level=1)
     add_table(doc, ["候选用途", "能解决", "不能解决 / 代价"], [
-        ["带使能存储阵列（qm/km/vm, erow）", "latch 天然不透明保持，省 load-enable mux；裸面积低", "单相边沿无法直接用；54 个 latch 无 scan 引脚，scan mux 吃掉面积优势"],
+        ["带使能存储阵列（qm/km/vm, erow）", "latch 天然不透明保持，省 load-enable mux；裸面积低", "单相边沿无法直接用；54 个 latch 无 scan 引脚，scan mux 抵消面积优势"],
         ["关键路径时间借用", "透明窗口可把数据晚到借到关闭沿前（两相）", "不增加平均吞吐；借的时间要在下一相还；改变 hold/最短路径分析，当前单时钟 SDC 无两相约束体系"],
         ["fix2fp16 路径（51~54%）", "只在前述两相/借时预算成立时可能有用", "当前是单相 100 MHz setup 路径；无 phase budget、无 hold 签核，不能宣称收益"],
     ], widths=[3.6, 5.6, 7.3], size=7.8)
