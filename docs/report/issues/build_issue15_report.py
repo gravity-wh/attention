@@ -90,7 +90,7 @@ def build():
               widths=[1.1, 1.8, 2.7, 1.8, 2.8, 2.2, 1.8], size=7.7)
     caption(doc, "表 1  P4 pnr/summary.csv；WNS/TNS 单位 ns。所有指标都没有达到签核门槛。")
     para(doc, "P4 汇总还记录：ref 56067 cells、cell area 175253.249 µm²、die 303103.886 µm²；"
-              "varB 27797 cells、cell area 75162.024 µm²、die 130767.437 µm²。这些数据只能说明 P4 跑过流程，不能证明当前 RTL 可签核。")
+              "varB 27797 cells、cell area 75162.024 µm²、die 130767.437 µm²。这些数据只能说明 P4 执行过流程，不能证明当前 RTL 可签核。")
 
     doc.add_heading("2. P4 报告不能作为签核证据的原因", level=1)
     for t in [
