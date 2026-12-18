@@ -1,0 +1,273 @@
+{
+  "issue": "#12",
+  "scope": "read-only comparison of committed P4 synthesis reports and gate-level activity power summary",
+  "vectorless_genus_25_12_tt_100mhz": {
+    "ref": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.00915283,
+          "internal_mw": 14.8422,
+          "switching_mw": 0.584665,
+          "total_mw": 15.436
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.0035997,
+          "internal_mw": 0.765935,
+          "switching_mw": 2.34459,
+          "total_mw": 3.1141300000000003
+        },
+        "Subtotal": {
+          "leakage_mw": 0.0127525,
+          "internal_mw": 15.6081,
+          "switching_mw": 2.9292599999999998,
+          "total_mw": 18.5501
+        }
+      },
+      "total_mw": 18.5501
+    },
+    "varA": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.007715649999999999,
+          "internal_mw": 12.5306,
+          "switching_mw": 0.489463,
+          "total_mw": 13.027800000000001
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.0038663099999999995,
+          "internal_mw": 0.75312,
+          "switching_mw": 1.98109,
+          "total_mw": 2.73808
+        },
+        "Subtotal": {
+          "leakage_mw": 0.011582,
+          "internal_mw": 13.2838,
+          "switching_mw": 2.4705500000000002,
+          "total_mw": 15.765899999999998
+        }
+      },
+      "total_mw": 15.7659
+    },
+    "varB": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.00339766,
+          "internal_mw": 5.53502,
+          "switching_mw": 0.229319,
+          "total_mw": 5.767740000000001
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.00237879,
+          "internal_mw": 0.956608,
+          "switching_mw": 1.66902,
+          "total_mw": 2.628
+        },
+        "Subtotal": {
+          "leakage_mw": 0.00577644,
+          "internal_mw": 6.49163,
+          "switching_mw": 1.8983299999999999,
+          "total_mw": 8.39574
+        }
+      },
+      "total_mw": 8.3957
+    }
+  },
+  "activity_driven_innovus_25_12_100mhz": {
+    "ref": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.95044177,
+          "leakage_mw": 0.01215531,
+          "total_mw": 13.96259707,
+          "energy_nj": 1456.717752
+        },
+        "extreme_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.73259257,
+          "leakage_mw": 0.01155613,
+          "total_mw": 13.74414869,
+          "energy_nj": 1433.927033
+        },
+        "random_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 14.00769207,
+          "leakage_mw": 0.01234528,
+          "total_mw": 14.02003735,
+          "energy_nj": 1462.710497
+        },
+        "zero_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.54829916,
+          "leakage_mw": 0.01110345,
+          "total_mw": 13.55940261,
+          "energy_nj": 1414.652474
+        }
+      },
+      "mean_total_mw": 13.8215,
+      "min_total_mw": 13.55940261,
+      "max_total_mw": 14.02003735
+    },
+    "varA": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 28.55,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.74542474,
+          "leakage_mw": 0.01090351,
+          "total_mw": 11.75632825,
+          "energy_nj": 335.643172
+        },
+        "extreme_0": {
+          "duration_us": 35.27,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.66213622,
+          "leakage_mw": 0.01058682,
+          "total_mw": 11.67272305,
+          "energy_nj": 411.696942
+        },
+        "random_0": {
+          "duration_us": 36.23,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.87046439,
+          "leakage_mw": 0.01113709,
+          "total_mw": 11.88160148,
+          "energy_nj": 430.470422
+        },
+        "zero_0": {
+          "duration_us": 36.23,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.43836101,
+          "leakage_mw": 0.01018549,
+          "total_mw": 11.4485465,
+          "energy_nj": 414.78084
+        }
+      },
+      "mean_total_mw": 11.6898,
+      "min_total_mw": 11.4485465,
+      "max_total_mw": 11.88160148
+    },
+    "varB": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 21.43,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.35855665,
+          "leakage_mw": 0.00557376,
+          "total_mw": 5.36413042,
+          "energy_nj": 114.953315
+        },
+        "extreme_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.31361015,
+          "leakage_mw": 0.00530373,
+          "total_mw": 5.31891388,
+          "energy_nj": 116.537403
+        },
+        "random_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.59505171,
+          "leakage_mw": 0.00564063,
+          "total_mw": 5.60069233,
+          "energy_nj": 122.711169
+        },
+        "zero_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.0622441,
+          "leakage_mw": 0.00513264,
+          "total_mw": 5.06737673,
+          "energy_nj": 111.026224
+        }
+      },
+      "mean_total_mw": 5.3378,
+      "min_total_mw": 5.06737673,
+      "max_total_mw": 5.60069233
+    }
+  },
+  "varB_comparison": {
+    "vectorless_mw": 8.3957,
+    "activity_random_mw": 5.60069233,
+    "activity_zero_mw": 5.06737673,
+    "vectorless_over_random_pct": 49.9,
+    "vectorless_over_zero_pct": 65.68,
+    "activity_total_range_mw": [
+      5.06737673,
+      5.60069233
+    ]
+  },
+  "vector_coverage": {
+    "available_activity_classes": [
+      "cancel",
+      "extreme",
+      "random",
+      "zero"
+    ],
+    "missing_classes": [
+      "cont",
+      "reset"
+    ],
+    "raw_vcd_committed": false,
+    "vcd_script": "hw/results/p4-sm40-20261120/reproduce/gate-vcd.sh",
+    "power_script": "hw/results/p4-sm40-20261120/reproduce/run-power-sweep.sh"
+  },
+  "varB_activity_register_dominance": {
+    "register_total_mw": 5.767740000000001,
+    "subtotal_mw": 8.3957,
+    "register_share_pct": 68.7,
+    "qmkv_bits": 7680,
+    "total_regs": 9411,
+    "qmkv_bits_share_pct": 81.6,
+    "coarse_saving_upper_bound_if_qmkv_clock_power_fully_gated_mw": 4.707
+  },
+  "candidates": [
+    {
+      "group": "qm/km/vm load arrays",
+      "bits": 7680,
+      "activity": "written only under ld_en; idle during compute",
+      "candidate": "clock gate on load write enable group (or operand isolation)",
+      "risk": "flow currently disables ICG for fair comparison; DFT/test mode, reset, scan mux and recovery/removal must be checked",
+      "benefit": "coarse upper bound only; exact saving needs per-group clock-pin power"
+    },
+    {
+      "group": "erow per-row buffers",
+      "bits": 544,
+      "activity": "A writes / C reads per row",
+      "candidate": "row-level enable already exists; consider ICG if measured clock power is significant",
+      "risk": "read/write overlap and early-release timing; small bit count"
+    },
+    {
+      "group": "combinational datapath (u_exp, u_quant, multipliers)",
+      "bits": null,
+      "activity": "activity varies by vector class",
+      "candidate": "operand isolation / enable on unused lanes",
+      "risk": "most candidates add muxes on critical paths; must preserve bit-exact regressions"
+    }
+  ],
+  "gating_implemented": false,
+  "status": "analysis only; VCS/SAIF for six classes and any gating implementation not done"
+}
