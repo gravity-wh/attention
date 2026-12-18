@@ -1,0 +1,31 @@
+{
+  "issue": "#16",
+  "scope": "hw/rtl/**/*.sv + hw/rtl/common/attn_ports.svh + one tracked SMIC40 varB constraints.sdc",
+  "source_files": [
+    "hw\\rtl\\common\\attn_pkg.sv",
+    "hw\\rtl\\core\\exp2_unit.sv",
+    "hw\\rtl\\core\\fix2fp16.sv",
+    "hw\\rtl\\core\\fp16_quant.sv",
+    "hw\\rtl\\core\\recip_unit.sv",
+    "hw\\rtl\\ref\\top_ref.sv",
+    "hw\\rtl\\varA\\top_varA.sv",
+    "hw\\rtl\\varB\\top_varB.sv"
+  ],
+  "clock_names_from_port_contract": [
+    "clk"
+  ],
+  "identifiers_containing_clk": [
+    "clk"
+  ],
+  "aclk_mentions": 0,
+  "aresetn_mentions": 0,
+  "always_ff_total": 7,
+  "always_ff_posedge_clk_only": 3,
+  "always_ff_posedge_clk_or_negedge_rst_n": 4,
+  "axi_rtl_files": [],
+  "sdc_create_clock": [
+    "create_clock -name clk -period 10.0000 [get_ports clk]"
+  ],
+  "single_clock_domain": true,
+  "decision": "no independent clock: do not implement async FIFO; keep only reset RDC audit"
+}
