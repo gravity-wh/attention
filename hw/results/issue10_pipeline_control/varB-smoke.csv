@@ -1,0 +1,7 @@
+tag,variant,cat,tasks,pass,fail,lat_min,lat_avg,lat_max,worst_rmse,worst_maxae,mismatch,status
+issue10-smoke,varB,random,2,2,0,1423,1423,1423,0.001889,0.006034,0,PASS,768
+issue10-smoke,varB,zero,2,2,0,1423,1423,1423,0.000585,0.001041,0,PASS,768
+issue10-smoke,varB,extreme,2,2,0,1423,1423,1423,0.000190,0.000610,0,PASS,768
+issue10-smoke,varB,cancel,2,2,0,1375,1399,1423,0.002249,0.003946,0,PASS,768
+issue10-smoke,varB,reset,2,2,0,1423,1423,1423,0.001873,0.008570,0,PASS,768
+issue10-smoke,varB,cont,2,2,0,1423,1423,1423,0.001787,0.006044,0,PASS,768
