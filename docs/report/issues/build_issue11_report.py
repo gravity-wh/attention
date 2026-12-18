@@ -77,11 +77,11 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(80); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25); set_font(p.add_run("Issue #11"), 24, True, GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8); set_font(p.add_run("定点范围与不变量"), 34, True, NAVY)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("位宽上界推导、原语穷举与 VCS 边界测试"), 20, False, BLUE)
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("位宽上界、原语穷举、顶层 SVA 与约束随机"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#11   ·   P1   ·   area:digital-ic",
                  "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：算术边界与原语检查完成；顶层断言与硬件错误标志仍开放"]:
+                 "日期：2026-12-18", "状态：算术边界、原语穷举、顶层 SVA 与约束随机均完成"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
@@ -90,7 +90,7 @@ def build():
         "题面合法 FP16 输入下，ref（QB=16,QF=13）与 varA/varB（QB=10,QF=7）的每一级中间量都能装进 RTL 声明的位宽，没有溢出或静默回绕。",
         "S 最大 4,194,304，d 最大 8,388,608；e∈[0,65536] 存 17 位，T∈[65536,1,048,576] 存 21 位；R∈[2^20,2^24] 存 25 位，p≤65536 存 17 位；varA/varB 的 P·V 单项乘积最大 33,554,432，存 signed 27 位。",
         "Python 逐点检查了 exp2 的全部 n<16 区间（726,821 个 d），T 的全部 983,041 个值，FP16→s10.7 的全部 65,536 个码型；VCS 小测例的 exp2 扫描与 recip 边界+2000 个随机 T 全部通过。",
-        "尚未完成：RTL 没有硬件错误标志，非有限 FP16（ex=31）被量化器饱和为 ±max 而不是报错；也没有新增顶层约束随机/SVA。因此本 issue 不关闭。",
+        "顶层验证结果：tb_attn.sv 在 ld_en 时检查 ld_sel、ld_data 有限且 |x|≤2；在 o_vld 时检查输出地址与有限性。+INJECT_BAD_LD (+Inf) 与 +INJECT_RANGE_LD (3.0) 均触发 [SVA FAIL]；三方案六类 smoke 18/18、+SVA_STRESS=4 15/15 通过。检测属于顶层仿真断言，不新增硬件 error 引脚。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 位宽上界推导", level=1)
@@ -127,14 +127,26 @@ def build():
     para(doc, "日志（hw/results/issue11_fixedpoint_bounds/vcs_sim.log）：[PASS] exp2 range/monotonic/tail: 726821 d values checked；"
               "[PASS] recip boundary + 2000 random T values (expect rne_recip)；[TB PASS] fixed_point_bounds errors=0。compile_rc=0，sim_rc=0。")
 
-    doc.add_heading("4. 越界防护与仍开放的缺口", level=1)
+    doc.add_heading("4. 顶层 SVA 与约束随机", level=1)
+    para(doc, "在 hw/tb/sys/tb_attn.sv 中增加顶层端口断言：ld_sel<=2、ld_addr<256、ld_data 有限且 |x|≤2.0、o_addr<256、o_data 有限；"
+              "汇总行增加 sva_checks、sva_fail、sva_stress，status 要求任务失败与 SVA 失败均为 0。+SVA_STRESS=N 随机生成合法有限 FP16（exp 0..15 或精确 ±2.0），"
+              "只检查断言/握手/顺序；+INJECT_BAD_LD 注入 16'h7c00 (+Inf)，+INJECT_RANGE_LD 注入 16'h4200 (+3.0) 作为负向对照。")
+    add_table(doc, ["测试", "ref", "varA", "varB"], [
+        ["六类 smoke（N=1）", "6/6 PASS，sva_fail=0", "6/6 PASS，sva_fail=0", "6/6 PASS，sva_fail=0"],
+        ["+SVA_STRESS=4（含 1 个原任务）", "5/5 PASS，checks=17910，sva_fail=0", "5/5 PASS，checks=17910，sva_fail=0", "5/5 PASS，checks=17910，sva_fail=0"],
+        ["+INJECT_BAD_LD (+Inf)", "status=FAIL，sva_fail=2", "status=FAIL，sva_fail=2", "status=FAIL，sva_fail=2"],
+        ["+INJECT_RANGE_LD (3.0)", "status=FAIL，sva_fail=1", "status=FAIL，sva_fail=1", "status=FAIL，sva_fail=1"],
+    ], widths=[4.2, 3.6, 3.6, 3.6], size=7.6)
+    caption(doc, "表 3  VCS V-2023.12-SP2 顶层 SVA 实测；负向注入的 FAIL 是预期检测结果，不是回归失败。")
+    para(doc, "日志在 hw/results/issue11_fixedpoint_bounds/：smoke/ 下 18 个六类日志，*_stress.log、*_inject.log、*_range.log 与 sva_stress_matrix.txt。")
+
+    doc.add_heading("5. 越界防护与边界说明", level=1)
     for t in [
         "已有防护：fp16_quant 用 attn_sat 饱和到 QB 范围；exp2 d_fx<0 强制 t=0、n≥16 输出 0；recip t_sum==0 输出 0；p_sat 限制 pr_c 在 [0,65536]。",
-        "缺口 1：非有限 FP16（ex=31，Inf/NaN）没有检测，会被量化器饱和成 ±max；对题面有限输入无害，但还不能说越界输入可被检测。",
-        "缺口 2：本轮只加了原语级 VCS 测例，没改顶层、没新增顶层约束随机与 SVA；现有六类回归（error_baseline.txt、metrics.csv）是合法输入下的旧证据。",
-        "缺口 3：审计是整数模型与小测例，没有形式化等价工具输出。",
+        "顶层 SVA 检测：非有限 FP16（ex=31）与有限但超出 |x|≤2 的输入在装载 posedge 立即报 [SVA FAIL] 并把 status 置 FAIL，不再静默进入量化饱和路径；输出也检查非有限。",
+        "边界：不新增硬件 error 引脚，检测发生在仿真断言层；RTL 数值/端口未改。原语级验证仍是整数模型、穷举与 VCS 断言，没有正式形式化工具输出。",
     ]: bullet(doc, t)
-    doc.add_heading("5. 复现", level=1)
+    doc.add_heading("6. 复现", level=1)
     para(doc, "python hw/flow/collect/fixed_point_bounds_audit.py → hw/results/fixed_point_bounds_audit.json。"
               "VCS：vcs -full64 -sverilog -timescale=1ns/1ps +incdir+. attn_pkg.sv exp2_unit.sv recip_unit.sv tb_fixed_point_bounds.sv -o simv_fp；./simv_fp。"
               "工程笔记：docs/engineering/19-定点范围与不变量.md；数据：hw/results/fixed_point_bounds_audit.json；日志：hw/results/issue11_fixedpoint_bounds/。")
