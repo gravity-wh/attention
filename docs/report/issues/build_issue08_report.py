@@ -59,7 +59,7 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25); set_font(p.add_run("Issue #8"), 24, True, GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8); set_font(p.add_run("fix2fp16 重定时前置审计"), 34, True, NAVY)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("先复核 51~54% 的占比；当前无 Genus，不虚构 after 时序"), 19, False, BLUE)
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("复核 51~54% 的占比；当前无 Genus，未生成 after 时序"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#8   ·   P1   ·   area:digital-ic",
                  "基线：main 98d6393 / P4 synthesis 归档",
@@ -77,7 +77,7 @@ def build():
 
     doc.add_heading("1. P4 现有数据", level=1)
     doc.add_picture(str(fig), width=Cm(15.6))
-    caption(doc, "图 1  P4 timing.rpt 中显式 u_f2h 点占 Path 1 数据路径的比例；51~54% 的旧说法当前未复现。")
+    caption(doc, "图 1  P4 timing.rpt 中显式 u_f2h 点占 Path 1 数据路径的比例；当前的 P4 报告未显示 51~54% 的旧值。")
     rows = []
     for v, x in d["p4_reports"].items():
         t = x["timing"]; m = x["metrics"]
@@ -89,7 +89,7 @@ def build():
     para(doc, "varB 的 u_f2h 证据点：u_f2h_srl_61_16_g2001/Y，INV_X3M，fanout 49、load 63.8 fF、transition 253 ps、delay 262 ps、arrival 7010 ps；前一点 g148086/Y arrival 6748 ps，差值 262 ps；总 Path 9468 ps。")
     para(doc, "P4 综合在 TT 100 MHz 下 WNS 0~1 ps、0 条违例；这是 100 MHz 下闭合数据，不是 Fmax 扫频，也不能说明更高频率的瓶颈。旧版 GPDK045/SMIC40 综合文档里出现过 u_f2h 层次名，但当前 main 没有 docs/15 的 51~54% 原始归因表。")
 
-    doc.add_heading("2. 流水切分的代价分析（不是已实现）", level=1)
+    doc.add_heading("2. 流水切分的代价（仅分析，未实现）", level=1)
     for t in [
         "top_varB 中 fix2fp16 u_f2h (.y(y_fx[31:0]), .fp(y_fp)) 是组合逻辑，后级 o_data 已经是寄存器；在 f2h 之后没有可切的级。",
         "在 f2h 之前加一级，需要在 P·V 累加器与 fix2fp16 之间寄存 y_fx[31:0]（32 bit），并延时 valid/addr/done 或增加控制状态。",
@@ -110,9 +110,9 @@ def build():
     for t in [
         "恢复 Genus（和必要的层次报告设置），在当前 main 98d6393 上重跑 ref/varA/varB 综合。",
         "导出至少 10 条以上路径和层次归因，确认 u_f2h 的 51~54% 是否成立；当前 timing.rpt 只保留 Path 1，显式 u_f2h 点不足以做完整归因。",
-        "若确认 f2h 主导，单独分支在 fix2fp16 前寄存 y_fx[31:0] 并同步调整 valid/addr/done；不要同时改数值算法。",
+        "若确认 f2h 主导，在单独分支于 fix2fp16 前寄存 y_fx[31:0] 并同步调整 valid/addr/done；不与数值算法修改混在同一实验。",
         "对 after 版本跑六类回归，记录面积、寄存器、端到端延迟、吞吐、WNS/Fmax；保留 main 98d6393 作为回退。",
-        "如果 after 时序收益不足以抵消 +1 拍延迟或控制复杂度，就不合并。",
+        "如果 after 时序收益不足以抵消 +1 拍延迟或控制复杂度，则不合并。",
     ]: bullet(doc, t)
     doc.add_heading("5. 复现", level=1)
     para(doc, "python hw/flow/collect/retiming_audit.py → hw/results/issue08_fix2fp16_retiming/retiming_audit.json。"
