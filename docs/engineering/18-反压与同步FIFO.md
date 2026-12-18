@@ -124,7 +124,7 @@ property p_flags; @(posedge clk) disable iff (!rst_n)
 
 ## 7. 范围与尚未完成的部分
 
-- 本分支交付同步 FIFO 模块和单元验证；**没有把 FIFO 接到 top_varB 或 AXI wrapper**。核心没有 `o_ready` 端口，wrapper 在当前 main 也不存在；直接声称集成完成会误导。
+- 本分支交付同步 FIFO 模块和单元验证，**没有把 FIFO 接到 top_varB 或 AXI wrapper**。核心没有 `o_ready` 端口，wrapper 在当前 main 也不存在，所以现在还不能说集成完成。
 - 接入前置条件：给核心加输出停顿（或明确主机最大停顿不超过 4 拍并留足余量）；AXI wrapper 合入后用 `out_ready` 接它的寄存器接受条件；再跑六类回归。
 - 面积是寄存器下限估算，不是 Genus 综合；若综合后 mux/控制使面积明显增长，以真实报告为准。
 - 异步 FIFO、CDC 不在本 issue 范围，且当前是单时钟域（#16 已审计）。
