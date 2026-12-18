@@ -96,9 +96,9 @@ def build():
     ], widths=[11.5, 4.2], size=8.6)
     caption(doc, "表 1  gate_sdf_audit.py 的只读盘点结果。")
     para(doc, "P4 的 23 个文件包括 pnr/ref 与 pnr/varB 的 postroute-setup.summary、postroute-hold.summary、routing-drc.rpt 等。"
-              "它们说明 P4 跑过 PnR 并留下了报告，但仓库里没有网表、SDF、SPEF 或 DEF。")
+        "这些报告说明 P4 执行过 PnR，但仓库里没有网表、SDF、SPEF 或 DEF。")
     para(doc, "hw/results/p4-sm40-20261120/reproduce/gate-vcd.sh 用 Yosys 从 Liberty 生成零延迟单元模型，"
-              "再用 Verilator 跑映射网表产生 VCD，目的是活动率功耗；它不是 SDF 时序仿真，仓库里也没有它所需的映射网表。")
+              "再用 Verilator 对映射网表运行仿真产生 VCD，用于活动率功耗；该流程不是 SDF 时序仿真，仓库里也没有它所需的映射网表。")
 
     doc.add_heading("2. Issue #7 验收项状态", level=1)
     add_table(doc, ["验收项", "状态"], [
@@ -113,7 +113,7 @@ def build():
     for t in [
         "提交锁定 RTL 对应的门级网表（综合或 post-route）和 SDF；角覆盖至少 TT/SS/FF，或明确说明只有部分角。",
         "提交单元 Verilog 行为模型和 SDF 反标脚本（例如 VCS 的 $sdf_annotate / +sdfverbose），并在日志中记录网表、SDF、库版本或 SHA256。",
-        "确认代表性向量和 RTL 黄金输出；定义逐位一致和 X/unknown 判据，不能用“能跑完”当通过。",
+        "确认代表性向量和 RTL 黄金输出；定义逐位一致和 X/unknown 判据，不能把仿真完成本身作为通过。",
         "明确仿真时间预算和超时处理。",
         "准备上电、复位中断、连续任务和部分装载场景，检查 X 不写回输出、不污染后续状态。",
     ]: bullet(doc, t)
