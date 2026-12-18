@@ -1,0 +1,160 @@
+{
+  "issue": "#11",
+  "scope": "RTL-derived arithmetic bounds for ref/varA/varB; exact integer model checks; no formal tool",
+  "configs": {
+    "ref": {
+      "QB": 16,
+      "QF": 13,
+      "q_min": -32768,
+      "q_max": 32767,
+      "qk_product_max": 1073741824,
+      "qk_product_min": -1073709056,
+      "qk_sum_16_max": 17179869184,
+      "S_max_s32": 4194304,
+      "d_max_s32": 8388608,
+      "exp2_t_max_f16": 12102144,
+      "e_fx_range": [
+        0,
+        65536
+      ],
+      "T_range": [
+        65536,
+        1048576
+      ],
+      "R_range": [
+        1048576,
+        16777216
+      ],
+      "p_range": [
+        0,
+        65536
+      ],
+      "pv_product_abs_max": 2147483648,
+      "pv_sum_abs_max": 34359738368,
+      "y_abs_max": 524288,
+      "widths": {
+        "qk_product_pw": 32,
+        "qk_sum": 64,
+        "s_row_s_new": 32,
+        "d_fx": 32,
+        "e_fx": 17,
+        "tsum_a2b_t": 21,
+        "r_out_c_rval": 25,
+        "pu_row_p_sat": 17,
+        "pv_product_width": 64,
+        "pv_sum_acc": 64,
+        "y_fx": 64,
+        "fix2fp16_input": 32
+      },
+      "fits": {
+        "qk_product_in_PW": true,
+        "qk_sum_in_64": true,
+        "S_in_s32": true,
+        "d_in_s32": true,
+        "T_in_unsigned21": true,
+        "R_in_unsigned25": true,
+        "p_in_unsigned17": true,
+        "pv_product_in_signed_width": true,
+        "pv_sum_in_64": true,
+        "y_in_s32_input": true
+      }
+    },
+    "varA/varB": {
+      "QB": 10,
+      "QF": 7,
+      "q_min": -512,
+      "q_max": 511,
+      "qk_product_max": 262144,
+      "qk_product_min": -261632,
+      "qk_sum_16_max": 4194304,
+      "S_max_s32": 4194304,
+      "d_max_s32": 8388608,
+      "exp2_t_max_f16": 12102144,
+      "e_fx_range": [
+        0,
+        65536
+      ],
+      "T_range": [
+        65536,
+        1048576
+      ],
+      "R_range": [
+        1048576,
+        16777216
+      ],
+      "p_range": [
+        0,
+        65536
+      ],
+      "pv_product_abs_max": 33554432,
+      "pv_sum_abs_max": 536870912,
+      "y_abs_max": 524288,
+      "widths": {
+        "qk_product_pw": 20,
+        "qk_sum": 64,
+        "s_row_s_new": 32,
+        "d_fx": 32,
+        "e_fx": 17,
+        "tsum_a2b_t": 21,
+        "r_out_c_rval": 25,
+        "pu_row_p_sat": 17,
+        "pv_product_width": 27,
+        "pv_sum_acc": 64,
+        "y_fx": 64,
+        "fix2fp16_input": 32
+      },
+      "fits": {
+        "qk_product_in_PW": true,
+        "qk_sum_in_64": true,
+        "S_in_s32": true,
+        "d_in_s32": true,
+        "T_in_unsigned21": true,
+        "R_in_unsigned25": true,
+        "p_in_unsigned17": true,
+        "pv_product_in_signed_width": true,
+        "pv_sum_in_64": true,
+        "y_in_s32_input": true
+      }
+    }
+  },
+  "exp2": {
+    "lut_entries": 33,
+    "exhaustive_d_checked": 726821,
+    "d_zero_start": 726821,
+    "max_observed_e": 65536,
+    "e_expected_max": 65536,
+    "monotone_nonincreasing": true,
+    "e_at_d0": 65536,
+    "above_threshold_samples": [
+      726821,
+      726920,
+      1000000,
+      8388608,
+      33554432
+    ],
+    "above_threshold_all_zero": true,
+    "pass": true
+  },
+  "recip": {
+    "T_exhaustive_range": [
+      65536,
+      1048576
+    ],
+    "exhaustive_values_checked": 983041,
+    "r_min_observed": 1048576,
+    "r_max_observed": 16777216,
+    "in_25bit_range": true,
+    "bit_serial_crosscheck_values": 20007,
+    "bit_serial_matches_rne": true,
+    "pass": true
+  },
+  "fp16_quant": {
+    "all_65536_bit_patterns_checked": 65536,
+    "output_in_signed10_range": true
+  },
+  "gaps": [
+    "no dedicated hardware error flag for non-finite FP16 (ex=31): fp16_quant saturates them to ±max; contract treats them as illegal",
+    "no top-level bound assertions added in RTL; this is arithmetic/offline evidence",
+    "no new constrained-random top-level regression was run in this environment"
+  ]
+}
