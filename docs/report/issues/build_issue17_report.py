@@ -66,7 +66,7 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(70); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25); set_font(p.add_run("Issue #17"), 24, True, GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8); set_font(p.add_run("ECC/parity 与 MBIST 前置条件审计"), 32, True, NAVY)
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("条件阻塞，暂不立项；不做没有对象的 MBIST"), 20, False, BLUE)
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("条件阻塞，暂不立项；缺少可验证的 SRAM 模型"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#17   ·   P2   ·   area:digital-ic",
                  "基线：main 98d6393 / SMIC40 TT Liberty",
@@ -81,9 +81,9 @@ def build():
         "因此本轮不生成 March 测试、BIST collar 或错误注入。Issue #17 保持 OPEN；等 #2 选定具体宏/位宽/深度/读写端口并提供模型后，再设计 parity/ECC、测试访问路径和故障注入。",
     ]: bullet(doc, t)
 
-    doc.add_heading("1. 查到的事实", level=1)
+    doc.add_heading("1. 核查结果", level=1)
     doc.add_picture(str(fig), width=Cm(16.0))
-    caption(doc, "图 1  前置条件链：存储选型未完成，ECC/MBIST 没有可落地的具体对象。")
+    caption(doc, "图 1  前置条件链：存储选型未完成，ECC/MBIST 尚无可实施的具体对象。")
     cells = d["smic40_rf1r1ws"]["cells"]
     add_table(doc, ["Liberty 单元", "面积 (µm²)", "端口", "类型/属性"], [
         [c["name"], f'{c["area_um2"]:.4f}', "/".join(c["pins"]),
@@ -101,7 +101,7 @@ def build():
     ], widths=[6.0, 9.8], size=8.6)
     caption(doc, "表 2  当前存储实现全部是 DFF 阵列，没有可测试的 SRAM 宏。")
     para(doc, "Liberty 文件 68,834,930 B，SHA256 07cc4778…3b2b2f（完整值保存在 JSON）。解析脚本只提取 RF1R1WS_* 字段，不把 68 MB 库提交进仓库。")
-    para(doc, "PDK 里同时存在 RF1R1WS 的 OA/FRAM 视图；即使自建阵列，也要明确是否取消 dont_use、如何映射/仿真，并给出读写外围与阵列面积。当前 P4 综合结果没有实例化这些单元，已有面积/时序不能套到 RF 阵列上。")
+    para(doc, "PDK 里同时存在 RF1R1WS 的 OA/FRAM 视图；即使自建阵列，也要明确是否取消 dont_use、如何映射/仿真，并给出读写外围与阵列面积。当前 P4 综合结果没有实例化这些单元，已有面积/时序不能用于推断 RF 阵列。")
 
     doc.add_heading("2. 如果 #2 将来选定 1R1W 阵列：ECC 条件尺寸", level=1)
     add_table(doc, ["方案", "数据字宽", "校验位（SECDED）", "总字宽", "存储开销"], [
@@ -113,11 +113,11 @@ def build():
               "代价还包括读路径的校验子 XOR 与纠错 mux、写路径的编码逻辑；阵列深、读路径在 QK/PV 之前，ECC 逻辑可能进入关键路径。"
               "软错误率、双 bit 错误是否只检测不纠正、保护哪些阵列，目前没有基线数据，不能给面积/时序收益结论。")
 
-    doc.add_heading("3. 为什么不做 MBIST / 错误注入", level=1)
+    doc.add_heading("3. 不实现 MBIST 与错误注入的原因", level=1)
     for t in [
-        "没有宏的测试接口、没有 BIST 控制器，也没有可注入故障的 SRAM 模型；强行写 MBIST 只能验证假模型。",
+        "没有宏的测试接口、没有 BIST 控制器，也没有可注入故障的 SRAM 模型；缺少这些对象时，MBIST 只能验证虚构模型。",
         "March 测试需要明确的时钟、复位和测试访问路径；当前 RTL 没有这些端口或 collar。",
-        "验收要求的可纠正/不可纠正错误注入、面积/时序/测试时间数据都没有对象和数据来源，不能填表。",
+        "验收要求的可纠正/不可纠正错误注入、面积/时序/测试时间数据都没有对象和数据来源，无法形成可审计数据。",
     ]: bullet(doc, t)
     doc.add_heading("4. 继续推进的启动条件", level=1)
     for t in [
