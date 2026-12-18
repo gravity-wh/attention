@@ -115,7 +115,7 @@ def build():
               "compile_rc=0，sim_rc=0。单元测例只包含同步器和小事务引擎，不是完整 attention 流水。")
     para(doc, "接入三个顶层后的 VCS 回归：varB full 616/616 PASS（random 200、zero 4、extreme 200、cancel 200、reset 4、cont 8），"
               "worst RMSE 0.003400、max|e| 0.012006、mismatch=0；ref/varA/varB smoke 各 12/12 PASS。"
-              "汇总在 hw/results/issue05_reset/regress/。现有 testbench 不改：do_reset 释放后已等两个 posedge，随后先装载 768 拍再 start。"
+              "汇总在 hw/results/issue05_reset/regress/。do_reset 的时序不用改：释放后已等两个 posedge，随后先装载 768 拍再 start；只新增了默认不跑的 +MIDRESET=1 分支。"
               "VM 没有 python3，首次 make regress 的向量哈希步骤失败；向量已由 C 模型生成且 fsck 通过，第二次直接仿真成功。")
     para(doc, "顶层 +MIDRESET=1 测试：在首个 o_vld 出现时异步拉低 rst_n，busy/done/o_vld/o_addr/o_data 立即清零；"
               "释放后 5 拍内没有旧结果，随后不重新装载、直接用保留的 qm/km/vm 重跑，lat=1423、mismatch=0。"
