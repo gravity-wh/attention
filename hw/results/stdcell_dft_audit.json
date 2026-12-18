@@ -1,0 +1,568 @@
+{
+  "issue": "#14",
+  "library": "sc9mc_tt.lib",
+  "latch_family_count": 54,
+  "latch_scan_capable_count": 0,
+  "selected": {
+    "LATNQN_X0P5M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATNQN_X1M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATNQN_X2M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "GN",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATNQN_X3M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATNQN_X4M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "GN",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATNQ_X0P5M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATNQ_X1M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATNQ_X2M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "GN",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATNQ_X3M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATNRPQN_X0P5M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATNRPQN_X1M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATNRPQN_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATNRPQN_X3M_A9TR40": {
+      "area_um2": 3.1122,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATNRPQN_X4M_A9TR40": {
+      "area_um2": 3.8304,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATNRQ_X0P5M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATNRQ_X1M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATNRQ_X2M_A9TR40": {
+      "area_um2": 3.1122,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATNRQ_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATNSPQ_X0P5M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATNSPQ_X1M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATNSPQ_X2M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATNSPQ_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "GN",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATNSQN_X0P5M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATNSQN_X1M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATNSQN_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATNSQN_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATNSQN_X4M_A9TR40": {
+      "area_um2": 3.8304,
+      "pins": [
+        "D",
+        "GN",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATQN_X0P5M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "G",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATQN_X1M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "G",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATQN_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATQN_X3M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATQN_X4M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "G",
+        "QN"
+      ],
+      "scan_capable": false
+    },
+    "LATQ_X0P5M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "G",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATQ_X1M_A9TR40": {
+      "area_um2": 2.394,
+      "pins": [
+        "D",
+        "G",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATQ_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATQ_X3M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "LATRPQN_X0P5M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATRPQN_X1M_A9TR40": {
+      "area_um2": 2.6334,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATRPQN_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATRPQN_X3M_A9TR40": {
+      "area_um2": 3.1122,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATRPQN_X4M_A9TR40": {
+      "area_um2": 3.8304,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "R"
+      ],
+      "scan_capable": false
+    },
+    "LATRQ_X0P5M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATRQ_X1M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATRQ_X2M_A9TR40": {
+      "area_um2": 3.1122,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATRQ_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "RN"
+      ],
+      "scan_capable": false
+    },
+    "LATSPQ_X0P5M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATSPQ_X1M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATSPQ_X2M_A9TR40": {
+      "area_um2": 3.1122,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATSPQ_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "G",
+        "Q",
+        "S"
+      ],
+      "scan_capable": false
+    },
+    "LATSQN_X0P5M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATSQN_X1M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATSQN_X2M_A9TR40": {
+      "area_um2": 2.8728,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATSQN_X3M_A9TR40": {
+      "area_um2": 3.3516,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "LATSQN_X4M_A9TR40": {
+      "area_um2": 3.8304,
+      "pins": [
+        "D",
+        "G",
+        "QN",
+        "SN"
+      ],
+      "scan_capable": false
+    },
+    "DFFQ_X1M_A9TR40": {
+      "area_um2": 4.0698,
+      "pins": [
+        "CK",
+        "D",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "DFFQ_X0P5M_A9TR40": {
+      "area_um2": 3.8304,
+      "pins": [
+        "CK",
+        "D",
+        "Q"
+      ],
+      "scan_capable": false
+    },
+    "SDFFQ_X1M_A9TR40": {
+      "area_um2": 5.2668,
+      "pins": [
+        "CK",
+        "D",
+        "Q",
+        "SE",
+        "SI"
+      ],
+      "scan_capable": true
+    }
+  },
+  "derived": {
+    "latch_vs_dff_x1_area_delta_pct": -41.18,
+    "scan_dff_vs_dff_x1_area_delta_pct": 29.41,
+    "varB_regs": 9411,
+    "if_all_regs_dff_x1_area_um2": 38300.9,
+    "if_all_regs_latnq_x1_area_um2": 22529.9,
+    "if_all_regs_area_gap_um2": 15771.0,
+    "if_all_regs_gap_pct_of_tt_area": 21.52
+  }
+}
