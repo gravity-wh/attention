@@ -85,7 +85,7 @@ def build():
         "下一步先完成 Issue #15 的 postRoute 优化、hold 修复和 DRC 收敛，再做 signoff 多角扫频。完成前不把 122 MHz 当作目标频率，也不把 122.x 报为已签核 Fmax。",
     ]: bullet(doc, t)
     doc.add_heading("1. 四类证据的适用范围", level=1)
-    add_table(doc, ["证据层", "条件", "数值", "能说明 / 不能说明"], [
+    add_table(doc, ["证据层", "条件", "数值", "支持的解释 / 不支持的解释"], [
         ["综合 pre-layout（05）", "TT/SS/FF 100 MHz，三方案", "varB WNS 0/0/+0.001 ns", "约束下 timing-clean；无 hold/寄生"],
         ["P4 固定网表 pre-place", "TT，同一 random_0，同网表", "varB 120 +0.139→150 −1.444", "上限粗估 122–123 MHz；非签核"],
         ["P4 post-route varB", "SS setup / FF hold，100 MHz", "−0.875 ns/582违例；−0.421 ns/11353违例", "routed netlist 100 MHz 失败"],
