@@ -1,0 +1,5 @@
+width_bits,elements_per_cycle,ld_addr_bits_if_group_index,load_cycles,compute_cycles,total_cycles,delta_cycles_vs_16,delta_pct_vs_16,load_share_of_total_pct,load_bandwidth_GBps_at_100MHz,extra_quant_instances,extra_quant_area_um2,extra_quant_area_pct_of_varB,extra_ld_data_pins,double_buffer_extra_bits_varB,double_buffer_n2_cycles,double_buffer_asymptotic_cycles_per_task
+16,1,8,768,1423,2191,0,0.0,35.05248744865358,0.2,0,0.0,0.0,0,7680,3614,1423
+32,2,7,384,1423,1807,-384,-17.52624372432679,21.250691754288876,0.4,1,322.232,0.4741450833749592,16,7680,3230,1423
+64,4,6,192,1423,1615,-576,-26.289365586490188,11.888544891640867,0.8,3,966.6960000000001,1.4224352501248778,48,7680,3038,1423
+128,8,5,96,1423,1519,-672,-30.670926517571885,6.319947333772219,1.6,7,2255.6240000000003,3.319015583624714,112,7680,2942,1423
