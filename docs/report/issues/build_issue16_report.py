@@ -59,7 +59,7 @@ def build():
         "端口契约只有 clk；全 RTL 中含 clk 的标识符也只有 clk；aclk/aresetn 出现 0 次。",
         "7 个 always_ff 全在同一时钟上：3 个 posedge clk（装载数组，无复位），4 个 posedge clk or negedge rst_n。",
         "SDC 只有一条 create_clock clk（10.0000 ns）；无 clock group、无第二时钟、无 generated clock。",
-        "main 没有 hw/rtl/axi/ 目录或 issue 引用的 attn_axi4_lite_wrap.sv；若在别的分支，合入前不能当作已审对象。",
+        "main 没有 hw/rtl/axi/ 目录或 issue 引用的 attn_axi4_lite_wrap.sv；其他分支的文件在合入前不属于本次审计对象。",
     ]:
         bullet(doc, t)
 
@@ -74,8 +74,8 @@ def build():
     ], widths=[4.2, 8.0, 4.3], size=8.4)
     caption(doc, "表 1  源审计与 SDC 证据；由 hw/flow/collect/clock_domain_audit.py 生成。")
     para(doc, "契约：全设计只有单一时钟 clk，目标 100 MHz；所有寄存器同相；没有 generated "
-              "clock、ICG 门控、外部异步接口时钟。没有两个时钟就谈不上跨时钟域数据传递，"
-              "异步 FIFO、Gray 指针、2FF synchronizer 都没有对象。")
+              "clock、ICG 门控、外部异步接口时钟。只有一个时钟时，不存在跨时钟域数据传递，"
+              "也就不需要异步 FIFO、Gray 指针或 2FF synchronizer。")
 
     doc.add_heading("2. 保留的 reset RDC 审计", level=1)
     for t in [
