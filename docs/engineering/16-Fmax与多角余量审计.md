@@ -43,7 +43,7 @@
 
 ## 2. 四类证据必须分开
 
-| 证据层 | 值 | 能说明什么 | 不能说明什么 |
+| 证据层 | 值 | 支持的解释 | 不支持的解释 |
 |---|---:|---|---|
 | 综合后 pre-layout，100 MHz（05-SMIC40，三个角） | ref/varA/varB WNS：tt 0/0/0，ss 0/0/0，ff +0.005/+0/+0.001 | 100 MHz 综合约束下 timing-clean | 无 hold、无布线寄生、无 postroute |
 | 固定网表 pre-place 扫频 TT | varB 120 +0.139 →150 −1.444；约122–123 MHz | 粗估当前 netlist 在理想时钟下的 setup 零交越 | 不是 signoff Fmax，不是每频点重综合 |
