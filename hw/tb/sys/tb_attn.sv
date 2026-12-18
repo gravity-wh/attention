@@ -424,6 +424,59 @@ module tb_attn;
       end
     end
 
+    // ---- optional mid-computation reset check (Issue #5) ----
+    // Guarded by +MIDRESET=1 so the regular six-class regression is unchanged.
+    if ($test$plusargs("MIDRESET")) begin
+      int guard, mid_mismatch, mid_ord, mid_recv, mid_err;
+      int mid_lat, mid_nf;
+      real mid_rmse, mid_maxae;
+      bit mid_pass;
+      mid_err = 0;
+      while (busy !== 1'b0) @(negedge clk);
+      repeat (2) @(negedge clk);
+      @(negedge clk); start = 1'b1;
+      @(negedge clk); start = 1'b0;
+      guard = 0;
+      while (o_vld !== 1'b1 && guard < 3000) begin
+        @(posedge clk); guard++;
+      end
+      if (o_vld !== 1'b1) begin
+        mid_err++;
+        $display("[MIDRESET] FAIL: no first output before timeout");
+      end
+      @(negedge clk);
+      #2; rst_n = 1'b0; #1;
+      if (busy !== 1'b0 || done !== 1'b0 || o_vld !== 1'b0 || o_addr !== 8'd0 || o_data !== 16'd0) begin
+        mid_err++;
+        $display("[MIDRESET] FAIL: state not cleared: busy=%b done=%b o_vld=%b o_addr=%h o_data=%h",
+                 busy, done, o_vld, o_addr, o_data);
+      end
+      repeat (3) @(negedge clk);
+      rst_n = 1'b1;
+      repeat (5) begin
+        @(posedge clk); #1;
+        if (busy !== 1'b0 || done !== 1'b0 || o_vld !== 1'b0) begin
+          mid_err++;
+          $display("[MIDRESET] FAIL: stale output after reset: busy=%b done=%b o_vld=%b", busy, done, o_vld);
+        end
+      end
+      // qm/km/vm retain the loaded vector; start a fresh task without reloading.
+      run_task(mid_lat, mid_ord, mid_recv);
+      check_task(mid_pass, mid_mismatch, mid_rmse, mid_maxae, mid_nf);
+      if (mid_ord != 0 || mid_recv != NE || !mid_pass) begin
+        mid_err++;
+        $display("[MIDRESET] FAIL: post-reset task ord=%0d recv=%0d mismatch=%0d rmse=%0f",
+                 mid_ord, mid_recv, mid_mismatch, mid_rmse);
+      end
+      if (mid_err == 0)
+        $display("[MIDRESET] PASS: reset at first output cleared state; post-reset task matched expected (lat=%0d, mism=%0d)",
+                 mid_lat, mid_mismatch);
+      else begin
+        n_task_fail = n_task_fail + 1;
+        $display("[MIDRESET] FAIL: mid_err=%0d", mid_err);
+      end
+    end
+
     // ---- 汇总 ----
     $display("----------------------------------------------------------------");
     $display(" 类别 %-10s  任务 %0d/%0d 通过", cat_name, n_task_pass, n_task_pass + n_task_fail);

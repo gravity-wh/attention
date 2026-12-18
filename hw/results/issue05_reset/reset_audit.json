@@ -45,6 +45,11 @@
       "new transaction after reset uses new data"
     ]
   },
+  "top_level_midreset": {
+    "plusarg": "+MIDRESET=1",
+    "log_present": true,
+    "pass": true
+  },
   "vcs_integration_regression": {
     "varB-full": {
       "tasks": 616,

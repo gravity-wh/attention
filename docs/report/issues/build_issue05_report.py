@@ -80,7 +80,7 @@ def build():
     for t in [
         "改动前，ref/varA/varB 三个顶层和 recip_unit 的 4 个控制块直接使用外部 rst_n；三块 qm/km/vm 装载数组无复位。综合 SDC 仍用 set_false_path -from [get_ports rst_n] 排除了整条复位路径，WNS=0 不能证明复位释放满足 recovery/removal。",
         "本轮新增两级 FF 的 attn_reset_sync（异步断言、同步释放），并已接入三个顶层：外部 rst_n 只接同步器，内部状态机和 recip_unit 改用 rst_sync_n。VCS 单元测例验证了异步清零、两拍释放、事务中复位和短复位脉冲。",
-        "接入后 varB full 616/616 PASS（含 reset 4/4、cont 8/8），ref/varA/varB smoke 各 12/12 PASS，拍数与逐位结果未变。仍缺顶层计算中复位测试与 Genus recovery/removal STA，因此 #5 保持 open。",
+        "接入后 varB full 616/616 PASS（含 reset 4/4、cont 8/8），ref/varA/varB smoke 各 12/12 PASS，拍数与逐位结果未变；顶层 +MIDRESET 测试在首个 o_vld 时复位，状态立即清零、旧结果不再出现，重跑逐位一致。仍缺 Genus recovery/removal STA，因此 #5 保持 open。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 当前复位结构", level=1)
@@ -117,10 +117,13 @@ def build():
               "worst RMSE 0.003400、max|e| 0.012006、mismatch=0；ref/varA/varB smoke 各 12/12 PASS。"
               "汇总在 hw/results/issue05_reset/regress/。现有 testbench 不改：do_reset 释放后已等两个 posedge，随后先装载 768 拍再 start。"
               "VM 没有 python3，首次 make regress 的向量哈希步骤失败；向量已由 C 模型生成且 fsck 通过，第二次直接仿真成功。")
+    para(doc, "顶层 +MIDRESET=1 测试：在首个 o_vld 出现时异步拉低 rst_n，busy/done/o_vld/o_addr/o_data 立即清零；"
+              "释放后 5 拍内没有旧结果，随后不重新装载、直接用保留的 qm/km/vm 重跑，lat=1423、mismatch=0。"
+              "日志：hw/results/issue05_reset/midreset_vcs.log。")
 
     doc.add_heading("4. 关闭 #5 还缺什么", level=1)
     for t in [
-        "补顶层“计算进行中复位”的定向测试：现有 reset 类是在任务之间复位，单元测例中的事务中复位只是同步器加 4 拍小引擎，不是完整 attention 流水；还要确认 o_vld/o_data 无 X。",
+        "AXI wrapper 不在当前 main，AXI 事务中复位没有可测对象；后续合入 wrapper 时，要给 aresetn 也加同步器并补协议测试，不能直接把本结论套过去。",
         "SDC 需去掉覆盖整条复位路径的 false_path，并对同步器第一级异步复位和第二级到各寄存器的复位释放建立 recovery/removal 检查；需要 Genus 环境重跑。当前重建 VM 没装 Genus，这一步没做。",
         "在 STA 中确认复位树负载与恢复/移除时序；重新评估面积/时序（每个顶层多 2 个同步 FF）。",
     ]: bullet(doc, t)

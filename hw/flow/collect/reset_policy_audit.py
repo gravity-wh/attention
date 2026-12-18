@@ -26,6 +26,7 @@ def main():
         }
     sync_rtl = (RTL / "common" / "attn_reset_sync.sv").exists()
     log = (ROOT / "hw" / "results" / "issue05_reset" / "vcs_sim.log").read_text(encoding="utf-8", errors="ignore")
+    mid_log = (ROOT / "hw" / "results" / "issue05_reset" / "midreset_vcs.log")
     regress = {}
     reg_dir = ROOT / "hw" / "results" / "issue05_reset" / "regress"
     for name in ("varB-full", "varB-smoke", "ref-smoke", "varA-smoke"):
@@ -54,6 +55,11 @@ def main():
             "release_edges": 2,
             "checks": ["async clear immediate", "release after two rising edges", "mid-transaction reset clears busy/out_valid/out_data",
                        "short async reset pulse between clock edges captured", "new transaction after reset uses new data"],
+        },
+        "top_level_midreset": {
+            "plusarg": "+MIDRESET=1",
+            "log_present": mid_log.exists(),
+            "pass": mid_log.exists() and "[MIDRESET] PASS" in mid_log.read_text(encoding="utf-8", errors="ignore"),
         },
         "vcs_integration_regression": regress,
         "integration_status": "RTL integrated in ref/varA/varB; VCS varB full 616/616 pass and ref/varA smoke pass; STA/recovery-removal still not run",
