@@ -15,6 +15,7 @@
 // ---- 1. 公共层：三方案共用（必须与 ref、varB 逐行一致）----
 rtl/common/attn_pkg.sv
 rtl/common/attn_ports.svh
+rtl/common/attn_reset_sync.sv
 // ⚠ attn_math.svh 必须以**设计文件**形式列在这里，不能只靠模块里的 `include：
 //   VCS 把同一批文件当作一个编译单元，头文件守卫（`ifndef ATTN_MATH_SVH）
 //   会跨文件生效 —— 谁先 include 谁独占（且是模块内局部），后面所有文件的

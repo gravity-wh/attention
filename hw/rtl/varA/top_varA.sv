@@ -46,6 +46,10 @@ module top_varA `ATTN_TOP_PORTS;
   import attn_pkg::*;
   `include "attn_math.svh"
 
+  // Issue #5: 外部 rst_n 先异步断言、同步释放，内部状态机统一使用 rst_sync_n
+  logic rst_sync_n;
+  attn_reset_sync u_rst_sync (.clk(clk), .arst_n(rst_n), .rst_n_sync(rst_sync_n));
+
   // ---- 派生常数（与 ref 逐字相同，不许各自算一套）----
   localparam int QB   = Q_BITS;
   localparam int QF   = Q_FRAC;
@@ -131,7 +135,7 @@ module top_varA `ATTN_TOP_PORTS;
   logic [24:0] r_out;
   logic        rcp_busy, rcp_done;
   recip_unit u_rcp (
-    .clk(clk), .rst_n(rst_n),
+    .clk(clk), .rst_n(rst_sync_n),
     .start(div_start), .t_sum(b_tsum_latch),
     .r_out(r_out), .busy(rcp_busy), .done(rcp_done)
   );
@@ -228,8 +232,8 @@ module top_varA `ATTN_TOP_PORTS;
   end
 
   // ---------------------------------------------------------------- 状态机
-  always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+  always_ff @(posedge clk or negedge rst_sync_n) begin
+    if (!rst_sync_n) begin
       st        <= S_IDLE;
       ci        <= 4'd0;  cj     <= 4'd0;  cg    <= 2'd0;
       acc       <= 64'sd0;
