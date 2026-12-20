@@ -71,8 +71,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("异步断言、同步释放、事务中复位与 RDC"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#5   ·   P0   ·   area:digital-ic",
-                 "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：已接入三个顶层；varB full 616/616、三方案 smoke 通过；STA 未做"]:
+                 "基线：origin/main f05fdaf + issue-05（rebase）   ·   VCS V-2023.12-SP2_Full64",
+                 "日期：2026-12-20", "状态：已接入三个顶层；已 rebase 到 f05fdaf 并复跑 SVA/MIDRESET；STA 未做"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
@@ -80,7 +80,7 @@ def build():
     for t in [
         "改动前，ref/varA/varB 三个顶层和 recip_unit 的 4 个控制块直接使用外部 rst_n；三块 qm/km/vm 装载数组无复位。综合 SDC 仍用 set_false_path -from [get_ports rst_n] 排除了整条复位路径，WNS=0 不能证明复位释放满足 recovery/removal。",
         "本轮新增两级 FF 的 attn_reset_sync（异步断言、同步释放），并已接入三个顶层：外部 rst_n 只接同步器，内部状态机和 recip_unit 改用 rst_sync_n。VCS 单元测例验证了异步清零、两拍释放、事务中复位和短复位脉冲。",
-        "接入后 varB full 616/616 PASS（含 reset 4/4、cont 8/8），ref/varA/varB smoke 各 12/12 PASS，拍数与逐位结果未变；顶层 +MIDRESET 测试在首个 o_vld 时复位，状态立即清零、旧结果不再出现，重跑逐位一致。仍缺 Genus recovery/removal STA，因此 #5 保持 open。",
+        "2026-12-18 旧基线记录 varB full 616/616 PASS、三方案 smoke 各 12/12 PASS；2026-12-20 已 rebase 到 origin/main f05fdaf 并复跑：ref/varA/varB random/reset/cont 均 PASS、mismatch=0，ref ld=768/lat=9665，varA ld=768/lat=2855，varB ld=528/lat=1423；+MIDRESET PASS（lat=1423, mism=0），复位同步器单元测试 PASS。本轮未重复 616 例 full。仍缺 Genus recovery/removal STA，因此 #5 保持 open。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 当前复位结构", level=1)
