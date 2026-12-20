@@ -80,8 +80,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("位宽上界、原语穷举、顶层 SVA 与约束随机"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#11   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：算术边界、原语穷举、顶层 SVA 与约束随机均完成"]:
+                 "基线：origin/main f05fdaf + issue-11（rebase）   ·   VCS V-2023.12-SP2_Full64",
+                 "日期：2026-12-20", "状态：算术边界、原语穷举、顶层 SVA 与约束随机均完成"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
@@ -133,12 +133,14 @@ def build():
               "只检查断言/握手/顺序；+INJECT_BAD_LD 注入 16'h7c00 (+Inf)，+INJECT_RANGE_LD 注入 16'h4200 (+3.0) 作为负向对照。")
     add_table(doc, ["测试", "ref", "varA", "varB"], [
         ["六类 smoke（N=1）", "6/6 PASS，sva_fail=0", "6/6 PASS，sva_fail=0", "6/6 PASS，sva_fail=0"],
-        ["+SVA_STRESS=4（含 1 个原任务）", "5/5 PASS，checks=17910，sva_fail=0", "5/5 PASS，checks=17910，sva_fail=0", "5/5 PASS，checks=17910，sva_fail=0"],
+        ["+SVA_STRESS=4（含 1 个原任务）", "5/5 PASS，checks=17920，sva_fail=0", "5/5 PASS，checks=17920，sva_fail=0", "5/5 PASS，checks=17920，sva_fail=0"],
         ["+INJECT_BAD_LD (+Inf)", "status=FAIL，sva_fail=2", "status=FAIL，sva_fail=2", "status=FAIL，sva_fail=2"],
         ["+INJECT_RANGE_LD (3.0)", "status=FAIL，sva_fail=1", "status=FAIL，sva_fail=1", "status=FAIL，sva_fail=1"],
     ], widths=[4.2, 3.6, 3.6, 3.6], size=7.6)
     caption(doc, "表 3  VCS V-2023.12-SP2 顶层 SVA 实测；负向注入的 FAIL 是预期检测结果，不是回归失败。")
-    para(doc, "日志在 hw/results/issue11_fixedpoint_bounds/：smoke/ 下 18 个六类日志，*_stress.log、*_inject.log、*_range.log 与 sva_stress_matrix.txt。")
+    para(doc, "日志在 hw/results/issue11_fixedpoint_bounds/：smoke/ 下 18 个六类日志，*_stress.log、*_inject.log、*_range.log 与 sva_stress_matrix.txt。"
+              "本轮已 rebase 到 origin/main f05fdaf 并重跑：ref/varA 使用 Q_PRELOAD_ROWS=16，varB 使用 1；varB 预装载 528 拍，"
+              "其余 Q 行在 run_task 中流式补装；SVA 同时覆盖预装载与流式装载两段，数值判据不变。")
 
     doc.add_heading("5. 越界防护与边界说明", level=1)
     for t in [

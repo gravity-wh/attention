@@ -1,28 +1,28 @@
-Command: /root/issue11/hw/./simv_varA +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=random +N=1 +INJECT_RANGE_LD +VERBOSE=0 -l /root/issue11_out/varA_range.log
+Command: /root/issue11/hw/./simv_rb_varA +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=random +N=1 +INJECT_RANGE_LD +VERBOSE=0 -l /root/rebase11_out/varA_range.log
 Chronologic VCS simulator copyright 1991-2023
 Contains Synopsys proprietary information.
-Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 23:39 2026
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 20:24 2026
 
 ================================================================
  tb_attn —— DUT=top_varA  cat=random  n=1  clk=100 MHz
  判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
  向量：tb/vectors/s20260101   格式：qb10qf7
 ================================================================
-"tb/sys/tb_attn.sv", 156: tb_attn.a_top_ld_range: started at 36375000ps failed at 36375000ps
+"tb/sys/tb_attn.sv", 160: tb_attn.a_top_ld_range: started at 36385000ps failed at 36385000ps
 	Offending '((!$isunknown(ld_data)) && fp16_abs_le_two(ld_data))'
-[SVA FAIL] a_top_ld_range time=36375000
+[SVA FAIL] a_top_ld_range time=36385000
 [SVA][INJECT] 3.0 presented on ld_data; expect a_top_ld_range failure
 ----------------------------------------------------------------
  类别 random      任务 1/1 通过
- 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另预装载 768 拍/任务
  最差 RMSE=0.001863  最差 max|e|=0.006034  最大逐位失配=0 个元素
  覆盖率：cat=random lat_b=1 mism_b=0
 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001863 maxae=0.006034 mism=0 sva_checks=3588 sva_fail=1 sva_stress=0 status=FAIL
  结果：FAIL（任务失败 0，SVA 失败 1）
 ================================================================
-$finish called from file "tb/sys/tb_attn.sv", line 553.
-$finish at simulation time             36395000
+$finish called from file "tb/sys/tb_attn.sv", line 586.
+$finish at simulation time             36405000
            V C S   S i m u l a t i o n   R e p o r t 
-Time: 36395000 ps
-CPU Time:      0.270 seconds;       Data structure size:   0.0Mb
-Fri Dec 18 23:39:28 2026
+Time: 36405000 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 20:24:34 2026

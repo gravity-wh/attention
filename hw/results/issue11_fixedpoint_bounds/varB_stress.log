@@ -1,7 +1,7 @@
-Command: /root/issue11/hw/./simv_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=random +N=1 +SVA_STRESS=4 +VERBOSE=0 -l /root/issue11_out/varB_stress.log
+Command: /root/issue11/hw/./simv_rb_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=random +N=1 +SVA_STRESS=4 +VERBOSE=0 -l /root/rebase11_out/varB_stress.log
 Chronologic VCS simulator copyright 1991-2023
 Contains Synopsys proprietary information.
-Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 23:40 2026
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 20:25 2026
 
 ================================================================
  tb_attn —— DUT=top_varB  cat=random  n=1  clk=100 MHz
@@ -11,15 +11,15 @@ Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  De
 ---- SVA constrained-random stress: 4 tasks ----
 ----------------------------------------------------------------
  类别 random      任务 5/5 通过
- 时延 lat: min=1423 avg=284 max=1423 周期（@100 MHz）；另装载 768 拍/任务
+ 时延 lat: min=1423 avg=284 max=1423 周期（@100 MHz）；另预装载 528 拍/任务
  最差 RMSE=0.001863  最差 max|e|=0.006034  最大逐位失配=0 个元素
  覆盖率：cat=random lat_b=1 mism_b=0
-[SUMMARY] cat=random tasks=5 pass=5 fail=0 lat_min=1423 lat_avg=284 lat_max=1423 ld=768 rmse=0.001863 maxae=0.006034 mism=0 sva_checks=17910 sva_fail=0 sva_stress=4 status=PASS
+[SUMMARY] cat=random tasks=5 pass=5 fail=0 lat_min=1423 lat_avg=284 lat_max=1423 ld=528 rmse=0.001863 maxae=0.006034 mism=0 sva_checks=17920 sva_fail=0 sva_stress=4 status=PASS
  结果：PASS
 ================================================================
-$finish called from file "tb/sys/tb_attn.sv", line 553.
-$finish at simulation time            109925000
+$finish called from file "tb/sys/tb_attn.sv", line 586.
+$finish at simulation time             97930000
            V C S   S i m u l a t i o n   R e p o r t 
-Time: 109925000 ps
-CPU Time:      0.280 seconds;       Data structure size:   0.0Mb
-Fri Dec 18 23:41:02 2026
+Time: 97930000 ps
+CPU Time:      0.240 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 20:26:08 2026
