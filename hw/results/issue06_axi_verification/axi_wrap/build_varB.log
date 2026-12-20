@@ -1,0 +1,63 @@
+Command: vcs -full64 -sverilog -timescale=1ns/1ps +define+ATTN_AXI_DUT=top_varB +define+DUT_NAME=\"top_varB\" \
++define+ATTN_QB=10 +define+ATTN_QF=7 +define+ATTN_LUT=4 -f rtl/varB/filelist.f rtl/axi/attn_axi4_lite_wrap.sv \
+tb/sys/tb_axi_attn_wrap.sv -Mdir=runs/axi_wrap/csrc_varB -o runs/axi_wrap/simv_varB \
+-l runs/axi_wrap/build_varB.log
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP2_Full64 -- Sun Dec 20 18:14:16 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/common/attn_pkg.sv'
+Parsing design file 'rtl/common/attn_ports.svh'
+Parsing design file 'rtl/core/attn_math.svh'
+Parsing design file 'rtl/core/fp16_quant.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/fp16_quant.sv'.
+Parsing design file 'rtl/core/exp2_unit.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/exp2_unit.sv'.
+Parsing design file 'rtl/core/fix2fp16.sv'
+Parsing design file 'rtl/core/recip_unit.sv'
+Parsing design file 'rtl/varB/top_varB.sv'
+Parsing included file 'rtl/common/attn_ports.svh'.
+Back to file 'rtl/varB/top_varB.sv'.
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/varB/top_varB.sv'.
+Parsing design file 'rtl/axi/attn_axi4_lite_wrap.sv'
+Parsing design file 'tb/sys/tb_axi_attn_wrap.sv'
+Top Level Modules:
+       tb_axi_attn_wrap
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+2 modules and 0 UDP read.
+recompiling package attn_pkg
+recompiling module tb_axi_attn_wrap
+Both modules done.
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /root/issue11/hw/runs/axi_wrap/simv_varB ]; then chmod a-x /root/issue11/hw/runs/axi_wrap/simv_varB; \
+fi
+g++  -o /root/issue11/hw/runs/axi_wrap/simv_varB      -rdynamic  -Wl,-rpath='$ORIGIN'/simv_varB.daidir \
+-Wl,-rpath=./simv_varB.daidir -Wl,-rpath=/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib \
+-L/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1 \
+objs/amcQw_d.o   _14615_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o \
+rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc \
+-lvfs    -lvcsnew -lsimprofile -luclinative /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_tls.o \
+-Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_save_restore_new.o \
+-ldl  -lc -lm -lpthread -ldl 
+/root/issue11/hw/runs/axi_wrap/simv_varB up to date
+CPU time: .510 seconds to compile + .240 seconds to elab + .193 seconds to link
