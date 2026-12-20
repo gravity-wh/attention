@@ -69,8 +69,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("core valid-only 断言 + attn_out_ctrl 输出反压/flush"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#10   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "状态：COMPLETE；core 8 条 SVA，wrapper 反压/flush/复位组合测试 PASS"]:
+                 "基线：origin/main f05fdaf（Q 流式装载）+ issue 分支   ·   VCS V-2023.12-SP2_Full64",
+                 "日期：2026-12-20", "状态：COMPLETE；已 rebase 到 f05fdaf，SVA smoke 与 wrapper 组合测试重跑 PASS"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
@@ -119,7 +119,7 @@ def build():
     add_table(doc, ["回归", "任务", "通过", "失败", "状态", "类别"], rows, widths=[2.9, 1.2, 1.2, 1.2, 1.3, 7.6], size=7.7)
     caption(doc, "表 3  三方案六类 smoke 全部 PASS；sva_pass.log 中有 18 条 [SVA PASS] 记录。")
     para(doc, "varB 延迟仍为 1423（cancel 类 1375/1399/1423）；ref 9665；varA random/zero/reset/cont 2855，extreme/cancel 有少于 2855 的拍数。"
-              "未改 RTL，延迟与基线一致。")
+              "未改 RTL。2026-12-20 已 rebase 到 origin/main f05fdaf 并重跑：ref/varA QPRE=16、ld=768；varB QPRE=1、ld=528、lat=1423，端到端 1951；三方案六类 smoke 18/18 PASS（mism=0），wrapper 组合测试仍为三方案全 0 errors、0 sva_fail（checks 6321/6279/6105）。")
 
     doc.add_heading("4. Issue #10 验收项状态（追加后）", level=1)
     add_table(doc, ["验收项", "状态"], [

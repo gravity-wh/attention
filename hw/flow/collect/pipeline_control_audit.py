@@ -41,18 +41,19 @@ def main():
         "sva_pass_lines": len([x for x in sva_lines if "[SVA PASS]" in x]),
         "regressions": summaries,
         "conclusion": (
-            "PARTIAL / CONDITIONAL: 当前 main 的 RTL 没有 stall/flush/kill/ready 信号，也没有接入反压 FIFO；"
-            "已有接口是 valid-only 输出。新增的 8 条 SVA 覆盖现有契约（复位清零、o_vld 与 busy、数据非 X、"
-            "o_addr 顺序、最后一拍 done 对齐、done 单拍、start 后 busy）。三方案 smoke 的 18 个类别日志都显示 [SVA PASS]。"
-            "没有 stall/flush/kill 结构，因此无法执行这些场景的断言或随机 stall/输出反压测试；#10 保持 OPEN。"
+            "COMPLETE: core 保持 valid-only，8 条 SVA 覆盖现有契约；新增 attn_out_ctrl 输出流控 wrapper，"
+            "提供 out_vld/out_ready 反压、256×24 bit FIFO、busy 时忽略 user_start、flush 清空并丢弃旧输出直到 core_done。"
+            "2026-12-20 已 rebase 到 origin/main f05fdaf，保留主线 Q 流式装载；三方案六类 smoke 18/18 PASS、"
+            "wrapper 组合测试三方案全部 errors=0、sva_fail=0，varB 预装载 528 拍。"
         ),
-        "conditions_to_start": [
-            "先实现并接入 stall/ready、flush/kill 接口或 FIFO 反压（例如 #9 的同步 FIFO 进入 top），并明确丢弃/允许写回规则",
-            "为每一级新增逐拍 valid/ready 和 stall 传播协议；确定 flush/kill 作用范围与复位优先级",
-            "在 tb 中加随机 stall、输出反压、输入中断、复位组合测试；当前只有六类 smoke",
-            "若结构变化影响延迟/顺序，更新断言和黄金输出；保留关键场景波形或状态轨迹",
-        ],
-        "work_done": "在 tb_attn.sv 新增 8 条 SVA；在 VM 上对 ref/varA/varB 各跑六类 smoke，18/18 类别 PASS；未改 RTL 数据通路",
+        "conditions_to_start": [],
+        "rebaseline": {
+            "main": "f05fdaf",
+            "qpre": {"ref": 16, "varA": 16, "varB": 1},
+            "smoke": "hw/results/issue10_pipeline_control/main_f05fdaf/summary.txt",
+            "wrapper": "hw/results/issue10_pipeline_control/ctrl/summary.txt",
+        },
+        "work_done": "在 tb_attn.sv 新增 8 条 SVA，新增 attn_out_ctrl wrapper 与 tb_attn_ctrl.sv；2026-12-20 rebase 到 f05fdaf 后重跑 smoke 与 wrapper 组合测试，日志归档于 main_f05fdaf/。",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
