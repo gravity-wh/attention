@@ -1,5 +1,5 @@
-width_bits,elements_per_cycle,ld_addr_bits_if_group_index,load_cycles,compute_cycles,total_cycles,delta_cycles_vs_16,delta_pct_vs_16,load_share_of_total_pct,load_bandwidth_GBps_at_100MHz,extra_quant_instances,extra_quant_area_um2,extra_quant_area_pct_of_varB,extra_ld_data_pins,double_buffer_extra_bits_varB,double_buffer_n2_cycles,double_buffer_asymptotic_cycles_per_task
-16,1,8,768,1423,2191,0,0.0,35.05248744865358,0.2,0,0.0,0.0,0,7680,3614,1423
-32,2,7,384,1423,1807,-384,-17.52624372432679,21.250691754288876,0.4,1,322.232,0.4741450833749592,16,7680,3230,1423
-64,4,6,192,1423,1615,-576,-26.289365586490188,11.888544891640867,0.8,3,966.6960000000001,1.4224352501248778,48,7680,3038,1423
-128,8,5,96,1423,1519,-672,-30.670926517571885,6.319947333772219,1.6,7,2255.6240000000003,3.319015583624714,112,7680,2942,1423
+width_bits,elements_per_cycle,preload_elements,preload_cycles,remaining_q_elements,remaining_q_stream_cycles,compute_cycles,total_cycles,delta_cycles_vs_16,delta_pct_vs_16,delta_cycles_vs_pre_streaming,preload_share_of_total_pct,load_bandwidth_GBps_at_100MHz,extra_quant_instances,extra_quant_area_um2,extra_quant_area_pct_of_varB,extra_ld_data_pins,ld_addr_bits_if_group_index,n2_no_db_cycles,n2_db_cycles,n2_db_saving_cycles,n2_db_saving_pct,double_buffer_extra_bits_varB,double_buffer_asymptotic_cycles_per_task
+16,1,528,528,240,240,1423,1951,0,0.0,-240,27.063044592516658,0.2,0,0.0,0.0,0,8,3902,3374,528,13.531522296258329,7680,1423
+32,2,528,264,240,120,1423,1687,-264,-13.531522296258329,-504,15.649081209247184,0.4,1,322.232,0.4741450833749592,16,7,3374,3110,264,7.824540604623592,7680,1423
+64,4,528,132,240,60,1423,1555,-396,-20.297283444387492,-636,8.488745980707396,0.8,3,966.6960000000001,1.4224352501248778,48,6,3110,2978,132,4.244372990353698,7680,1423
+128,8,528,66,240,30,1423,1489,-462,-23.680164018452075,-702,4.432505036937542,1.6,7,2255.6240000000003,3.319015583624714,112,5,2978,2912,66,2.216252518468771,7680,1423

@@ -127,227 +127,140 @@ def footer_page_field(section):
     r._r.append(fld1); r._r.append(instr); r._r.append(fld2)
 
 
-def draw_figures(s):
+def draw_streaming_figure(s):
+    """Horizontal stacked bars: current main f05fdaf preload + compute."""
     ASSETS.mkdir(parents=True, exist_ok=True)
-    # Figure 1: stacked bars, compute fixed 1423 + load.
-    W, H = 1800, 1040
+    W, H = 1700, 820
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    f_title = ImageFont.truetype(FONT_BOLD, 40)
-    f_axis = ImageFont.truetype(FONT, 24)
-    f_small = ImageFont.truetype(FONT, 22)
-    f_bar = ImageFont.truetype(FONT_BOLD, 30)
-    d.text((110, 45), "varB 端到端周期：装载 vs 计算", font=f_title, fill="#1F3864")
-    d.text((110, 103), "100 MHz；下柱=1423 拍 compute，上柱=768/K 拍 load；虚线为 compute 地板 1423",
-           font=f_small, fill="#555555")
-    left, right, top, bottom = 150, 1740, 170, 830
-    maxv = 2400
-    def y(v): return bottom - (bottom - top) * v / maxv
-    # axes / grid
-    for tick in [0, 500, 1000, 1500, 2000, 2500]:
-        yy = y(tick)
-        d.line((left, yy, right, yy), fill="#D9D9D9", width=2)
-        d.text((48, yy - 15), str(tick), font=f_axis, fill="#666666")
-    d.line((left, top, left, bottom), fill="#555555", width=3)
-    d.line((left, bottom, right, bottom), fill="#555555", width=3)
-    # compute floor dashed
-    for xx in range(left, right, 24):
-        d.line((xx, y(1423), xx + 10, y(1423)), fill="#C55A11", width=4)
+    ft = ImageFont.truetype(FONT_BOLD, 36)
+    fs = ImageFont.truetype(FONT, 21)
+    fb = ImageFont.truetype(FONT_BOLD, 24)
+    d.text((70, 36), "Issue #3：main f05fdaf 之后的 varB 端到端周期", font=ft, fill="#1F3864")
+    d.text((70, 88), "预装载（K+V+Q 首行）+ start→done 计算；Q 剩余 240 元素在计算期间流式补装", font=fs, fill="#555555")
+    left, right = 260, 1600
+    maxv = 2100
     rows = s["rows"]
-    bw = 250
-    gap = 95
-    colors = ["#2F5597"] * 4
     for i, r in enumerate(rows):
-        x0 = left + gap + i * (bw + gap)
-        cy = y(1423)
-        ly = y(1423 + r["load_cycles"])
-        d.rectangle([x0, cy, x0 + bw, bottom], fill=colors[i])
-        d.rectangle([x0, ly, x0 + bw, cy], fill="#D9963B")
-        d.text((x0 + bw / 2 - 50, ly - 48), str(r["total_cycles"]), font=f_bar, fill="#1F3864")
-        lab = f'{r["width_bits"]} bit  K={r["elements_per_cycle"]}'
-        d.text((x0 + bw / 2 - 78, bottom + 18), lab, font=f_axis, fill="#222222")
-        d.text((x0 + bw / 2 - 35, bottom + 50), f'{r["delta_pct_vs_16"]:.1f}%', font=f_axis,
-               fill="#C55A11" if i else "#777777")
-    # legend
-    d.rectangle([1170, 105, 1196, 131], fill="#2F5597")
-    d.text((1205, 100), "compute 1423", font=f_small, fill="#333333")
-    d.rectangle([1390, 105, 1416, 131], fill="#D9963B")
-    d.text((1425, 100), "load 768/K", font=f_small, fill="#333333")
-    d.text((110, H - 50), "数据：hw/results/load_roofline.csv · 模型：hw/flow/collect/load_roofline.py",
-           font=f_small, fill="#777777")
-    p1 = ASSETS / "issue03_roofline_cycles.png"
-    img.save(p1)
-
-    # Figure 2: register cost of full double buffer.
-    W, H = 1600, 630
-    img = Image.new("RGB", (W, H), "white")
-    d = ImageDraw.Draw(img)
-    d.text((90, 45), "完整双缓冲的寄存器代价（varB, QB=10）", font=f_title, fill="#1F3864")
-    d.text((90, 103), "当前 9411 个寄存器 → 第二套 Q/K/V +7680 bit → 17091（+81.6%）",
-           font=f_small, fill="#555555")
-    left, right = 360, 1480
-    scale = (right - left) / 18000
-    for i, (label, total, extra) in enumerate([("当前", 9411, 0), ("加完整双缓冲", 17091, 7680)]):
-        yy = 230 + i * 150
-        d.text((95, yy + 18), label, font=f_axis, fill="#222222")
-        d.rectangle([left, yy, left + total * scale, yy + 76], fill="#2F5597")
-        if extra:
-            d.rectangle([left + (total - extra) * scale, yy, left + total * scale, yy + 76], fill="#C55A11")
-        d.text((left + total * scale + 18, yy + 12), str(total), font=f_bar, fill="#1F3864")
-    d.rectangle([1200, 110, 1226, 136], fill="#2F5597"); d.text((1235, 105), "原有寄存器", font=f_small, fill="#333333")
-    d.rectangle([1350, 110, 1376, 136], fill="#C55A11"); d.text((1385, 105), "新增 +7680 bit", font=f_small, fill="#333333")
-    d.text((90, H - 45), "额外数据位 = 3×256×10 = 7680 bit = 960 B；未计 bank mux / 控制逻辑",
-           font=f_small, fill="#777777")
-    p2 = ASSETS / "issue03_double_buffer_regs.png"
-    img.save(p2)
-    return p1, p2
+        y = 180 + i * 125
+        total = r["total_cycles"]
+        pre = r["preload_cycles"]
+        comp = r["compute_cycles"]
+        d.text((70, y + 10), f"{r['width_bits']} bit", font=fb, fill="#1F3864")
+        x0 = left
+        xpre = x0 + (right - left) * pre / maxv
+        xend = x0 + (right - left) * total / maxv
+        d.rectangle([x0, y, max(xpre, x0 + 2), y + 48], fill="#C55A11")
+        d.rectangle([xpre, y, xend, y + 48], fill="#2F5597")
+        d.text((xend + 12, y + 8), f"{total} 拍", font=fb, fill="#1F3864")
+        d.text((left, y + 58), f"预装载 {pre} 拍 + 计算 {comp} 拍", font=fs, fill="#666666")
+    d.rectangle([left, 700, left + 24, 724], fill="#C55A11")
+    d.text((left + 34, 696), "预装载（16bit 为 528 拍）", font=fs, fill="#333333")
+    d.rectangle([left + 420, 700, left + 444, 724], fill="#2F5597")
+    d.text((left + 454, 696), "计算 1423 拍", font=fs, fill="#333333")
+    p = ASSETS / "issue03_streaming_width.png"
+    img.save(p)
+    return p
 
 
 def build():
     s = json.loads(SUMMARY.read_text(encoding="utf-8"))
-    rows = s["rows"]
+    fig = draw_streaming_figure(s)
     b = s["baseline"]
-    p1, p2 = draw_figures(s)
-    doc = Document()
-    doc.core_properties.title = "Issue #3 装载带宽与计算吞吐 roofline"
-    doc.core_properties.author = "attention team"
-    doc.core_properties.subject = "768 拍装载是否值得隐藏"
-    for section in doc.sections:
-        section.top_margin = Cm(2.0)
-        section.bottom_margin = Cm(1.8)
-        section.left_margin = Cm(2.1)
-        section.right_margin = Cm(2.1)
-        footer_page_field(section)
-    st = doc.styles["Normal"]
-    st.font.name = "Microsoft YaHei"
-    st.font.size = Pt(10.5)
-    st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
+    h = s["pre_streaming_baseline"]
+    area = s["area_anchor"]
+    rows = {r["width_bits"]: r for r in s["rows"]}
 
-    # Cover
-    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(80)
+    doc = Document()
+    doc.core_properties.title = "Issue #3 装载带宽与计算吞吐 roofline（f05fdaf 基线）"
+    doc.core_properties.author = "attention team"
+    for sec in doc.sections:
+        sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
+        footer_page_field(sec)
+    normal = doc.styles["Normal"]
+    normal.font.name = "Microsoft YaHei"; normal.font.size = Pt(10.5)
+    normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
+
+    p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65)
     set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), size=14, bold=True, color=ORANGE)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(25)
     set_font(p.add_run("Issue #3"), size=24, bold=True, color=GREY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(8)
-    set_font(p.add_run("装载带宽与计算吞吐 roofline"), size=34, bold=True, color=NAVY)
+    set_font(p.add_run("装载带宽与计算吞吐 roofline"), size=32, bold=True, color=NAVY)
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12)
-    set_font(p.add_run("768 拍装载的隐藏收益与接口宽度取舍"), size=20, color=BLUE)
+    set_font(p.add_run("基于 origin/main f05fdaf 的 Q 流式装载实测基线"), size=19, color=BLUE)
     rule(doc)
     for line in [
         "仓库：github.com/gravity-wh/attention",
         "对应 Issue：#3   ·   P0   ·   area:digital-ic",
-        "基线：varB @ main 98d6393   ·   数据口径：100 MHz，SMIC40 tt/ss/ff",
-        "日期：2026-12-18",
-        "状态：分析完成；未改 RTL，不把模型值当实测值",
+        "基线：origin/main f05fdaf（Q 流式装载已实施）",
+        "日期：2026-12-20",
+        "状态：模型与审计完成；未改 RTL",
     ]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5)
-        set_font(pp.add_run(line), size=11.5, color="333333")
+        set_font(pp.add_run(line), size=11.2, color="333333")
     doc.add_page_break()
 
-    doc.add_heading("摘要", level=1)
-    para(doc, "本报告分析 Issue #3：varB 的 768 拍装载能否隐藏，以及接口宽度和双缓冲的取舍。"
-              "基线来自 hw/results/metrics.csv 的三个 SMIC40 角：端到端 2191 = 纯计算 1423 + 装载 768，"
-              "装载占 35.05%。模型同时用 cycle_model.sim_varb(early_release=True) 复算 1423 拍，"
-              "并核对 768 拍来自实测的 cycles−cycles_calc，并非脚本估算。")
+    doc.add_heading("结论", level=1)
     for t in [
-        "首选把装载接口从 16 bit 加宽到 64 bit（K=4）：端到端 2191→1615，−26.29%。代价是 3 个额外 fp16_quant，约 966.7 µm²（同轮 varB 面积 1.42%），不新增存储 bit。",
-        "32 bit 是改动最小的方案：2191→1807，−17.53%，只多 1 个量化器；64 bit 的收益与额外量化器数量更均衡，128 bit 只再省 4.38%，却要再增加 4 个量化器。",
-        "本轮不采用双缓冲。它只对 N≥2 的背靠背任务有效，单任务从开始装载计时没有变化；完整的第二套 Q/K/V 需 7680 bit，相当于当前 9411 个寄存器的 81.6%。",
-        "64 bit 后 compute 已占端到端 88.1%，后续应优化计算路径，不再继续增加接口宽度；理论带宽无限时的下限是 1423 拍。",
+        f"当前主线 varB 端到端 {b['cycles']} 拍 = {b['compute_cycles']} 拍计算 + {b['preload_cycles']} 拍预装载。main f05fdaf 让 varB 只预装 K、V 与 Q 首行，剩余 {b['remaining_q_elements']} 个 Q 元素在 run_task 接收输出期间逐拍补装；ref/varA 仍需预装全部 Q 的 16 行，保持 768 拍预装载。",
+        f"相对旧归档基线 2191 拍（1423 计算 + 768 装载），Q 流式装载减少 {h['streaming_saving_cycles']} 拍，降幅 {h['streaming_saving_pct']:.2f}%。本轮在 VM 上用 VCS V-2023.12-SP2 复跑 main f05fdaf 的 random N=1：ref ld=768/lat=9665，varA ld=768/lat=2855，varB ld=528/lat=1423，三方案均 PASS。",
+        f"在当前 1951 拍基线上，64 bit 宽接口把端到端降到 {rows[64]['total_cycles']} 拍（{rows[64]['delta_pct_vs_16']:.2f}%），代价为 +3 个 fp16_quant（约 966.7 µm²，一阶下界）。32 bit 为 {rows[32]['total_cycles']} 拍（{rows[32]['delta_pct_vs_16']:.2f}%）；128 bit 为 {rows[128]['total_cycles']} 拍（{rows[128]['delta_pct_vs_16']:.2f}%），需 +7 个量化器，不作为首选。",
+        "双缓冲不改善单任务 1951 拍。N=2 时 16 bit 仅从 3902 降到 3374 拍（省 528 拍，13.53%），却增加 7680 bit 的第二套 Q/K/V（约当前 9411 个寄存器的 81.6%）及 mux/控制；64 bit 下双缓冲只再省 132 拍（4.24%）。当前不采用双缓冲。",
     ]:
         bullet(doc, t)
 
-    doc.add_heading("1. 问题与基线口径", level=1)
-    para(doc, "这里区分三个量：cycles（端到端，含装载）、cycles_calc（start→done，纯计算）、ld（tb 实测装载拍数）。"
-              "2026-11-14 起 collect 按 cycles = cycles_calc + ld 汇总；三个 SMIC40 角一致。")
-    add_table(doc, ["段", "拍数", "依据"], [
-        ["装载 load", "768", "metrics.csv：cycles−cycles_calc；equals 3×256×16bit / 16bit per cycle；tb drive_load 实测 ld=768"],
-        ["纯计算 start→done", "1423", "metrics.csv cycles_calc；cycle_model.sim_varb(early_release=True) 同样返回 1423"],
-        ["端到端", "2191", "metrics.csv cycles；= 1423 + 768"],
-        ["done 后额外 drain", "0", "top_varB.sv:366–368：done 与最后一拍 o_vld 同拍；S_DONE 下一拍回 IDLE"],
-    ], widths=[3.5, 1.8, 11.2], size=8.7)
-    caption(doc, "表 1  1423 / 768 / 2191 的口径链；数字来自 hw/results/metrics.csv 与 cycle_model.py。")
-    para(doc, "模型 trace 的内部边界：first a_start=2，first c_done=208（首个输出），last a_start=1217，last c_done=done=1423。"
-              "因此最后一个 A 行进入后还有 206 拍 tail drain（在 1423 内），done 之后没有额外拍。"
-              "另有 207 拍左右的首行填充；这两段都在 cycles_calc 的 1423 内，不能重复计数。")
-    para(doc, "口径注意：cycle_model.py 的无参默认输出仍是 1738（早释放补丁前）；当前主线的 1423 来自 "
-              "sim_varb(early_release=True)。新脚本同时断言 1738 旧值与 1423 新值，以确保基线取值正确。", size=9.5, color=GREY)
+    doc.add_heading("1. 新基线与实测证据", level=1)
+    add_table(doc, ["DUT", "QPRE 行", "VCS ld（拍）", "VCS lat_max（拍）", "端到端 ld+lat（拍）", "结果"], [
+        ["ref", "16", str(b["measured"]["ref"]["ld"]), str(b["measured"]["ref"]["lat_max"]), str(b["measured"]["ref"]["ld"] + b["measured"]["ref"]["lat_max"]), "PASS, mism=0"],
+        ["varA", "16", str(b["measured"]["varA"]["ld"]), str(b["measured"]["varA"]["lat_max"]), str(b["measured"]["varA"]["ld"] + b["measured"]["varA"]["lat_max"]), "PASS, mism=0"],
+        ["varB", "1", str(b["measured"]["varB"]["ld"]), str(b["measured"]["varB"]["lat_max"]), str(b["measured"]["varB"]["ld"] + b["measured"]["varB"]["lat_max"]), "PASS, mism=0"],
+    ], widths=[1.5, 1.8, 2.3, 2.8, 3.3, 2.8], size=8.2)
+    caption(doc, "表 1  origin/main f05fdaf 测试台的 random N=1 独立复跑；日志在 hw/results/issue03_rebaseline/。main 提交报告另记录 varB 六类 full 616/616 PASS，本轮未重复该 full 回归。")
+    para(doc, "口径：Q 流式装载由 testbench 完成，RTL 与端口未改。预装载为 K 256 拍 + V 256 拍 + Q 首行 16 拍 = 528 拍；剩余 15 行 Q 共 240 个元素在计算窗口内流式写入。旧归档 metrics.csv 中 varB-sm40-* 的 cycles=2191、cycles_calc=1423 来自 f05fdaf 之前的提交 a0e713a，只用于历史比较，不再作为当前端到端基线。")
 
-    doc.add_heading("2. Roofline 模型", level=1)
-    para(doc, "令 W 为 ld_data 宽度（bit），K = W/16 为每拍并行送入的 FP16 元素数。原设计单缓冲、无 overlap，"
-              "所以端到端严格是两段相加：")
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_font(p.add_run("T_total(W) = T_compute + T_load(W) = 1423 + ceil(768 / K)  [cycles]"), size=13, bold=True, color=NAVY)
-    para(doc, "当 K=1（16 bit）时，T_load=768，T_total=2191；K=2/4/8 分别对 384/192/96 拍，"
-              "总时延为 1807/1615/1519。即使接口带宽无限大，T_floor=1423：从 2191 最多只能省 768 拍（−35.05%）。"
-              "所以装载不是唯一瓶颈，64 bit 后剩余 1423 拍中 88.1% 是 compute。")
-    doc.add_picture(str(p1), width=Cm(16.4))
-    caption(doc, "图 1  varB 端到端周期的 stacked bar：下=compute 1423，上=load 768/K；虚线=1423 的 compute 地板。")
-    para(doc, "模型假设（缺一不可）：外部仍传 FP16，每拍 K 个连续元素；每个 lane 有独立 fp16_quant，"
-              "或等价 K 路并行量化（只把总线加宽但仍复用 1 个量化器不会提速）；ld_addr 改为 256/K 组的组地址，"
-              "8→7/6/5 bit；ld_sel 不变；每拍无 ready/backpressure；768 可被 K 整除，无尾部半拍。"
-              "存储按宽字打包、总 bit 数不变（varB QB=10 → 3×256×10=7680 bit）；打包后读 mux 的 2:1 叶子数同级。")
+    doc.add_heading("2. 接口宽度扫描：当前 1951 拍基线", level=1)
+    doc.add_picture(str(fig), width=Cm(16.2))
+    caption(doc, "图 1  当前主线下不同接口宽度的理想端到端拍数；橙色为预装载，蓝色为 1423 拍计算。")
+    wrows = []
+    for w in (16, 32, 64, 128):
+        r = rows[w]
+        wrows.append([f"{w} bit", str(r["elements_per_cycle"]), str(r["preload_cycles"]), str(r["remaining_q_stream_cycles"]),
+                      str(r["total_cycles"]), "—" if w == 16 else f"{r['delta_pct_vs_16']:.2f}%",
+                      f"+{r['extra_quant_instances']}" if r["extra_quant_instances"] else "0",
+                      f"{r['extra_quant_area_um2']:.1f}", f"{r['extra_quant_area_pct_of_varB']:.2f}%", f"+{r['extra_ld_data_pins']}" if r["extra_ld_data_pins"] else "0"])
+    add_table(doc, ["接口", "K", "预装载拍", "剩余Q流装拍", "端到端拍", "相对16bit", "额外量化器", "额外面积 µm²", "占 varB", "额外数据脚"], wrows,
+              widths=[1.1, 0.6, 1.4, 1.8, 1.3, 1.5, 1.45, 1.85, 1.4, 1.6], size=7.2)
+    caption(doc, "表 2  模型假设 K=W/16、每 lane 独立 fp16_quant、无 backpressure；额外面积只计量化器，不含宽线/输入 pad/布线。")
+    para(doc, "模型：预装载元素 528，宽接口每拍 K 个元素，预装载拍 = 528/K；剩余 Q 240 元素在计算期间需 240/K 拍，均小于 1423 拍。端到端 = 预装载拍 + 1423。宽度增加对计算路径不改；但 ld_en/ld_sel fanout、宽数据线负载和 pad 未计，改后必须重新综合验证 WNS 与面积。")
 
-    doc.add_heading("3. 宽度扫描、资源代价与选择", level=1)
-    table_rows = []
-    for r in rows:
-        delta = "—" if r["width_bits"] == 16 else f'{r["delta_pct_vs_16"]:.2f}%'
-        table_rows.append([
-            f'{r["width_bits"]} bit', str(r["elements_per_cycle"]), str(r["load_cycles"]),
-            str(r["total_cycles"]), delta, str(r["extra_quant_instances"]),
-            f'{r["extra_quant_area_um2"]:.1f}', f'{r["extra_quant_area_pct_of_varB"]:.2f}%', str(r["extra_ld_data_pins"]),
-        ])
-    add_table(doc, ["接口", "K", "装载拍", "端到端", "vs16", "额外量化器", "额外面积 µm²", "占 varB", "额外数据脚"],
-              table_rows, widths=[1.45, 0.8, 1.35, 1.55, 1.35, 1.7, 2.1, 1.5, 1.6], size=8.2)
-    caption(doc, "表 2  四种接口宽度的理想周期与一阶面积代价。面积为同报告 top_varB 67,960.633 µm² / u_quant 322.232 µm²；"
-                 "只计额外量化器，不含宽线、pad、布线；不是综合签核值。")
-    para(doc, "面积锚点只在同一份 hw/results/p4-sm40-20261120/synthesis/varB/area.rpt 内相除："
-              "u_quant 322.232 µm² 是 varB 报告里 280 cells 的真实实例面积；主表仍保留 metrics.csv 的 73,296.9 µm²，"
-              "两者不混作同一轮。即使按 73,296.9 的旧分母，额外比例也仅 0.44%/1.32%/3.08%，量级结论不变。")
-    para(doc, "加宽到 64 bit 的依据：16→32 用 1 个量化器换 384 拍（−17.53%）；32→64 用 2 个换 192 拍（再 −8.76%）；"
-              "64→128 要 4 个才换 96 拍（再 −4.38%，且多 112 根数据脚）。32 bit 是改动最小的方案；"
-              "64 bit 在收益和额外量化器数量之间更均衡；128 bit 的新增收益有限，不采用。")
-    para(doc, "时序/端口代价：单 lane 的 ld_data→fp16_quant→qm/km/vm 组合深度不变，但 ld_en/ld_sel 的 fanout 变 K 倍，"
-              "宽数据线负载、输入 capture 和 I/O pad 未计；改后 WNS 仍需综合验证。实施判据："
-              "共享 attn_ports.svh 三方案同步改后，VCS 616 例回归过，且 tt/ss/ff make syn 仍 WNS≥0、面积增幅不超过下界太多。")
+    doc.add_heading("3. 双缓冲代价与周期收益", level=1)
+    dbr = []
+    for w in (16, 32, 64, 128):
+        r = rows[w]
+        dbr.append([f"{w} bit", str(r["total_cycles"]), str(r["n2_no_db_cycles"]), str(r["n2_db_cycles"]),
+                    f"{r['n2_db_saving_cycles']}（{r['n2_db_saving_pct']:.2f}%）", str(r["double_buffer_asymptotic_cycles_per_task"])])
+    add_table(doc, ["接口", "单任务无DB", "N=2无DB", "N=2有DB", "DB节省（N=2）", "稳态每任务"], dbr,
+              widths=[1.5, 2.1, 2.1, 2.1, 3.4, 2.2], size=8.2)
+    caption(doc, "表 3  双缓冲只隐藏后续任务的预装载；N=2 有 DB = L + 2×1423，无 DB = 2×(L+1423)。")
+    para(doc, f"完整第二套 Q/K/V 在 varB QB=10 下为 {area['double_buffer_extra_bits']} bit，相当于当前 {area['current_total_regs']} 个寄存器的 {area['double_buffer_extra_bits_pct_of_regs']:.1f}%；尚未计 2:1 bank mux 与控制。当前评分口径为单任务，双缓冲对 1951 拍无改善；只有稳定背靠背任务流、面积预算可接受且 64 bit 已实施时才重新评估。")
 
-    doc.add_heading("4. 双缓冲的周期收益与代价", level=1)
-    para(doc, "完整 ping-pong 需要第二套 Q/K/V：3×256×QB。varB QB=10 时为 7680 bit（960 B），"
-              "把当前 9411 个寄存器推到 17091（+81.6%，不计 bank mux/控制）。"
-              "这比 64bit 接口的 3 个量化器（1.42% 面积）贵几十倍。")
-    doc.add_picture(str(p2), width=Cm(15.6))
-    caption(doc, "图 2  完整双缓冲的寄存器代价：新增 7680 bit，相当于当前寄存器的 81.6%。")
-    add_table(doc, ["接口", "单任务无DB", "N=2无DB", "N=2有DB", "稳态DB/任务"], [
-        ["16 bit", "2191", "4382", "3614（−17.5%）", "1423"],
-        ["32 bit", "1807", "3614", "3230（−10.6%）", "1423"],
-        ["64 bit", "1615", "3230", "3038（−5.9%）", "1423"],
-        ["128 bit", "1519", "3038", "2942（−3.2%）", "1423"],
-    ], widths=[2.3, 3.0, 2.8, 3.9, 3.4], size=8.7)
-    caption(doc, "表 3  双缓冲只在背靠背任务流中摊薄首次装载；T_stream(N,W,DB)=T_load(W)+N×1423。")
-    para(doc, "结论：本轮不采用双缓冲。当前评分是从开始装载到结果全部输出的单任务端到端，第一笔 768 拍发生在 start 前，"
-              "双缓冲对 T_single 没有改善。即使按吞吐流计算，64 bit 之后双缓冲最多再省 192 拍（8.8%），"
-              "却要增加 7680 FF（+81.6% 寄存器）。只有“稳定背靠背任务流 + 面积预算 + 64 bit 已实施”三者同时成立时才重新评估。")
-
-    doc.add_heading("5. 建议与可执行验证", level=1)
+    doc.add_heading("4. 建议与验证条件", level=1)
     for t in [
-        "先做 64 bit 接口试点（K=4，4 个 fp16_quant）：预计 2191→1615 拍，−26.29%；如只允许最小改动则 32 bit（−17.53%）。",
-        "不改 128 bit，不做双缓冲；64 bit 后把预算投到 compute/softmax 路径。",
-        "实施步骤：同步修改 hw/rtl/common/attn_ports.svh、三个 top 的加载端口与 tb_attn.sv 的 drive_load；运行 616 例 full 回归；三温 make syn 检查 WNS/面积。若 WNS<0 或新增面积超过 2%，回退到 32 bit。",
-        "当前数字均为理想接口模型估算，不是 RTL 实测值；修改后需用同一 commit/TAG 重跑并更新 metrics。",
+        "保留 main f05fdaf 的 Q 流式重叠装载：它不增加面积，已把 varB 从 2191 拍降到 1951 拍（−10.95%）。ref/varA 的 QK 阶段一次读全 Q，不能套用；qpre_ref=qpre_varA=16 保持不变。",
+        "若继续压缩装载时间，优先试点 64 bit：模型 1951→1555 拍（−20.30%），需同步修改 attn_ports.svh、三个 top 与 tb_attn.sv 的装载端口；跑 616 例 full 回归和三温 make syn 验证 WNS/面积。",
+        "不采用 128 bit 和双缓冲。128 bit 再多 4 个量化器只比 64 bit 少 66 拍；双缓冲增加 7680 个触发器，收益仅限后续任务预装载。",
+        "本文所有宽度扫描为控制级模型与一阶面积下界，不是 RTL 实测或综合签核；当前 1951 拍来自 main f05fdaf 的 testbench 调度与 VCS 实测。",
     ]:
         bullet(doc, t)
-    para(doc, "复现：在仓库根目录运行 python hw/flow/collect/load_roofline.py（或 cd hw && make roofline）。"
-              "输出 hw/results/load_roofline.csv、load_roofline_summary.json。"
-              "本文数据：hw/results/metrics.csv 的 varB-sm40-{tt,ss,ff} 三行；hw/results/p4-sm40-20261120/synthesis/varB/area.rpt；"
-              "模型：hw/flow/collect/cycle_model.py（sim_varb(early_release=True)）；"
-              "叙述：docs/engineering/13-装载带宽与计算吞吐roofline.md。")
-    para(doc, "边界说明：这是控制级周期模型与一阶面积下界；未改 RTL，不能替代 VCS 回归或 Genus 三角综合。"
-              "如果 K 路量化、宽 mux 或 I/O pad 使 WNS 变负，应按真实综合结果重新选择宽度。", size=9.3, color=GREY)
 
+    doc.add_heading("5. 复现", level=1)
+    para(doc, "python hw/flow/collect/load_roofline.py；输出 hw/results/load_roofline.csv、load_roofline_summary.json。脚本读取 hw/results/issue03_rebaseline/main_{ref,varA,varB}_random.log，断言 varB ld=528/lat=1423、ref/varA ld=768，并断言旧归档 2191/1423 只作历史值。")
+    para(doc, "VCS 基线日志：hw/results/issue03_rebaseline/；main f05fdaf 原报告：仓库根目录 issue3_装载调度优化报告.docx。工程笔记：docs/engineering/13-装载带宽与计算吞吐roofline.md。")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(OUTPUT)
     print(f"wrote {OUTPUT}")
-    print(f"assets: {p1}, {p2}")
+    print(f"asset: {fig}")
 
 
 if __name__ == "__main__":
