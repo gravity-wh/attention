@@ -7,18 +7,31 @@ import sys
 from pathlib import Path
 
 from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_issue03_report import (BLUE, GREY, NAVY, ORANGE, add_table, bullet,
-                                  caption, footer_page_field, para, rule, set_font)
+                                  caption, para, rule, set_font)
 
 ROOT = Path(__file__).resolve().parents[3]
 JSON = ROOT / "hw" / "results" / "issue02_storage" / "storage_audit.json"
 OUT = ROOT / "deliverables" / "Issue02_存储体系可行性_报告.docx"
 FONT = r"C:\Windows\Fonts\msyh.ttc"; FONT_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
+
+
+def footer_page_field(section):
+    p = section.footer.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    set_font(p.add_run("Issue #2 · 存储体系可行性  ·  "), size=8, color=GREY)
+    r = p.add_run()
+    fld1 = OxmlElement("w:fldChar"); fld1.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve"); instr.text = "PAGE"
+    fld2 = OxmlElement("w:fldChar"); fld2.set(qn("w:fldCharType"), "end")
+    r._r.append(fld1); r._r.append(instr); r._r.append(fld2)
 
 
 def area_chart(d):
@@ -132,7 +145,7 @@ def build():
         ["qm/km/vm", "7680", "DFF", f'{d["blocks"]["qm/km/vm"]["dff_lower_um2"]:.1f}', "预装与 Q 流式写入均 1 字/拍；计算 4 lane 读/拍；DFF 读不增拍；换 1R1W 宏需 4 bank、1 拍读延迟；无按块功耗"],
         ["s_row", "512", "DFF", f'{d["blocks"]["s_row"]["dff_lower_um2"]:.1f}', "行内读写；小于宏经济尺寸；无单独功耗数据"],
         ["pu_row", "272", "DFF", f'{d["blocks"]["pu_row"]["dff_lower_um2"]:.1f}', "行内归一化输出；规模小于宏的最小经济尺寸，无单独功耗数据"],
-        ["nzrow_r", "16", "DFF", f'{d["blocks"]["nzrow_r"]["dff_lower_um2"]:.1f}', "行掩码控制；随写路径置位/清零"],
+        ["nzrow_r", "16", "DFF", f'{d["blocks"]["nzrow_r"]["dff_lower_um2"]:.1f}', "非零标志掩码；随写路径置位/清零"],
         ["erow", "544", "DFF", f'{d["blocks"]["erow"]["dff_lower_um2"]:.1f}', "双 bank A 写/C 读，272 bit/bank；DFF 可同拍读写，无宏读延迟"],
     ], widths=[1.8, 1.0, 1.0, 2.1, 9.4], size=7.6)
     caption(doc, "表 4  varB 的每块选型；ref/varA 的 sm（8192 bit）、pu（4352 bit）、nzrow（256 bit）同样保持 DFF。")

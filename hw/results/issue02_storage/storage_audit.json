@@ -166,7 +166,7 @@
       "reset": "无复位"
     },
     "nzrow_r": {
-      "write": "C 级每列写 |p_sat|",
+      "write": "C 级每列写 p_sat 的非零标志（归约或 |p_sat）",
       "read": "按 4-lane 组检查非零掩码",
       "lifetime": "当前行",
       "reset": "无复位"

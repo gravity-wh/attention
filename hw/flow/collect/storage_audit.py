@@ -147,7 +147,7 @@ def main():
             "qm/km/vm": {"write": "ld_en + ld_sel/ld_addr/ld_data，1 字/拍；K/V 在 start 前完整预装，varB 的 Q 仅预装第 0 行，其余 Q 行在计算期间流式写入", "read": "QK/PV 组合读，计算每拍 4 个 lane", "lifetime": "整个任务", "reset": "无复位；无硬件 valid 位，由 testbench 装载协议保证"},
             "s_row": {"write": "A 级每行写 s_new", "read": "exp 阶段按列读 d=max-s", "lifetime": "当前行", "reset": "无复位"},
             "pu_row": {"write": "C 级归一化每列写 p_sat", "read": "PV 阶段每拍 4 lane 读", "lifetime": "当前行", "reset": "无复位"},
-            "nzrow_r": {"write": "C 级每列写 |p_sat|", "read": "按 4-lane 组检查非零掩码", "lifetime": "当前行", "reset": "无复位"},
+            "nzrow_r": {"write": "C 级每列写 p_sat 的非零标志（归约或 |p_sat）", "read": "按 4-lane 组检查非零掩码", "lifetime": "当前行", "reset": "无复位"},
             "erow": {"write": "A 级写 erow[a_bank][a_j]; 双 bank", "read": "C 级读 erow[c_bank][c_j]", "lifetime": "每行、两个 bank 交替；A 写与 C 读并发", "reset": "无复位"},
         },
         "sram_estimation_model": {
