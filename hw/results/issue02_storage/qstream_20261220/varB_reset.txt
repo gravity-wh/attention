@@ -1,0 +1,24 @@
+Command: /root/issue02/hw/./simv_02_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=reset +N=1 +VERBOSE=0 -l /root/issue02_out/varB_reset.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 21:59 2026
+
+================================================================
+ tb_attn —— DUT=top_varB  cat=reset  n=1  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 reset       任务 1/1 通过
+ 时延 lat: min=1423 avg=1423 max=1423 周期（@100 MHz）；另预装载 528 拍/任务
+ 最差 RMSE=0.001860  最差 max|e|=0.008570  最大逐位失配=0 个元素
+ 覆盖率：cat=reset lat_b=1 mism_b=0
+[SUMMARY] cat=reset tasks=1 pass=1 fail=0 lat_min=1423 lat_avg=1423 lat_max=1423 ld=528 rmse=0.001860 maxae=0.008570 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 489.
+$finish at simulation time             39230000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 39230000 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 21:59:30 2026

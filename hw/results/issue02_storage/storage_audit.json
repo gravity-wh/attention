@@ -1,5 +1,11 @@
 {
   "issue": "#2",
+  "baseline": {
+    "main_commit": "f05fdaf",
+    "verified_on": "2026-12-20",
+    "rtl_unchanged_since_p4": true,
+    "note": "main f05fdaf 的 Q 流式装载只改 testbench/config/Makefile/build.sh，RTL 未改；P4 综合面积与功耗继续适用。"
+  },
   "liberty": {
     "file": "D:\\virtual machine\\centos7-eda\\sc9mc_tt.lib",
     "cells": {
@@ -139,13 +145,13 @@
     },
     "note": "只有 P4 varB 寄存器总功耗，没有按块功耗；不能把寄存器总功耗按 bit 比例当实测。"
   },
-  "reset_rule": "当前 v12：qm/km/vm 无复位，靠 testbench/协议在 start 前完整装载；无硬件 valid 位。抽象 wrapper 使用逐字 valid 位并在复位清零，未接入 top。",
+  "reset_rule": "当前 v12 RTL：qm/km/vm 无复位、无硬件 valid 位。main f05fdaf 的 testbench：K/V 在 start 前完整预装；varB 仅预装 Q 第 0 行（QPRE=1），其余 Q 行在计算期间流式写入；ref/varA 仍预装全部 16 行 Q（QPRE=16）。抽象 wrapper 使用逐字 valid 位并在复位清零，未接入 top。",
   "varB_block_contract": {
     "qm/km/vm": {
-      "write": "ld_en + ld_sel/ld_addr/ld_data，1 字/拍",
+      "write": "ld_en + ld_sel/ld_addr/ld_data，1 字/拍；K/V 在 start 前完整预装，varB 的 Q 仅预装第 0 行，其余 Q 行在计算期间流式写入",
       "read": "QK/PV 组合读，计算每拍 4 个 lane",
       "lifetime": "整个任务",
-      "reset": "无复位；start 前必须完整装载"
+      "reset": "无复位；无硬件 valid 位，由 testbench 装载协议保证"
     },
     "s_row": {
       "write": "A 级每行写 s_new",
@@ -184,5 +190,90 @@
     "contract": "1R1W, synchronous read with 1-cycle latency, read-old on same-address read/write, per-word valid reset to 0, array data not reset",
     "vcs_pass": true
   },
-  "conclusion": "可行性结论：当前三方案继续使用 DFF 阵列；latch 阵列因无扫描 SE/SI、单相边沿设计不采用；PDK 没有多 bit 1R1W SRAM 编译宏，仅有单 bit latch 型 RF1R1WS 单元（dont_use/dont_touch），且 qm/km/vm 需要 4 lane 读，不是 1R1W 单读口能直接映射。已交付 1R1W wrapper 与 VCS 单元测试，覆盖部分装载、valid 复位、同拍读写 read-old、连续访问；wrapper 尚未接入 top，v12 仍靠启动装载协议。"
+  "qstream_validation": {
+    "variant": "varB",
+    "config": "qb10qf7",
+    "clock_mhz": 100,
+    "q_preload_rows": 1,
+    "categories": {
+      "random": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1423,
+        "ld": 528,
+        "e2e": 1951,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_random.txt"
+      },
+      "zero": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1423,
+        "ld": 528,
+        "e2e": 1951,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_zero.txt"
+      },
+      "extreme": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1423,
+        "ld": 528,
+        "e2e": 1951,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_extreme.txt"
+      },
+      "cancel": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1375,
+        "ld": 528,
+        "e2e": 1903,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_cancel.txt"
+      },
+      "reset": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1423,
+        "ld": 528,
+        "e2e": 1951,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_reset.txt"
+      },
+      "cont": {
+        "tasks": 1,
+        "pass": 1,
+        "lat_max": 1423,
+        "ld": 528,
+        "e2e": 1951,
+        "status": "PASS",
+        "log": "hw/results/issue02_storage/qstream_20261220/varB_cont.txt"
+      }
+    },
+    "worst_case": {
+      "lat_max": 1423,
+      "ld": 528,
+      "e2e": 1951
+    }
+  },
+  "e2e_cycle_baselines": {
+    "current": {
+      "main_commit": "f05fdaf",
+      "variant": "varB",
+      "preload_cycles": 528,
+      "compute_cycles": 1423,
+      "e2e_cycles": 1951,
+      "note": "Q 流式装载：K 256 + V 256 + Q 第 0 行 16 = 528 拍预装；其余 15 行 Q 在计算期间写入，不计入端到端拍数。"
+    },
+    "previous": {
+      "main_commit": "98d6393",
+      "variant": "varB",
+      "preload_cycles": 768,
+      "compute_cycles": 1423,
+      "e2e_cycles": 2191,
+      "note": "旧口径在 start 前装载完整 Q/K/V（3×256=768 拍），仅作历史对照。"
+    }
+  },
+  "conclusion": "可行性结论：当前三方案继续使用 DFF 阵列；latch 阵列因无扫描 SE/SI、单相边沿设计不采用；PDK 没有多 bit 1R1W SRAM 编译宏，仅有单 bit latch 型 RF1R1WS 单元（dont_use/dont_touch），且 qm/km/vm 需要 4 lane 读，不是 1R1W 单读口能直接映射。已交付 1R1W wrapper 与 VCS 单元测试，覆盖部分装载、valid 复位、同拍读写 read-old、连续访问；wrapper 尚未接入 top。当前 main f05fdaf 未改 RTL，P4 综合面积与功耗数据继续适用；当前 Q 流式装载口径下，varB 端到端为 528 拍预装 + 1423 拍计算 = 1951 拍，旧 main 98d6393 的 2191 拍（768 + 1423）仅作历史对照。"
 }

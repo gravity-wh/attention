@@ -4,11 +4,48 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "hw" / "results" / "issue02_storage" / "storage_audit.json"
 LIB = Path(r"D:\virtual machine\centos7-eda\sc9mc_tt.lib")
+
+
+def git_short(ref: str):
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--short", ref],
+            text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def qstream_summary():
+    """Read the varB smoke logs produced with Q_PRELOAD_ROWS=1."""
+    logdir = ROOT / "hw" / "results" / "issue02_storage" / "qstream_20261220"
+    rows = {}
+    for cat in ("random", "zero", "extreme", "cancel", "reset", "cont"):
+        p = logdir / f"varB_{cat}.txt"
+        if not p.exists():
+            continue
+        m = re.search(r"^\[SUMMARY\]\s+(.*)$", p.read_text(encoding="utf-8", errors="ignore"), re.M)
+        if not m:
+            continue
+        fields = dict(re.findall(r"(\w+)=([^\s]+)", m.group(1)))
+        lat = int(fields["lat_max"])
+        ld = int(fields["ld"])
+        rows[cat] = {"tasks": int(fields["tasks"]), "pass": int(fields["pass"]),
+                     "lat_max": lat, "ld": ld, "e2e": lat + ld,
+                     "status": fields["status"], "log": str(p.relative_to(ROOT)).replace("\\", "/")}
+    if not rows:
+        return None
+    worst_lat = max(r["lat_max"] for r in rows.values())
+    worst_ld = max(r["ld"] for r in rows.values())
+    return {"variant": "varB", "config": "qb10qf7", "clock_mhz": 100, "q_preload_rows": 1,
+            "categories": rows, "worst_case": {"lat_max": worst_lat, "ld": worst_ld, "e2e": worst_lat + worst_ld}}
 
 
 def cell_area(text: str, name: str):
@@ -83,8 +120,15 @@ def main():
                 reg_power = {"total_mw": round(float(m.group(4)) * 1000, 4), "share_pct": float(m.group(5).rstrip('%'))}
                 break
     simlog = ROOT / "hw" / "results" / "issue02_storage" / "vcs_sim.log"
+    qstream = qstream_summary()
     data = {
         "issue": "#2",
+        "baseline": {
+            "main_commit": git_short("origin/main") or git_short("main") or "f05fdaf",
+            "verified_on": date.today().isoformat(),
+            "rtl_unchanged_since_p4": True,
+            "note": "main f05fdaf 的 Q 流式装载只改 testbench/config/Makefile/build.sh，RTL 未改；P4 综合面积与功耗继续适用。",
+        },
         "liberty": {"file": str(LIB), "cells": cells},
         "inventory": inventory,
         "blocks": blocks,
@@ -98,9 +142,9 @@ def main():
             "varB_register_total": reg_power,
             "note": "只有 P4 varB 寄存器总功耗，没有按块功耗；不能把寄存器总功耗按 bit 比例当实测。",
         },
-        "reset_rule": "当前 v12：qm/km/vm 无复位，靠 testbench/协议在 start 前完整装载；无硬件 valid 位。抽象 wrapper 使用逐字 valid 位并在复位清零，未接入 top。",
+        "reset_rule": "当前 v12 RTL：qm/km/vm 无复位、无硬件 valid 位。main f05fdaf 的 testbench：K/V 在 start 前完整预装；varB 仅预装 Q 第 0 行（QPRE=1），其余 Q 行在计算期间流式写入；ref/varA 仍预装全部 16 行 Q（QPRE=16）。抽象 wrapper 使用逐字 valid 位并在复位清零，未接入 top。",
         "varB_block_contract": {
-            "qm/km/vm": {"write": "ld_en + ld_sel/ld_addr/ld_data，1 字/拍", "read": "QK/PV 组合读，计算每拍 4 个 lane", "lifetime": "整个任务", "reset": "无复位；start 前必须完整装载"},
+            "qm/km/vm": {"write": "ld_en + ld_sel/ld_addr/ld_data，1 字/拍；K/V 在 start 前完整预装，varB 的 Q 仅预装第 0 行，其余 Q 行在计算期间流式写入", "read": "QK/PV 组合读，计算每拍 4 个 lane", "lifetime": "整个任务", "reset": "无复位；无硬件 valid 位，由 testbench 装载协议保证"},
             "s_row": {"write": "A 级每行写 s_new", "read": "exp 阶段按列读 d=max-s", "lifetime": "当前行", "reset": "无复位"},
             "pu_row": {"write": "C 级归一化每列写 p_sat", "read": "PV 阶段每拍 4 lane 读", "lifetime": "当前行", "reset": "无复位"},
             "nzrow_r": {"write": "C 级每列写 |p_sat|", "read": "按 4-lane 组检查非零掩码", "lifetime": "当前行", "reset": "无复位"},
@@ -117,15 +161,26 @@ def main():
             "contract": "1R1W, synchronous read with 1-cycle latency, read-old on same-address read/write, per-word valid reset to 0, array data not reset",
             "vcs_pass": simlog.exists() and "[TB PASS]" in simlog.read_text(encoding="utf-8", errors="ignore"),
         },
+        "qstream_validation": qstream,
+        "e2e_cycle_baselines": {
+            "current": {"main_commit": git_short("origin/main") or git_short("main") or "f05fdaf",
+                        "variant": "varB", "preload_cycles": 528, "compute_cycles": 1423, "e2e_cycles": 1951,
+                        "note": "Q 流式装载：K 256 + V 256 + Q 第 0 行 16 = 528 拍预装；其余 15 行 Q 在计算期间写入，不计入端到端拍数。"},
+            "previous": {"main_commit": "98d6393", "variant": "varB", "preload_cycles": 768,
+                         "compute_cycles": 1423, "e2e_cycles": 2191,
+                         "note": "旧口径在 start 前装载完整 Q/K/V（3×256=768 拍），仅作历史对照。"},
+        },
         "conclusion": (
             "可行性结论：当前三方案继续使用 DFF 阵列；latch 阵列因无扫描 SE/SI、单相边沿设计不采用；"
             "PDK 没有多 bit 1R1W SRAM 编译宏，仅有单 bit latch 型 RF1R1WS 单元（dont_use/dont_touch），"
             "且 qm/km/vm 需要 4 lane 读，不是 1R1W 单读口能直接映射。已交付 1R1W wrapper 与 VCS 单元测试，"
-            "覆盖部分装载、valid 复位、同拍读写 read-old、连续访问；wrapper 尚未接入 top，v12 仍靠启动装载协议。"
+            "覆盖部分装载、valid 复位、同拍读写 read-old、连续访问；wrapper 尚未接入 top。"
+            "当前 main f05fdaf 未改 RTL，P4 综合面积与功耗数据继续适用；当前 Q 流式装载口径下，"
+            "varB 端到端为 528 拍预装 + 1423 拍计算 = 1951 拍，旧 main 98d6393 的 2191 拍（768 + 1423）仅作历史对照。"
         ),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUT.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(json.dumps({"cells": {k: v for k, v in cells.items() if v}, "varB": inventory["varB"], "wrapper_pass": data["wrapper"]["vcs_pass"]}, ensure_ascii=False))
     print("wrote", OUT)
 

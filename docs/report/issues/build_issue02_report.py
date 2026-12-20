@@ -26,7 +26,7 @@ def area_chart(d):
     im = Image.new("RGB", (W, H), "white"); dr = ImageDraw.Draw(im)
     ft = ImageFont.truetype(FONT_BOLD, 36); fa = ImageFont.truetype(FONT, 22); fs = ImageFont.truetype(FONT, 19); fb = ImageFont.truetype(FONT_BOLD, 24)
     dr.text((65, 34), "仅触发器/锁存器单元面积下限（不含 mux、时钟树与读写逻辑）", font=ft, fill="#1F3864")
-    dr.text((65, 84), "按住 P4 寄存器数 × SMIC40 TT Liberty 单单元面积；latch 低面积不等于可直接替换", font=fs, fill="#666666")
+    dr.text((65, 84), "按 P4 寄存器数 × SMIC40 TT Liberty 单单元面积；latch 低面积不等于可直接替换", font=fs, fill="#666666")
     inv = d["inventory"]; area = d["area_assumptions"]
     variants = ["ref", "varA", "varB"]
     left, right, top, bottom = 150, 1500, 155, 590
@@ -69,8 +69,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("DFF、latch 与 1R1W SRAM 的取舍；1R1W wrapper 已仿真"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#2   ·   P0   ·   area:digital-ic",
-                 "基线：main 98d6393 / SMIC40 TT Liberty / P4 归档",
-                 "日期：2026-12-18", "状态：可行性结论与 wrapper 仿真完成；wrapper 未接入 top"]:
+                 "基线：main f05fdaf（Q 流式装载）/ SMIC40 TT Liberty / P4 归档",
+                 "日期：2026-12-20", "状态：可行性结论与 wrapper 仿真完成；wrapper 未接入 top"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
@@ -79,7 +79,8 @@ def build():
         "三个方案继续使用 DFF 阵列。latch 单元虽然更小，但 SMIC40 LAT 库 54 个单元里 0 个带 SE/SI 扫描引脚，当前又是单相边沿设计，不采用 latch。",
         "PDK 没有多 bit 1R1W SRAM 编译宏；只有 3 个单 bit latch 型 RF1R1WS 单元，dont_use=true、dont_touch=true。qm/km/vm 计算时每拍读 4 个 lane，单读口 1R1W 需要 4 bank，不能直接替换。",
         "面积下限：ref/varA/varB 的 DFF 单元下限分别 103197.9/87028.6/38300.9 µm²，占 P4 面积 64.25%/61.82%/56.36%；latch 下限 60704.7/51193.3/22529.9 µm²，但不满足扫描/DFT 条件。",
-        "已实现 1R1W wrapper：1 拍同步读、写使能、同拍同址读写返回旧值、逐字 valid 复位清零。VCS 测试通过，覆盖未写先读、部分装载、读写同拍、连续访问和复位。wrapper 尚未接入 top；当前 v12 仍靠 start 前完整装载协议。",
+        "已实现 1R1W wrapper：1 拍同步读、写使能、同拍同址读写返回旧值、逐字 valid 复位清零。VCS 测试通过，覆盖未写先读、部分装载、读写同拍、连续访问和复位。wrapper 尚未接入 top；当前 RTL 仍无硬件 valid 位。main f05fdaf 的 testbench 在 start 前完整预装 K/V，varB 的 Q 只预装第 0 行，其余 Q 行在计算期间流式写入；ref/varA 仍预装全部 16 行 Q。",
+        "main f05fdaf 只改 testbench、config、Makefile 和 build.sh 的装载调度，RTL 未改，P4 综合面积与功耗数据继续适用。当前 varB 端到端为 1951 拍 = 预装 528 + 计算 1423；旧 main 98d6393 的 2191 拍 = 装载 768 + 计算 1423，仅作历史对照。",
     ]: bullet(doc, t)
 
     doc.add_heading("1. 存储清单", level=1)
@@ -96,7 +97,9 @@ def build():
     add_table(doc, ["varB 块", "写", "读", "生命周期", "复位"], [
         [k, v["write"], v["read"], v["lifetime"], v["reset"]] for k, v in bc.items()
     ], widths=[1.6, 3.4, 3.3, 2.8, 3.0], size=7.3)
-    caption(doc, "表 1A  varB 每块的访问、生命周期和复位；异步复位块只清状态机/流水控制，不清这些数组。")
+    caption(doc, "表 1A  varB 每块的访问、生命周期和复位；qm/km/vm 的 K/V 与 Q 第 0 行在 start 前预装，其余 Q 行在计算期间流式写入。异步复位只清状态机/流水控制，不清这些数组。")
+    para(doc, "P4 综合面积与功耗来自未改动的 RTL，main f05fdaf 的 Q 流式装载只改 testbench/config/Makefile/build.sh，因此这些数值继续适用；端到端周期按当前口径单列。"
+              "528 = K 256 + V 256 + Q 第 0 行 16，剩余 15 行 Q 与计算重叠，不计入端到端拍数。")
 
     doc.add_heading("2. 单元面积与面积下限", level=1)
     doc.add_picture(str(fig), width=Cm(16.0))
@@ -106,7 +109,7 @@ def build():
         ["LATNQ_X1M_A9TR40", "2.394", "latch；54 个 LAT 单元中 0 个带 SE/SI"],
         ["SDFFQ_X1M_A9TR40", "5.2668", "扫描 DFF"],
         ["RF1R1WS_X1M_A9TR40", "3.1122", "单 bit 1R1W RF，latch，dont_use/dont_touch"],
-        ["RF1R1WS_X1P4M/X2M", "3.8304", "同上"],
+        ["RF1R1WS_X1P4M/X2M", "3.8304", "单 bit 1R1W RF，latch，dont_use/dont_touch"],
     ], widths=[4.8, 2.4, 7.7], size=8.2)
     caption(doc, "表 2  从 68 MB 的 SMIC40 TT Liberty 解析出的单元面积；RF 单元不是多 bit SRAM 宏。")
     rows = []
@@ -126,9 +129,9 @@ def build():
 
     doc.add_heading("3. 每块选型与假设", level=1)
     add_table(doc, ["块", "bit", "选择", "DFF 下限 µm²", "时序/功耗假设"], [
-        ["qm/km/vm", "7680", "DFF", f'{d["blocks"]["qm/km/vm"]["dff_lower_um2"]:.1f}', "装载 1 字/拍；计算 4 lane 读/拍；DFF 读不增拍；换 1R1W 宏需 4 bank、1 拍读延迟；无按块功耗"],
+        ["qm/km/vm", "7680", "DFF", f'{d["blocks"]["qm/km/vm"]["dff_lower_um2"]:.1f}', "预装与 Q 流式写入均 1 字/拍；计算 4 lane 读/拍；DFF 读不增拍；换 1R1W 宏需 4 bank、1 拍读延迟；无按块功耗"],
         ["s_row", "512", "DFF", f'{d["blocks"]["s_row"]["dff_lower_um2"]:.1f}', "行内读写；小于宏经济尺寸；无单独功耗数据"],
-        ["pu_row", "272", "DFF", f'{d["blocks"]["pu_row"]["dff_lower_um2"]:.1f}', "行内归一化输出；同上"],
+        ["pu_row", "272", "DFF", f'{d["blocks"]["pu_row"]["dff_lower_um2"]:.1f}', "行内归一化输出；规模小于宏的最小经济尺寸，无单独功耗数据"],
         ["nzrow_r", "16", "DFF", f'{d["blocks"]["nzrow_r"]["dff_lower_um2"]:.1f}', "行掩码控制；随写路径置位/清零"],
         ["erow", "544", "DFF", f'{d["blocks"]["erow"]["dff_lower_um2"]:.1f}', "双 bank A 写/C 读，272 bit/bank；DFF 可同拍读写，无宏读延迟"],
     ], widths=[1.8, 1.0, 1.0, 2.1, 9.4], size=7.6)
@@ -138,7 +141,7 @@ def build():
 
     doc.add_heading("4. 未初始化读防护与 1R1W wrapper", level=1)
     for t in [
-        "现有 v12：qm/km/vm 无复位、无硬件 valid 位，靠 start 前完整装载的协议；直接对未装载地址 start 时硬件不会拦截。",
+        "现有 v12 RTL：qm/km/vm 无复位、无硬件 valid 位；直接对未装载地址 start 时硬件不会拦截。main f05fdaf 的 testbench 在 start 前预装 K/V 与 varB 的 Q 第 0 行，其余 Q 行在计算期间流式写入；ref/varA 仍预装全部 16 行 Q。",
         "wrapper：每个字维护 valid 位，复位清零 valid；未写地址读时 rd_valid=0。阵列数据不复位，只清 valid 和读输出。",
         "wrapper 契约：同步写；同步读 1 拍；同拍同址读写返回旧值（read-old），下一拍再读得到新值。",
     ]: bullet(doc, t)
@@ -149,19 +152,22 @@ def build():
         ["连续 16 拍读", "16 个 beat 全部匹配"],
         ["复位后读 / 重写后读", "valid=0 / 重写后数据 77 valid=1"],
     ], widths=[6.2, 9.0], size=8.4)
-    caption(doc, "表 5  tb_attn_mem_1r1w.sv 的 VCS 结果：[TB PASS] ... errors=0；compile_rc=0，sim_rc=0。")
+    caption(doc, "表 5  tb_attn_mem_1r1w.sv 在 2026-12-20 的 VCS 复跑结果：[TB PASS] ... errors=0；compile_rc=0，sim_rc=0。")
     para(doc, "wrapper 还没有接入 top。接入会影响 qm/km/vm 的 4-lane 读接口、1 拍读延迟和 valid 位面积/时序；本轮只交付可行性抽象与仿真，不改数据通路。")
+    para(doc, "同一轮用当前 main f05fdaf 的 testbench 复跑 varB（Q_PRELOAD_ROWS=1、qb10qf7、100 MHz、每类 N=1）：random/zero/extreme/cancel/reset/cont 六类均为 status=PASS；各类 ld=528，除 cancel 的 lat_max=1375 外其余五类 lat_max=1423，最坏端到端为 528+1423=1951 拍。"
+              "日志在 hw/results/issue02_storage/qstream_20261220/。该回归验证 Q 流式装载下现有 RTL 的行为，不代表 wrapper 已接入 top。")
 
     doc.add_heading("5. 验收与复现", level=1)
     add_table(doc, ["Issue #2 验收项", "状态"], [
         ["每块存储都有选型结论和面积、时序、功耗假设", "已给出 DFF 结论、面积下限和时序/功耗假设；功耗只有 P4 总寄存器数据，无按块实测"],
-        ["定义未初始化读防护：valid 位、复位清零或启动装载协议", "现有 v12 用启动装载协议；wrapper 用逐字 valid 位并在复位清零"],
+        ["定义未初始化读防护：valid 位、复位清零或启动装载协议", "现有 v12 RTL 无硬件 valid；当前 testbench 用启动装载加 Q 流式补装；wrapper 用逐字 valid 位并在复位清零"],
         ["抽象存储 wrapper，仿真覆盖部分装载、复位、读写同拍、连续访问", "完成：1R1W wrapper 与 VCS 测例通过；未接入 top"],
-        ["结论写入 docs，原始数据留在 hw/results，可追溯版本和条件", "完成：工程笔记、JSON、VCS 日志、P4/Liberty 来源已记录"],
+        ["结论写入 docs，原始数据留在 hw/results，可追溯版本和条件", "完成：工程笔记、JSON、VCS 日志（含 2026-12-20 复跑）、P4/Liberty 来源已记录"],
     ], widths=[7.2, 8.0], size=8.0)
     caption(doc, "表 6  Issue #2 的可行性验收项；wrapper 未接入 top 是后续实现，不属于本轮抽象验证。")
     para(doc, "python hw/flow/collect/storage_audit.py → hw/results/issue02_storage/storage_audit.json。"
-              "VCS：vcs -full64 -sverilog -timescale=1ns/1ps attn_mem_1r1w.sv tb_attn_mem_1r1w.sv -o simv_mem；./simv_mem。")
+              "VCS 单测（在 hw 目录）：vcs -full64 -sverilog -timescale=1ns/1ps rtl/common/attn_mem_1r1w.sv tb/unit/tb_attn_mem_1r1w.sv -Mdir=csrc_mem02 -o simv_mem02 -l vcs_compile.log；./simv_mem02 -l vcs_sim.log。"
+              "当前 main 的 varB Q 流式回归：vcs -full64 -sverilog -timescale=1ns/1ps -pvalue+tb_attn.Q_PRELOAD_ROWS=1 -pvalue+tb_attn.CLK_MHZ=100 +define+DUT=top_varB '+define+DUT_NAME=\"top_varB\"' +define+ATTN_QB=10 +define+ATTN_QF=7 +define+ATTN_LUT=4 -f rtl/varB/filelist.f tb/common/attn_tb_pkg.sv tb/sys/tb_attn.sv -Mdir=csrc_02_varB -o simv_02_varB -l varB_build.log；./simv_02_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +CAT=random +N=1 +VERBOSE=0 -l varB_random.log。")
     OUT.parent.mkdir(parents=True, exist_ok=True); doc.save(OUT); print("wrote", OUT); print("figure", fig)
 
 
