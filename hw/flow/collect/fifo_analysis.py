@@ -86,13 +86,13 @@ def main():
             "peak_datapath_MBps_16bit_at_100MHz": round(16 / 8 * 100, 2),
             "peak_fifo_word_MBps_24bit_at_100MHz": round(24 / 8 * 100, 2),
         },
-        "depth_rule": "With no upstream backpressure, a peak 1 sample/cycle source needs D >= stall_cycles to avoid overflow. For L >= 1 the minimum integer depth is L; the powers of two in depth_table are suggested depths. Unbounded stall requires ready upstream or D=256 outputs.",
+        "depth_rule": "With no upstream backpressure, a peak 1 sample/cycle source needs D >= stall_cycles to avoid overflow. For L >= 1 the minimum integer depth is L; the powers of two in depth_table are suggested depths. For a single task with at most 256 outputs, D=256 can hold the whole result under an unbounded stall; this is finite but expensive. Practical small depths, streams longer than 256 outputs, or continuous streams still require ready upstream or freezing the core.",
         "depth_table": depths,
         "whole_result_256x24_lower_bound": {
             "bits": whole_result_bits,
             "dff_area_lower_bound_um2": round(whole_result_bits * dff_area, 2),
             "pct_of_varB_tt_area": round(100 * whole_result_bits * dff_area / var_area, 2),
-            "conclusion": "holding a whole result in flops is impractical; backpressure to core is required for unbounded stalls",
+            "conclusion": "holding a whole result in flops is expensive but finite; for a single task with at most 256 outputs, D=256 can absorb an unbounded stall. Practical small depths, streams longer than 256 outputs, or continuous streams still require ready upstream or freezing the core.",
         },
         "latency": {
             "write_handshake_to_out_valid_cycles": 1,
