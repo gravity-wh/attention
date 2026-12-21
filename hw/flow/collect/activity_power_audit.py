@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Issue #12: compare P4 vectorless synthesis power with activity-driven power.
 
-Reads only committed P4 files. It does not launch Genus/Verilator/Innovus.
-The available VCD-backed sample set is 4 of the 6 vector classes; this limit is
-recorded rather than hidden.
+Reads committed P4 reports plus the committed Yosys/Verilator varB gate VCD
+summary. It does not launch Genus/Verilator/Innovus. The P4 Innovus power set
+still covers 4 of the 6 vector classes; the Yosys gate VCD set covers all six
+and is reported as switching counts only, without conversion to power.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 P4 = ROOT / "hw" / "results" / "p4-sm40-20261120"
 OUT = ROOT / "hw" / "results" / "issue12_activity_power" / "activity_power_audit.json"
+YOSYS = ROOT / "hw" / "results" / "issue12_activity_power" / "yosys_varB" / "activity_summary.json"
 
 
 def parse_power_rpt(path: Path):
@@ -58,6 +60,23 @@ def main():
     vb_rand = by_variant["varB"]["samples"]["random_0"]
     vb_zero = by_variant["varB"]["samples"]["zero_0"]
     missing = sorted({"random", "zero", "extreme", "cancel", "reset", "cont"} - {k.rsplit("_", 1)[0] for k in by_variant["varB"]["samples"]})
+    yosys = json.loads(YOSYS.read_text(encoding="utf-8"))
+    yosys_classes = {
+        name: {
+            "pass": item["simulation"].get("pass"),
+            "cycles": item["simulation"].get("cycles"),
+            "duration_ns": item["simulation"].get("duration_ns"),
+            "outputs": item["simulation"].get("outputs"),
+            "signals": item["signals"],
+            "signal_bits": item["signal_bits"],
+            "active_signals": item["active_signals"],
+            "bit_toggles": item["bit_toggles"],
+            "clock_bit_toggles": item["clock_bit_toggles"],
+            "bit_toggles_excluding_clock": item["bit_toggles_excluding_clock"],
+            "vcd": f"hw/results/issue12_activity_power/yosys_varB/vcd/{name}.vcd",
+            "vcd_sha256": item["sha256"],
+        } for name, item in yosys["classes"].items()
+    }
     seq = vec["varB"]["categories"].get("register", {})
     total_act = vb_rand["total_mw"]
     qmkv_bits_share = 7680 / 9411
@@ -78,8 +97,21 @@ def main():
             "available_activity_classes": sorted({k.rsplit("_", 1)[0] for k in by_variant["varB"]["samples"]}),
             "missing_classes": missing,
             "raw_vcd_committed": False,
+            "yosys_gate_vcd_classes": yosys["coverage"]["classes_present"],
+            "yosys_gate_vcd_missing_classes": yosys["coverage"]["missing_classes"],
+            "yosys_gate_vcd_committed": True,
             "vcd_script": "hw/results/p4-sm40-20261120/reproduce/gate-vcd.sh",
             "power_script": "hw/results/p4-sm40-20261120/reproduce/run-power-sweep.sh",
+        },
+        "yosys_varB_gate_vcd_20261221": {
+            "mapping": yosys["mapping"],
+            "simulation": yosys["simulation"],
+            "classes": yosys_classes,
+            "all_six_pass": yosys["coverage"]["all_six_pass"],
+            "total_bit_toggles_six_classes": sum(v["bit_toggles"] for v in yosys_classes.values()),
+            "summary_json": "hw/results/issue12_activity_power/yosys_varB/activity_summary.json",
+            "audit_script": "hw/flow/collect/vcd_activity_audit.py",
+            "boundaries": yosys["boundaries"],
         },
         "varB_activity_register_dominance": {
             "register_total_mw": seq.get("total_mw"), "subtotal_mw": vec["varB"]["total_mw"],
@@ -100,7 +132,7 @@ def main():
              "risk": "most candidates add muxes on critical paths; must preserve bit-exact regressions"},
         ],
         "gating_implemented": False,
-        "status": "analysis only; VCS/SAIF for six classes and any gating implementation not done",
+        "status": "analysis only; Yosys SMIC40 mapping and six-class gate VCD done (switching counts, no power conversion); P4 Innovus activity power still 4/6 classes; gating not implemented",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

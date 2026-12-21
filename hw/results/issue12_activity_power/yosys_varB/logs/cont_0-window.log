@@ -1,0 +1,3 @@
+%Warning: previous dump at t=7760000, requesting t=7760000, dump call ignored
+%Warning: previous dump at t=7770000, requesting t=7770000, dump call ignored
+P4_WINDOW PASS start_ns=75.000 end_ns=21985.000 duration_ns=21910.000 outputs=256 cycles=1422
