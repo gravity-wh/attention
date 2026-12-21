@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Issue #9: sync FIFO depth/latency/area accounting for the attn output boundary.
 
-Only computes numbers from the committed metrics and SMIC40 Liberty anchors; no
-EDA tool is invoked. The VCS pass/fail record is in vcs_sim.log beside this JSON.
+Baseline timing follows main f05fdaf: VCS measured 1951 cycles for varB
+(528 preload + 1423 compute). The compute count and area come from the
+archived metrics row; 2191 is kept only as the pre-streaming archive value.
+No EDA tool is invoked. The FIFO unit-test record is in vcs_sim.log beside
+this JSON.
 """
 from __future__ import annotations
 
@@ -21,11 +24,26 @@ def main():
     for line in (ROOT / "hw" / "results" / "metrics.csv").read_text(encoding="utf-8").splitlines()[1:]:
         cols = line.split(",")
         metrics[cols[0]] = cols
+    q_preload_rows = None
+    for line in (ROOT / "hw" / "config" / "variants.mk").read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*qpre_varB\s*:=\s*(\d+)\s*$", line)
+        if match:
+            q_preload_rows = int(match.group(1))
+            break
+    if q_preload_rows is None:
+        raise RuntimeError("qpre_varB is missing from hw/config/variants.mk")
+
     varb = metrics["varB-sm40-tt"]
-    total_cycles = int(varb[6])
+    archived_total_cycles = int(varb[6])
     compute_cycles = int(varb[7])
     var_area = float(varb[9])
     outputs = 256
+    elements_per_row = 16
+    # f05fdaf preloads K, V, then the first Q row; remaining Q rows stream during compute.
+    preload_cycles = 2 * outputs + q_preload_rows * elements_per_row
+    total_cycles = preload_cycles + compute_cycles
+    if (preload_cycles, compute_cycles, total_cycles, archived_total_cycles) != (528, 1423, 1951, 2191):
+        raise ValueError("unexpected timing baseline; check the f05fdaf Q-streaming configuration")
 
     depths = []
     for d in (1, 2, 4):
@@ -44,12 +62,26 @@ def main():
     whole_result_bits = outputs * 24
     data = {
         "issue": "#9",
+        "timing_basis": "main f05fdaf testbench with Q streaming; VCS random N=1 measured varB ld=528 and lat=1423; ref/varA keep Q_PRELOAD_ROWS=16 and ld=768",
         "baseline": {
-            "tag": "varB-sm40-tt", "total_cycles": total_cycles,
+            "tag": "varB-sm40-tt", "source_commit": "f05fdaf", "total_cycles": total_cycles,
+            "preload_cycles": preload_cycles,
             "compute_cycles": compute_cycles, "outputs": outputs,
-            "avg_output_rate_per_cycle": round(outputs / compute_cycles, 4),
+            "archived_metrics_total_cycles": archived_total_cycles,
+            "archived_metrics_load_cycles": archived_total_cycles - compute_cycles,
+            "preload_breakdown": {
+                "k_cycles": outputs,
+                "v_cycles": outputs,
+                "q_first_row_cycles": q_preload_rows * elements_per_row,
+                "q_rows_preloaded": q_preload_rows,
+                "q_rows_streamed": 16 - q_preload_rows,
+                "q_streamed_elements": (16 - q_preload_rows) * elements_per_row,
+            },
+            "avg_output_rate_per_cycle": round(outputs / total_cycles, 4),
+            "avg_output_rate_per_compute_cycle": round(outputs / compute_cycles, 4),
             "peak_output_rate_per_cycle": 1.0,
-            "avg_output_MHz_at_100MHz": round(100 * outputs / compute_cycles, 2),
+            "avg_output_MHz_at_100MHz": round(100 * outputs / total_cycles, 2),
+            "avg_output_during_compute_MHz_at_100MHz": round(100 * outputs / compute_cycles, 2),
             "peak_datapath_MBps_16bit_at_100MHz": round(16 / 8 * 100, 2),
         },
         "depth_rule": "With no upstream backpressure, a peak 1 sample/cycle source needs D >= stall_cycles to avoid overflow. Unbounded stall requires ready upstream or D=256 outputs.",

@@ -28,6 +28,7 @@ def chart(d):
     ft = ImageFont.truetype(FONT_BOLD, 36); fa = ImageFont.truetype(FONT, 24); fs = ImageFont.truetype(FONT, 20)
     dr.text((70, 35), "同步 FIFO 的寄存器面积下限（WIDTH=24）", font=ft, fill="#1F3864")
     dr.text((70, 90), "SMIC40 TT DFFQ_X1M 4.0698 µm²；仅数据+计数器，不含 mux/控制", font=fs, fill="#666666")
+    dr.text((70, 120), "varB 口径：main f05fdaf，1951 拍 = 预装载 528 + 计算 1423；百分比沿用 varB tt 面积", font=fs, fill="#666666")
     left, right, top, bottom = 150, 1400, 170, 610
     maxv = 450.0
     for tick in [0, 100, 200, 300, 400]:
@@ -54,6 +55,7 @@ def build():
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
         footer_page_field(sec)
+        sec.footer.paragraphs[0].runs[0].text = "Issue #9 · 反压、skid buffer 与同步 FIFO  ·  "
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5); st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(80); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
@@ -62,14 +64,15 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("补齐 valid/ready 语义，并用 VCS 覆盖随机停顿"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#9   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-18", "范围：同步 FIFO 模块与单元验证；尚未接入 top/AXI"]:
+                 "基线：main f05fdaf（varB 1951 = 528 预装载 + 1423 计算）   ·   VCS V-2023.12-SP2_Full64",
+                 "日期：2026-12-21", "范围：同步 FIFO 模块与单元验证；尚未接入 top/AXI"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
     doc.add_heading("结论", level=1)
     for t in [
-        "当前 RTL 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。如果下游可能停顿，有限 FIFO 只能吸收有上限的停顿。",
+        "当前 RTL 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。main f05fdaf 只在测试平台实现 Q 流式重叠装载，没有改变这个接口边界。如果下游可能停顿，有限 FIFO 只能吸收有上限的停顿。",
+        "main f05fdaf 的 VCS random N=1 实测：varB 预装载 528 拍（K、V 各 256 拍，Q 首行 16 拍），纯计算 1423 拍，端到端 1951 拍；其余 15 行 Q（240 个元素）在计算期间流式补装。ref/varA 仍预装 16 行 Q，实测 ld=768；旧归档 2191 拍不再作为当前口径。",
         "本分支交付参数化同步 FIFO（WIDTH/DEPTH），队头直接输出。VCS 对 DEPTH=2 和 4 运行了定向用例与 4000 拍随机反压，带 scoreboard 与 SVA；两个深度均 PASS、errors=0。",
         "深度规则：下游最多停 L 拍、上游不停时，至少需要 D ≥ L。深度 4 能吸收 4 拍突发；24 bit 宽时寄存器面积下限约 402.9 µm²（varB tt 的 0.550%，不含 mux/控制）。",
         "若 AXI 主机可无限期反压，必须把 out_ready 传回核心或冻结 C 级；只靠 FIFO 没有有限解。存完整结果 256×24 bit 的下限约 25,005 µm²，占 varB tt 面积 34.1%，在该配置下代价过高。",
@@ -103,7 +106,8 @@ def build():
     caption(doc, "表 2  空→写→停→读的逐拍语义；stall 时 out_valid/out_data 不变。")
 
     doc.add_heading("3. 深度计算", level=1)
-    para(doc, "varB 纯计算 1423 拍输出 256 个元素，平均 0.18 个/拍；峰值取 1 个/拍（零组跳过的行更密集）。"
+    para(doc, "varB 纯计算 1423 拍输出 256 个元素，计算窗口平均 0.18 个/拍；按端到端 1951 拍计算平均为 0.13 个/拍。"
+              "峰值取 1 个/拍（零组跳过的行更密集）。"
               "下游停 L 拍、上游无法暂停、FIFO 初态为空时，最多积压 min(256, L) 个元素，因此 D ≥ L。"
               "这是按峰值算的最坏情况，不用平均值。")
     add_table(doc, ["主机最大停顿 L（拍）", "最小深度 D", "说明"], [
@@ -130,8 +134,9 @@ def build():
     ], widths=[1.2, 1.2, 2.3, 2.2, 3.2, 2.5], size=8.2)
     caption(doc, "表 4  寄存器面积下限（不含 mux/控制）；varB tt 73,296.9 µm²。")
     para(doc, "延迟与吞吐：写握手到 out_valid 1 拍；空到首字 1 拍；稳态 1 元素/拍。"
-              "深度 4、24 bit、100 MHz 时峰值 200 MB/s；varB 实际平均输出 0.18 个/拍（约 17.99 M 元素/s），"
-              "远低于该上限。满时 in_ready=0；下游消费一拍后下一拍恢复 in_ready，之后持续 1 拍/元素。")
+              "深度 4、24 bit、100 MHz 时峰值 200 MB/s；varB 计算窗口内平均输出 0.18 个/拍（约 17.99 M 元素/s），"
+              "端到端 1951 拍平均 0.13 个/拍（约 13.12 M 元素/s），都远低于该上限。"
+              "满时 in_ready=0；下游消费一拍后下一拍恢复 in_ready，之后持续 1 拍/元素。")
 
     doc.add_heading("5. 仿真与断言", level=1)
     para(doc, "环境 VCS V-2023.12-SP2_Full64。命令：vcs -full64 -sverilog -timescale=1ns/1ps "
@@ -149,7 +154,8 @@ def build():
 
     doc.add_heading("6. 交付范围与未完成部分", level=1)
     para(doc, "本分支的同步 FIFO 模块与单元验证已完成，符合 Issue #9 的“本轮只做同步 FIFO”。"
-              "尚未把 FIFO 接入 top_varB 或 AXI wrapper：核心没有 o_ready 端口，wrapper 不在当前 main。"
+              "尚未把 FIFO 接入 top_varB 或 AXI wrapper：main f05fdaf 只改测试平台的 Q 装载调度，"
+              "核心仍没有 o_ready 端口，wrapper 不在当前 main。"
               "接入还需要给核心加输出停顿，或用明确的有限停顿契约；AXI wrapper 合入后再跑协议测试与六类回归。")
     para(doc, "六类回归、综合、面积签核不在本轮结果中；面积只有寄存器下限估算。"
               "复现：python hw/flow/collect/fifo_analysis.py → hw/results/issue09_sync_fifo/fifo_analysis.json；"

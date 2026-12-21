@@ -1,13 +1,28 @@
 {
   "issue": "#9",
+  "timing_basis": "main f05fdaf testbench with Q streaming; VCS random N=1 measured varB ld=528 and lat=1423; ref/varA keep Q_PRELOAD_ROWS=16 and ld=768",
   "baseline": {
     "tag": "varB-sm40-tt",
-    "total_cycles": 2191,
+    "source_commit": "f05fdaf",
+    "total_cycles": 1951,
+    "preload_cycles": 528,
     "compute_cycles": 1423,
     "outputs": 256,
-    "avg_output_rate_per_cycle": 0.1799,
+    "archived_metrics_total_cycles": 2191,
+    "archived_metrics_load_cycles": 768,
+    "preload_breakdown": {
+      "k_cycles": 256,
+      "v_cycles": 256,
+      "q_first_row_cycles": 16,
+      "q_rows_preloaded": 1,
+      "q_rows_streamed": 15,
+      "q_streamed_elements": 240
+    },
+    "avg_output_rate_per_cycle": 0.1312,
+    "avg_output_rate_per_compute_cycle": 0.1799,
     "peak_output_rate_per_cycle": 1.0,
-    "avg_output_MHz_at_100MHz": 17.99,
+    "avg_output_MHz_at_100MHz": 13.12,
+    "avg_output_during_compute_MHz_at_100MHz": 17.99,
     "peak_datapath_MBps_16bit_at_100MHz": 200.0
   },
   "depth_rule": "With no upstream backpressure, a peak 1 sample/cycle source needs D >= stall_cycles to avoid overflow. Unbounded stall requires ready upstream or D=256 outputs.",
