@@ -1,6 +1,7 @@
 {
   "issue": "#15",
-  "current_head": "98d639309eef6fb8aebbad94a7b67e061ea67e6d",
+  "current_head": "062edd4f17ec0fccfd9c739c69d2a2317f157cd3",
+  "branch_head": "b14529e32d06f07fe88126244cdc5969a3fd5e60",
   "p4_reproduce_worktree_commit": "9cdb03cef13a7badc2fb8c88b0cba6bc96c4ab67",
   "p4_inputs_match_current_head": false,
   "p4_pnr_summary": {

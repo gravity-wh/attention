@@ -28,7 +28,7 @@ def status_board():
     dr.text((70, 34), "Issue #15：后端签核闭环审计", font=ft, fill="#1F3864")
     dr.text((70, 88), "P4 有 post-route 报告，但基线、规则、违例和产物都不满足签核", font=fa, fill="#666666")
     cards = [
-        ("P4 worktree", "9cdb03c", "当前 main 98d6393", "#C55A11"),
+        ("P4 worktree", "9cdb03c", "当前 main 062edd4", "#C55A11"),
         ("tech LEF", "derived", "从 techfile 派生，非官方", "#C55A11"),
         ("SS setup WNS", "ref -0.699 / varB -0.875", "单位 ns，均有违例", "#C55A11"),
         ("FF hold WNS", "ref -0.431 / varB -0.421", "单位 ns，均有违例", "#C55A11"),
@@ -55,7 +55,7 @@ def build():
     doc = Document(); doc.core_properties.title = "Issue #15 后端签核闭环审计"; doc.core_properties.author = "attention team"
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
-        footer_page_field(sec)
+        footer_page_field(sec, "Issue #15 · 后端签核闭环审计  ·  ")
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5); st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(70); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
@@ -64,14 +64,14 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("P4 报告不可签核；当前 RTL 未重跑"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#15   ·   P0   ·   area:digital-ic",
-                 "基线：main 98d6393 / P4 Innovus 25.12 归档",
-                 "日期：2026-12-18", "状态：BLOCKED / 未重跑综合、PnR、DRC/LVS"]:
+                 "基线：main 062edd4（复核；P4 Innovus 25.12 归档采集于 98d6393）",
+                 "日期：2026-12-18；2026-12-22 按 rebase 后 main 复核", "状态：BLOCKED / 未重跑综合、PnR、DRC/LVS"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
     doc.add_heading("结论", level=1)
     for t in [
-        "最新后端证据是 P4 的 ref/varB post-route 文本报告（Innovus 25.12，SMIC40 TT，2026-11-20）。P4 复现说明锁定 worktree 9cdb03c，当前 main 是 98d6393，基线不同。",
+        "最新后端证据是 P4 的 ref/varB post-route 文本报告（Innovus 25.12，SMIC40 TT，2026-11-20）。P4 复现说明锁定 worktree 9cdb03c，当前 main 是 062edd4，基线不同。",
         "P4 的 tech LEF 是由 techfile 派生的 derived_smic40_tech.lef，不是官方 tech LEF；docs/08 已确认本地 PDK 没有官方 tech LEF。",
         "即使按 P4 报告，setup、hold 和 DRC 也未收敛：ref SS setup -0.699 ns、FF hold -0.431 ns、DRC 291435；varB -0.875 ns、-0.421 ns、DRC 115649；两个方案 geometry_limit_reached=True。",
         "P4 只有 23 个报告/指纹文件，没有门级网表、DEF、GDS、SDF 或 SPEF；当前 host 与 VM 都没有 Genus/Innovus/Calibre。因此当前无法重跑或签核，Issue #15 保持 OPEN。",
@@ -94,13 +94,13 @@ def build():
 
     doc.add_heading("2. P4 报告不能作为签核证据的原因", level=1)
     for t in [
-        "基线不同：P4 复现说明从 9cdb03c worktree 跑；当前 main 是 98d6393。当前 RTL 需要新的综合、PnR、提取和报告。",
+        "基线不同：P4 复现说明从 9cdb03c worktree 跑；当前 main 是 062edd4。当前 RTL 需要新的综合、PnR、提取和报告。",
         "规则不完整：输入指纹包含 derived_smic40_tech.lef，是 PDK techfile 派生的；docs/08 记录本地没有官方 tech LEF，Calibre rule deck 存在但当前 VM 无 Calibre。",
         "未完成布线后优化：报告显示 setup/hold 仍违例、DRC 未收敛，geometry_limit_reached=True；需要 timing-driven route、postRoute 优化、再提取、再报告。",
         "产物缺失：P4 PnR 归档只有 23 个文件（csv 1、rpt 12、txt 2、sha256 4、summary 4），没有 .v/.def/.gds/.sdf/.spef；不能独立复查网表/版图/寄生，也不能支撑 #7 的门级仿真。",
     ]: bullet(doc, t)
     add_table(doc, ["P4 输入/环境", "值"], [
-        ["当前 main", "98d639309eef6fb8aebbad94a7b67e061ea67e6d"],
+        ["当前 main", "062edd4f17ec0fccfd9c739c69d2a2317f157cd3"],
         ["P4 worktree commit", "9cdb03cef13a7badc2fb8c88b0cba6bc96c4ab67"],
         ["P4 派生 tech LEF", "derived_smic40_tech.lef（输入指纹中）"],
         ["当前 host 工具", "genus / innovus / calibre 均不在 PATH"],

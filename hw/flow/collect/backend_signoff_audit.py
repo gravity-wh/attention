@@ -29,10 +29,14 @@ def main():
     readme = (P4 / "reproduce" / "README.md").read_text(encoding="utf-8", errors="ignore")
     m = re.search(r"git worktree add --detach \"\$scratch\" ([0-9a-f]{40})", readme)
     p4_baseline = m.group(1) if m else None
-    try:
-        head = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
-        head = None
+    def git_rev(ref):
+        try:
+            return subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", ref], text=True).strip()
+        except Exception:
+            return None
+
+    head = git_rev("HEAD")
+    current_main = git_rev("origin/main") or head
     input_hashes = {}
     for v in ("ref", "varB"):
         f = P4 / "pnr" / v / "physical-inputs.sha256"
@@ -46,9 +50,10 @@ def main():
     tools = {t: shutil.which(t) for t in ("genus", "innovus", "calibre")}
     data = {
         "issue": "#15",
-        "current_head": head,
+        "current_head": current_main,
+        "branch_head": head,
         "p4_reproduce_worktree_commit": p4_baseline,
-        "p4_inputs_match_current_head": bool(head and p4_baseline and head.startswith(p4_baseline[:7])),
+        "p4_inputs_match_current_head": bool(current_main and p4_baseline and current_main.startswith(p4_baseline[:7])),
         "p4_pnr_summary": rows,
         "p4_pnr_file_count": len(pnr_files),
         "p4_pnr_extensions": extensions,
@@ -76,7 +81,8 @@ def main():
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"p4_baseline": p4_baseline, "head": head, "match": data["p4_inputs_match_current_head"],
+    print(json.dumps({"p4_baseline": p4_baseline, "current_head": current_main, "branch_head": head,
+                      "match": data["p4_inputs_match_current_head"],
                       "pnr_files": len(pnr_files), "tools": tools}, ensure_ascii=False))
     print("wrote", OUT)
 
