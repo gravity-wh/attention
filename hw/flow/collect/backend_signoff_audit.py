@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Issue #15: audit available P4 post-route evidence and signoff prerequisites."""
+"""Issue #15: audit available P4 post-route evidence and signoff prerequisites.
+
+audit_run_head records the checked-out branch HEAD when this JSON is generated.
+It is a pre-commit snapshot and may be older than the final PR head after a
+maintenance commit; it is not a self-referential final-head claim.
+"""
 from __future__ import annotations
 
 import csv
@@ -51,7 +56,8 @@ def main():
     data = {
         "issue": "#15",
         "current_head": current_main,
-        "branch_head": head,
+        "audit_run_head": head,
+        "audit_run_head_note": "checked-out branch HEAD at JSON generation time; pre-commit snapshot, may lag final PR head",
         "p4_reproduce_worktree_commit": p4_baseline,
         "p4_inputs_match_current_head": bool(current_main and p4_baseline and current_main.startswith(p4_baseline[:7])),
         "p4_pnr_summary": rows,
@@ -81,7 +87,7 @@ def main():
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"p4_baseline": p4_baseline, "current_head": current_main, "branch_head": head,
+    print(json.dumps({"p4_baseline": p4_baseline, "current_head": current_main, "audit_run_head": head,
                       "match": data["p4_inputs_match_current_head"],
                       "pnr_files": len(pnr_files), "tools": tools}, ensure_ascii=False))
     print("wrote", OUT)

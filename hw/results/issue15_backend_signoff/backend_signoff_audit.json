@@ -1,7 +1,8 @@
 {
   "issue": "#15",
   "current_head": "062edd4f17ec0fccfd9c739c69d2a2317f157cd3",
-  "branch_head": "b14529e32d06f07fe88126244cdc5969a3fd5e60",
+  "audit_run_head": "8433c1c2b5a37b693ce7453d81f3073a45fcb4f9",
+  "audit_run_head_note": "checked-out branch HEAD at JSON generation time; pre-commit snapshot, may lag final PR head",
   "p4_reproduce_worktree_commit": "9cdb03cef13a7badc2fb8c88b0cba6bc96c4ab67",
   "p4_inputs_match_current_head": false,
   "p4_pnr_summary": {
