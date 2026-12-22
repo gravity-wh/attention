@@ -62,7 +62,7 @@ def build():
     doc = Document(); doc.core_properties.title = "Issue #7 门级SDF与时序X传播前置审计"; doc.core_properties.author = "attention team"
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
-        footer_page_field(sec)
+        footer_page_field(sec, "Issue #7 · 门级 SDF 与时序/X 传播前置审计  ·  ")
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5); st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(70); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
@@ -71,8 +71,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("条件阻塞：没有网表、SDF、SPEF 或反标流程"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#7   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393",
-                 "日期：2026-12-18", "状态：BLOCKED / 未运行门级仿真或 STA"]:
+                 "基线：main 062edd4（2026-12-22 复核；初始盘点于 98d6393）",
+                 "日期：2026-12-18；2026-12-22 按 rebase 后 main 复核", "状态：BLOCKED / 未运行门级仿真或 STA"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 

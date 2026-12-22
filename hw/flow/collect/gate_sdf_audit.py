@@ -29,6 +29,9 @@ def main():
     for p in sorted((ROOT / "hw" / "flow").rglob("*")):
         if not p.is_file():
             continue
+        rel_parts = p.relative_to(ROOT / "hw" / "flow").parts
+        if "__pycache__" in rel_parts or "collect" in rel_parts:
+            continue  # skip bytecode and static audit helpers, not flow launchers
         if p.resolve() == Path(__file__).resolve():
             continue  # do not count this audit's own search terms as flow support
         for n, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):

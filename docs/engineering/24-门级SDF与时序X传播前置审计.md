@@ -1,6 +1,6 @@
 # 24 门级 SDF 与时序/X 传播前置审计（Issue #7）
 
-> 日期：2026-12-18　基线：main 98d6393　状态：**BLOCKED / 门级网表与 SDF 缺失**
+> 日期：2026-12-18；2026-12-22 按 rebase 后 main 062edd4 复核　状态：**BLOCKED / 门级网表与 SDF 缺失**
 > 脚本：`hw/flow/collect/gate_sdf_audit.py`
 > 数据：`hw/results/issue07_gate_sdf/gate_sdf_audit.json`
 
@@ -51,3 +51,5 @@ python hw/flow/collect/gate_sdf_audit.py
 ```
 
 脚本只读文件系统与流程脚本文本，不运行 VCS、Genus 或 Innovus。
+
+2026-12-22 在 rebase 后 main 062edd4 上复跑：`.sdf/.spef/.v/.vg/.def/.gds` 仍均为 0，P4 文本报告仍为 23 个，流程 SDF 反标命中 0。扫描排除 `__pycache__` 与 `hw/flow/collect/` 下的静态审计辅助脚本，避免把字节码或 `stdcell_dft_audit.py` 的局部变量名误计为反标流程；Issue #7 仍因缺少门级网表与 SDF 阻塞。
