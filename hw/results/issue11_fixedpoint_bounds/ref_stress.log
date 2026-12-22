@@ -1,0 +1,25 @@
+Command: /root/issue11/hw/./simv_rb_ref +VECDIR=tb/vectors/s20260101 +CFG=qb16qf13 +CAT=random +N=1 +SVA_STRESS=4 +VERBOSE=0 -l /root/rebase11_out/ref_stress.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 20:22 2026
+
+================================================================
+ tb_attn —— DUT=top_ref  cat=random  n=1  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb16qf13
+================================================================
+---- SVA constrained-random stress: 4 tasks ----
+----------------------------------------------------------------
+ 类别 random      任务 5/5 通过
+ 时延 lat: min=9665 avg=1933 max=9665 周期（@100 MHz）；另预装载 768 拍/任务
+ 最差 RMSE=0.000125  最差 max|e|=0.000521  最大逐位失配=0 个元素
+ 覆盖率：cat=random lat_b=2 mism_b=0
+[SUMMARY] cat=random tasks=5 pass=5 fail=0 lat_min=9665 lat_avg=1933 lat_max=9665 ld=768 rmse=0.000125 maxae=0.000521 mism=0 sva_checks=17920 sva_fail=0 sva_stress=4 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 586.
+$finish at simulation time            522030000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 522030000 ps
+CPU Time:      0.250 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 20:22:18 2026

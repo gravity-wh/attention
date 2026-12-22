@@ -112,6 +112,19 @@ module tb_attn;
   int  worst_mism = 0;
   int  lat_min = 0, lat_max = 0, lat_sum = 0;
   string cat_name = "random";
+  int  n_sva_checks = 0;
+  int  n_sva_stress = 0;
+
+  task automatic sva_fail(input string name);
+    n_sva_fail++;
+    if (n_sva_fail <= 16)
+      $display("[SVA FAIL] %0s time=%0t", name, $time);
+  endtask
+
+  // 题面合法输入范围 |x| <= 2.0；只接受 exp<16 或精确 ±2.0。
+  function automatic bit fp16_abs_le_two(input logic [15:0] v);
+    return (v[14:10] < 5'd16) || ((v[14:10] == 5'd16) && (v[9:0] == 10'd0));
+  endfunction
 
   // ---------------------------------------------------------------- 波形
   initial begin
@@ -199,6 +212,32 @@ module tb_attn;
   a_start_busy: assert property (p_start_busy)
     else begin n_sva_fail++; $display("[SVA FAIL] start did not raise busy at %0t", $time); end
 
+  // ---------------------------------------------------------- top SVA
+  // Issue #11: 顶层端口级不变量。只在复位释放后检查；错误输入在第一个 posedge
+  // 立即计数并打印，不再静默进入量化器饱和路径。
+  always @(posedge clk) begin
+    if (rst_n === 1'b1) begin
+      if (ld_en === 1'b1) begin
+        n_sva_checks += 4;
+        a_top_ld_sel_valid: assert (ld_sel <= 2'd2)
+          else sva_fail("a_top_ld_sel_valid");
+        a_top_ld_addr_range: assert (ld_addr < NE)
+          else sva_fail("a_top_ld_addr_range");
+        a_top_ld_finite: assert (!$isunknown(ld_data) && is_finite(ld_data))
+          else sva_fail("a_top_ld_finite");
+        a_top_ld_range: assert (!$isunknown(ld_data) && fp16_abs_le_two(ld_data))
+          else sva_fail("a_top_ld_range");
+      end
+      if (o_vld === 1'b1) begin
+        n_sva_checks += 2;
+        a_top_out_addr_range: assert (o_addr < NE)
+          else sva_fail("a_top_out_addr_range");
+        a_top_out_finite: assert (!$isunknown(o_data) && is_finite(o_data))
+          else sva_fail("a_top_out_finite");
+      end
+    end
+  end
+
   // ------------------------------------------------------------ 覆盖率
   // 全部用整数桶，避免 real 桶在不同仿真器上的边界差异。
   int cov_cat   = 0;   // 0..5 对应六类
@@ -226,6 +265,7 @@ module tb_attn;
   int    ntasks;
   bit    verbose;
   int    lat, ord, recv, mismatch, nf, rdiff;
+  int    n_stress;
   // 预装载拍数：题目要求"从开始装载到结果全部输出"，这一段必须实测而不是硬写 768。
   // drive_preload() 返回「启动前的预装载拍数」（= K+V+Q 前几行），主流程取最坏值上报，
   // 由 flow/collect 折进 cycles（cycles = 预装载 + start→done）。剩余 Q 行在计算
@@ -380,6 +420,39 @@ module tb_attn;
     if (lat < 0)   $error("超时：start 后 %0d 周期未收到 done", TIMEOUT);
   endtask
 
+  // ------------------------------------------------------ constrained random stress
+  // 生成题面合法范围内的有限 FP16：|x| < 2（exp 0..15）或精确 ±2.0（exp=16, mant=0）。
+  // 只检查顶层 SVA/握手/顺序，不比对黄金值；由 +SVA_STRESS=<n> 显式启用。
+  task automatic run_sva_stress(input int n_tasks);
+    int n0;
+    logic sgn;
+    logic [4:0] ee;
+    logic [9:0] mm;
+    for (int t = 0; t < n_tasks; t++) begin
+      for (int i = 0; i < 3*NE; i++) begin
+        sgn = $urandom_range(0, 1);
+        ee  = $urandom_range(0, 16);
+        mm  = $urandom_range(0, 1023);
+        if (ee == 5'd16) mm = 10'd0;
+        qkv[i] = {sgn, ee, mm};
+      end
+      do_reset(2);
+      drive_preload(ld_cyc);
+      n0 = n_sva_fail;
+      run_task(lat, ord, recv);
+      n_sva_stress++;
+      if (lat >= 0 && ord == 0 && recv == NE && n_sva_fail == n0) begin
+        n_task_pass++;
+        if (verbose)
+          $display("[SVA stress %0d] PASS lat=%0d finite/order/handshake clean", t, lat);
+      end else begin
+        n_task_fail++;
+        $display("[SVA stress %0d] FAIL lat=%0d ord=%0d recv=%0d sva_delta=%0d",
+                 t, lat, ord, recv, n_sva_fail - n0);
+      end
+    end
+  endtask
+
   // 两条判据一起判
   task automatic check_task(output bit pass, output int mismatch,
                             output real rmse, output real maxae, output int n_nonfinite);
@@ -424,6 +497,7 @@ module tb_attn;
     if (!$value$plusargs("CAT=%s", cat_name))  cat_name = "random";
     if (!$value$plusargs("N=%d", ntasks))      ntasks = 2;
     if (!$value$plusargs("VERBOSE=%d", verbose)) verbose = 0;
+    if (!$value$plusargs("SVA_STRESS=%d", n_stress)) n_stress = 0;
 
     case (cat_name)
       "random"  : cand = 0;
@@ -532,6 +606,28 @@ module tb_attn;
       n_task_fail = n_task_fail + 1;
     end
 
+    // ---- Issue #11: 可选顶层约束随机 + 非法输入负向注入 ----
+    if (n_stress > 0) begin
+      $display("---- SVA constrained-random stress: %0d tasks ----", n_stress);
+      run_sva_stress(n_stress);
+    end
+    if ($test$plusargs("INJECT_BAD_LD")) begin
+      @(negedge clk);
+      ld_en = 1'b1; ld_sel = 2'd0; ld_addr = 8'd0; ld_data = 16'h7c00; // +Inf
+      @(negedge clk);
+      ld_en = 1'b0; ld_data = 16'h0000;
+      repeat (2) @(posedge clk);
+      $display("[SVA][INJECT] +Inf presented on ld_data; expect a_top_ld_finite failure");
+    end
+    if ($test$plusargs("INJECT_RANGE_LD")) begin
+      @(negedge clk);
+      ld_en = 1'b1; ld_sel = 2'd0; ld_addr = 8'd0; ld_data = 16'h4200; // +3.0
+      @(negedge clk);
+      ld_en = 1'b0; ld_data = 16'h0000;
+      repeat (2) @(posedge clk);
+      $display("[SVA][INJECT] 3.0 presented on ld_data; expect a_top_ld_range failure");
+    end
+
     // ---- 汇总 ----
     $display("----------------------------------------------------------------");
     $display(" 类别 %-10s  任务 %0d/%0d 通过", cat_name, n_task_pass, n_task_pass + n_task_fail);
@@ -548,18 +644,18 @@ module tb_attn;
     // ld= 是启动前的预装载拍数（实测，不硬编码）。端到端周期 = ld + lat_max，
     // 由 flow/collect 相加；lat 本身仍是 start→done，保持与旧数据可比。
     // 剩余 Q 行的装载与计算重叠，不计入端到端拍数。
-    $display("[SUMMARY] cat=%0s tasks=%0d pass=%0d fail=%0d lat_min=%0d lat_avg=%0d lat_max=%0d ld=%0d rmse=%0.6f maxae=%0.6f mism=%0d status=%0s",
+    $display("[SUMMARY] cat=%0s tasks=%0d pass=%0d fail=%0d lat_min=%0d lat_avg=%0d lat_max=%0d ld=%0d rmse=%0.6f maxae=%0.6f mism=%0d sva_checks=%0d sva_fail=%0d sva_stress=%0d status=%0s",
              cat_name, n_task_pass + n_task_fail, n_task_pass, n_task_fail,
              lat_min,
              (n_task_pass + n_task_fail) ? (lat_sum / (n_task_pass + n_task_fail)) : 0,
-             lat_max, ld_max, worst_rmse, worst_ae, worst_mism,
-             (n_task_fail == 0) ? "PASS" : "FAIL");
+             lat_max, ld_max, worst_rmse, worst_ae, worst_mism, n_sva_checks, n_sva_fail, n_sva_stress,
+             (n_task_fail == 0 && n_sva_fail == 0) ? "PASS" : "FAIL");
 
-    if (n_task_fail == 0) begin
+    if (n_task_fail == 0 && n_sva_fail == 0) begin
       $display(" 结果：PASS");
       $display("================================================================");
     end else begin
-      $display(" 结果：FAIL（%0d 个任务未通过）", n_task_fail);
+      $display(" 结果：FAIL（任务失败 %0d，SVA 失败 %0d）", n_task_fail, n_sva_fail);
       $display("================================================================");
     end
     $finish;
