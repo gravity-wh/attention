@@ -144,7 +144,7 @@
       ]
     }
   },
-  "conclusion": "COMPLETE: core 保持 valid-only，8 条 SVA 覆盖现有契约；新增 attn_out_ctrl 输出流控 wrapper，提供 out_vld/out_ready 反压、256×24 bit FIFO、busy 时忽略 user_start、flush 清空并丢弃旧输出直到 core_done。2026-12-20 已 rebase 到 origin/main f05fdaf，保留主线 Q 流式装载；三方案六类 smoke 18/18 PASS、wrapper 组合测试三方案全部 errors=0、sva_fail=0，varB 预装载 528 拍。",
+  "conclusion": "COMPLETE: core 保持 valid-only，8 条 SVA 覆盖现有契约；新增 attn_out_ctrl 输出流控 wrapper，提供 out_vld/out_ready 反压、256×24 bit FIFO、busy 时忽略 user_start、flush 清空并丢弃旧输出直到 core_done。当前 main 审计命中 17 条（attn_out_ctrl.sv 8 条、attn_sync_fifo.sv 9 条），rtl_has_stall_flush_ready=true，sync_fifo_module_in_current_main=true；命中位于输出 wrapper/FIFO 边界，core 内部仍 valid-only，FIFO 尚未接入 top。2026-12-20 已 rebase 到 origin/main f05fdaf，保留主线 Q 流式装载；三方案六类 smoke 18/18 PASS、wrapper 组合测试三方案全部 errors=0、sva_fail=0，varB 预装载 528 拍。",
   "conditions_to_start": [],
   "rebaseline": {
     "main": "f05fdaf",

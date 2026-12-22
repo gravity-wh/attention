@@ -32,17 +32,27 @@ def main():
             "all_pass": all(r["status"] == "PASS" for r in rows),
             "categories": [r["cat"] for r in rows],
         }
+    sync_fifo_in_main = (ROOT / "hw" / "rtl" / "common" / "attn_sync_fifo.sv").exists()
+    hit_counts = {}
+    for hit in hits:
+        name = Path(hit["file"]).name
+        hit_counts[name] = hit_counts.get(name, 0) + 1
+    hit_summary = "、".join(f"{name} {count} 条" for name, count in sorted(hit_counts.items())) or "无"
     data = {
         "issue": "#10",
         "rtl_stall_flush_ready_hits": hits,
         "rtl_has_stall_flush_ready": len(hits) > 0,
-        "sync_fifo_module_in_current_main": (ROOT / "hw" / "rtl" / "common" / "attn_sync_fifo.sv").exists(),
+        "sync_fifo_module_in_current_main": sync_fifo_in_main,
         "sva_assertions_in_tb": sva_asserts,
         "sva_pass_lines": len([x for x in sva_lines if "[SVA PASS]" in x]),
         "regressions": summaries,
         "conclusion": (
             "COMPLETE: core 保持 valid-only，8 条 SVA 覆盖现有契约；新增 attn_out_ctrl 输出流控 wrapper，"
             "提供 out_vld/out_ready 反压、256×24 bit FIFO、busy 时忽略 user_start、flush 清空并丢弃旧输出直到 core_done。"
+            f"当前 main 审计命中 {len(hits)} 条（{hit_summary}），"
+            f"rtl_has_stall_flush_ready={str(len(hits) > 0).lower()}，"
+            f"sync_fifo_module_in_current_main={str(sync_fifo_in_main).lower()}；"
+            "命中位于输出 wrapper/FIFO 边界，core 内部仍 valid-only，FIFO 尚未接入 top。"
             "2026-12-20 已 rebase 到 origin/main f05fdaf，保留主线 Q 流式装载；三方案六类 smoke 18/18 PASS、"
             "wrapper 组合测试三方案全部 errors=0、sva_fail=0，varB 预装载 528 拍。"
         ),

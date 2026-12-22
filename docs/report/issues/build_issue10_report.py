@@ -76,16 +76,16 @@ def build():
 
     doc.add_heading("结论", level=1)
     for t in [
-        "当前 main 的 RTL 没有 ready/o_ready/in_ready/out_ready/stall/flush/kill/s_ready/m_ready 信号（扫描 0 条），也没有接入 attn_sync_fifo.sv。接口是 valid-only：start 启动，busy 期间按拍输出 o_vld/o_addr/o_data。",
+        "审计基线 f05fdaf 的 core RTL 没有 ready/o_ready/in_ready/out_ready/stall/flush/kill/s_ready/m_ready 信号（当时扫描 0 条），也没有接入 attn_sync_fifo.sv。core 接口是 valid-only：start 启动，busy 期间按拍输出 o_vld/o_addr/o_data。当前 main 的 17 条命中来自输出边界 wrapper attn_out_ctrl.sv（8 条）与同步 FIFO attn_sync_fifo.sv（9 条），sync_fifo_module_in_current_main=true；core 内部仍保持 valid-only，FIFO 尚未接入 top。",
         "本轮在 tb_attn.sv 增加 8 条 SVA，覆盖复位清零、o_vld 与 busy、输出无 X、o_addr 顺序、最后一拍 done 对齐、done 单拍和 start 后 busy。",
         "VM 上用 VCS 对 ref/varA/varB 各跑六类 smoke：每个方案 12/12 任务 PASS，18 个类别日志全部 [SVA PASS]。没有改 RTL 数据通路。",
         "追加结构：attn_out_ctrl 输出流控 wrapper，以 256x24 bit FIFO 吸收任意输出反压并暴露 out_vld/out_ready；flush 清空队列且 core 仍忙时丢弃其输出至 core_done。三方案 VCS 四场景全部 errors=0、sva_fail=0，VCD 已归档。",
     ]: bullet(doc, t)
 
-    doc.add_heading("1. 现有 valid-only 协议", level=1)
+    doc.add_heading("1. core 现有 valid-only 协议", level=1)
     doc.add_picture(str(fig), width=Cm(16.0))
-    caption(doc, "图 1  当前输出协议与断言覆盖；红色卡片是没有对象的控制接口。")
-    add_table(doc, ["信号/事件", "当前实现", "断言/检查"], [
+    caption(doc, "图 1  core 现有输出协议与断言覆盖；红色卡片表示 core 内部没有这些控制接口，wrapper/FIFO 边界见 §8。")
+    add_table(doc, ["信号/事件", "core/边界实现", "断言/检查"], [
         ["start", "只在 IDLE 被接受；下一拍 busy=1", "a_start_busy"],
         ["busy", "从任务开始保持到最后一拍输出后的 S_DONE；期间新 start 被忽略", "无单独 busy 保持断言，由状态机/任务完成判据验证"],
         ["o_vld", "每个元素一个采样拍；连续元素可背靠背", "a_o_vld_busy、a_o_vld_known"],
@@ -93,9 +93,10 @@ def build():
         ["o_data", "只在 o_vld 拍采样；非有限值由数值判据检查", "a_o_vld_known 检查 o_addr/o_data 无 X"],
         ["done", "与最后一拍（addr=255）o_vld 同拍，只保持一拍", "a_last_done、a_done_align、a_done_pulse"],
         ["rst_n=0", "busy/done/o_vld 清零", "a_reset_clears"],
-        ["ready/stall/flush/kill", "无这些信号和路径", "无对象，未断言/未测试"],
+        ["ready/stall/flush/kill（core 内部）", "core 无这些信号和路径；当前 main 命中位于 wrapper/FIFO 边界", "对 core 内部无对象，未做逐级断言；wrapper 边界见 §8"],
+        ["main 扫描命中（边界模块）", "17 条：attn_out_ctrl.sv 8 条、attn_sync_fifo.sv 9 条；core 内部仍 valid-only", "wrapper/FIFO 边界，见 §8；FIFO 尚未接入 top"],
     ], widths=[3.2, 7.2, 5.2], size=7.7)
-    caption(doc, "表 1  当前接口不是 AXI 式 valid-until-ready；没有反压时消费者默认每拍可接收，o_data 只在 o_vld 拍有合约。")
+    caption(doc, "表 1  core 接口不是 AXI 式 valid-until-ready；没有反压时消费者默认每拍可接收，o_data 只在 o_vld 拍有合约。wrapper 的 out_vld/out_ready 契约见 §8。")
 
     doc.add_heading("2. 新增的 8 条 SVA", level=1)
     add_table(doc, ["断言", "检查内容"], [
