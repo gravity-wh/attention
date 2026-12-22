@@ -53,7 +53,7 @@ def build():
     doc = Document(); doc.core_properties.title = "Issue #8 fix2fp16重定时前置审计"; doc.core_properties.author = "attention team"
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
-        footer_page_field(sec)
+        footer_page_field(sec, "Issue #8 · fix2fp16 重定时前置审计  ·  ")
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5); st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
@@ -62,8 +62,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("复核 51~54% 的占比；当前无 Genus，未生成 after 时序"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#8   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393 / P4 synthesis 归档",
-                 "日期：2026-12-18", "状态：BLOCKED / 未修改 RTL，未重跑综合"]:
+                 "基线：main 062edd4（复核；P4 synthesis 归档采集于 98d6393）",
+                 "日期：2026-12-18；2026-12-22 按 rebase 后 main 复核", "状态：BLOCKED / 未修改 RTL，未重跑综合"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
@@ -102,16 +102,16 @@ def build():
         ["切分前后的时序、面积、周期数对照表", "只有 before（P4）；没有 after，当前无 Genus"],
         ["保持吞吐目标与逐位一致，六类向量回归通过", "未实现流水；现有 RTL 未改，不能证明 after 版本"],
         ["若增加流水级，明确端到端延迟影响及是否值得", "分析：32 bit 数据寄存器约 130.2 µm²，延迟至少 +1 拍；未实现/未验证"],
-        ["记录修改版本和回退方式", "本轮无 RTL 修改；回退基线 main 98d6393"],
+        ["记录修改版本和回退方式", "本轮无 RTL 修改；回退基线 main 062edd4"],
     ], widths=[7.4, 7.8], size=8.0)
     caption(doc, "表 2  Issue #8 的验收项均未完成；本次交付是前提复核和阻塞记录。")
 
     doc.add_heading("4. 启动条件", level=1)
     for t in [
-        "恢复 Genus（和必要的层次报告设置），在当前 main 98d6393 上重跑 ref/varA/varB 综合。",
+        "恢复 Genus（和必要的层次报告设置），在当前 main 062edd4 上重跑 ref/varA/varB 综合。",
         "导出至少 10 条以上路径和层次归因，确认 u_f2h 的 51~54% 是否成立；当前 timing.rpt 只保留 Path 1，显式 u_f2h 点不足以做完整归因。",
         "若确认 f2h 主导，在单独分支于 fix2fp16 前寄存 y_fx[31:0] 并同步调整 valid/addr/done；不与数值算法修改混在同一实验。",
-        "对 after 版本跑六类回归，记录面积、寄存器、端到端延迟、吞吐、WNS/Fmax；保留 main 98d6393 作为回退。",
+        "对 after 版本跑六类回归，记录面积、寄存器、端到端延迟、吞吐、WNS/Fmax；保留 main 062edd4 作为回退。",
         "如果 after 时序收益不足以抵消 +1 拍延迟或控制复杂度，则不合并。",
     ]: bullet(doc, t)
     doc.add_heading("5. 复现", level=1)
