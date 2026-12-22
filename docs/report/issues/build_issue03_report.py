@@ -116,10 +116,10 @@ def rule(doc, color="C55A11", size=18):
     pPr.append(pBdr)
 
 
-def footer_page_field(section):
+def footer_page_field(section, text="Issue #3 · 装载带宽与计算吞吐 roofline  ·  "):
     p = section.footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    set_font(p.add_run("Issue #3 · 装载带宽与计算吞吐 roofline  ·  "), size=8, color=GREY)
+    set_font(p.add_run(text), size=8, color=GREY)
     r = p.add_run()
     fld1 = OxmlElement("w:fldChar"); fld1.set(qn("w:fldCharType"), "begin")
     instr = OxmlElement("w:instrText"); instr.set(qn("xml:space"), "preserve"); instr.text = "PAGE"
