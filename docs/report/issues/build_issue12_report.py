@@ -98,8 +98,8 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("P4 功耗审计与 Yosys 六类门级 VCD：未实现门控"), 20, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#12   ·   P1   ·   area:digital-ic",
-                 "基线：origin/main f05fdaf / P4 归档（Genus 25.12、Innovus 25.12、TT 100 MHz）+ 2026-12-21 Yosys 0.72+34 映射",
-                 "日期：2026-12-21（P4 功耗数据为 2026-12-18）",
+                 "基线：origin/main 062edd4（复核；P4/Yosys 数据采集于 f05fdaf）+ P4 归档（Genus 25.12、Innovus 25.12、TT 100 MHz）+ 2026-12-21 Yosys 0.72+34 映射",
+                 "日期：2026-12-21（P4 功耗数据为 2026-12-18；2026-12-22 按 rebase 后 main 复核）",
                  "状态：P4 对比与候选分析完成；varB Yosys 映射与六类门级 VCD 功能通过；P4 功耗仍为 4/6 类，未改 RTL"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
@@ -109,7 +109,7 @@ def build():
         "P4 同轮 varB 100 MHz TT：综合默认活动率功耗 8.3957 mW；P4 门级 VCD 活动率四个样本为 5.0674（zero）、5.3189（extreme）、5.3641（cancel）、5.6007 mW（random）。vectorless 比 random 高 49.9%，比 zero 高 65.7%。",
         "P4 varB 综合报告里 register 占 68.7%（5.7677 mW）；活动率 random_0 报告里 Sequential 占 90.75%（5.083 mW）。qm/km/vm 三块装载数组 7680 bit，占 9411 个寄存器的 81.6%，只在 ld_en 时写，是 clock gating 首选。按 bit 比例的粗上限约 4.7 mW（vectorless）/4.15 mW（activity random），不能当收益预测。",
         "2026-12-21 补做 varB 的 Yosys SMIC40 映射：55,479 个实例、66 种单元类型，全部在 Liberty 的 1,027 个 cell 中；时序单元 9,413 个（DFFQ 9024、DFFRPQ 388、DFFSQ 1），Liberty 面积 87,285.9582。Verilator 5.055 零延迟门级仿真六类全部 PASS、outputs=256；reset/cont/random/zero/extreme 各 1422 拍、21,910 ns，cancel 1374 拍、21,430 ns。",
-        "Yosys 门级 VCD 的公开信号为 856 个、9,519 bit，六类 bit 翻转共 334,022：reset 76,002、cont 76,246、random 75,321、extreme 50,574、cancel 40,139、zero 15,740。翻转计数不是功耗，没有换算成 mW。",
+        "Yosys 门级 VCD 的公开信号为 856 个、9,519 bit，六类 bit 翻转共 334,022：reset 76,002、cont 76,246、random 75,321、extreme 50,574、cancel 40,139、zero 15,740。这些翻转计数是非签核的活动近似，只覆盖公开信号，不是功耗，没有换算成 mW。",
         "未满足的边界：P4 Innovus 功耗仍只有 random/zero/extreme/cancel 四类，reset、cont 没有 mW；Yosys 网表未跑 Innovus 功耗引擎；未实现门控或门控仿真。P4 功耗是 pre-place、零延迟 VCD 反标，不含 CTS 时钟树和 SDF 毛刺。",
     ]: bullet(doc, t)
 
