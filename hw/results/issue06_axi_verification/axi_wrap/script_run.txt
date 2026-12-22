@@ -1,0 +1,13 @@
+[axi] build ref cfg=qb16qf13 qb=16 qf=13 lut=4 top=top_ref
+[axi] vcs_rc_ref=0
+[axi] sim_rc_ref=0
+[AXI-SUMMARY] dut=top_ref checks=543 errors=0 sva_checks=7464 sva_fail=0 aw_first=785 w_first=504 simul=517 b_backpressure=148 r_backpressure=1 wstrb=3 illegal=4 status=PASS
+[axi] build varA cfg=qb10qf7 qb=10 qf=7 lut=4 top=top_varA
+[axi] vcs_rc_varA=0
+[axi] sim_rc_varA=0
+[AXI-SUMMARY] dut=top_varA checks=543 errors=0 sva_checks=4060 sva_fail=0 aw_first=785 w_first=504 simul=517 b_backpressure=148 r_backpressure=1 wstrb=3 illegal=4 status=PASS
+[axi] build varB cfg=qb10qf7 qb=10 qf=7 lut=4 top=top_varB
+[axi] vcs_rc_varB=0
+[axi] sim_rc_varB=0
+[AXI-SUMMARY] dut=top_varB checks=543 errors=0 sva_checks=3344 sva_fail=0 aw_first=785 w_first=504 simul=517 b_backpressure=148 r_backpressure=1 wstrb=3 illegal=4 status=PASS
+[axi] all three variants PASS; summary: runs/axi_wrap/summary.txt

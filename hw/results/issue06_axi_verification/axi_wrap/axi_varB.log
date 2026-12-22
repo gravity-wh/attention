@@ -1,0 +1,12 @@
+Command: /root/issue11/hw/runs/axi_wrap/simv_varB +VECDIR=tb/vectors/s20260101 +CFG=qb10qf7 +SEED=20261220 -l runs/axi_wrap/axi_varB.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 18:14 2026
+[AXI] dut=top_varB vec=tb/vectors/s20260101 cfg=qb10qf7
+[AXI-SUMMARY] dut=top_varB checks=543 errors=0 sva_checks=3344 sva_fail=0 aw_first=785 w_first=504 simul=517 b_backpressure=148 r_backpressure=1 wstrb=3 illegal=4 status=PASS
+$finish called from file "tb/sys/tb_axi_attn_wrap.sv", line 390.
+$finish at simulation time            156330000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 156330000 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 18:14:48 2026

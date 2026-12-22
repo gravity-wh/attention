@@ -67,7 +67,7 @@ export PDK CORNER SYN_LIB SYN_LEF SYN_DRIVE_CELL SYN_LOAD_PF \
        SYN_CLK_UNCERT_PCT SYN_IO_DELAY_PCT SYN_TOGGLE_RATE SYN_STATIC_PROB \
        SYN_CPUS SYN_PHYS
 
-.PHONY: all help check model modeltest err vec vecfsck vecfsck1 vechash cfgof sim regress flowtest unit unitall lint syn synall pair pairall power pdkcheck env collect roofline table table1 manifest preflight clean
+.PHONY: all help check model modeltest err vec vecfsck vecfsck1 vechash cfgof sim regress flowtest unit unitall axi lint syn synall pair pairall power pdkcheck env collect roofline table table1 manifest preflight clean
 
 # 说明：这里刻意不用 shell 循环做变量间接引用——
 #       某些 Windows 环境下长命令行里的非 ASCII 会被截断，导致引号失配。
@@ -84,6 +84,7 @@ help:
 	@echo "  make flowtest                        自检流程本身（不需要 RTL）"
 	@echo "  make unit     VARIANT=<v>            四个数值件的单元穷举对拍"
 	@echo "  make unitall                         所有方案的单元对拍（验参数化）"
+	@echo "  make axi                             AXI4-Lite wrapper 三方案回归（Issue #6）"
 	@echo "  make sim     VARIANT=<v> CAT=<c>      编一个方案 + 跑一类激励"
 	@echo "  make regress VARIANT=<v> MODE=full    一个方案跑完六类（回归）"
 	@echo "  make lint    VARIANT=<v>             RTL 静态检查"
@@ -174,6 +175,10 @@ unitall:
 	@for v in $(VARIANTS); do \
 	  $(MAKE) --no-print-directory unit VARIANT=$$v || exit 1; \
 	done
+
+# Issue #6: AXI4-Lite wrapper protocol test, one command for all three variants.
+axi:
+	bash flow/sim/axi_regress.sh
 
 # ---------------- 2. 仿真（VCS）----------------
 # 一次只跑一类激励。要跑全部六类用 make regress。

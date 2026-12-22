@@ -1,0 +1,129 @@
+{
+  "issue": "#6",
+  "date": "2026-12-20",
+  "status": "COMPLETE",
+  "wrapper": "hw/rtl/axi/attn_axi4_lite_wrap.sv",
+  "testbench": "hw/tb/sys/tb_axi_attn_wrap.sv",
+  "one_command": "cd hw && bash flow/sim/axi_regress.sh",
+  "register_map": [
+    [
+      "0x00",
+      "CTRL",
+      "bit0 START W1P; bit1 SOFT_RST W1P; bit2 CLEAR_DONE W1P"
+    ],
+    [
+      "0x04",
+      "STATUS",
+      "bit0 busy; bit1 done_sticky; bit2 out_count!=0; bit3 core_o_vld; bit4 core_done"
+    ],
+    [
+      "0x08",
+      "LOAD_ADDR",
+      "RW; [7:0] address; [9:8] matrix select 0=Q 1=K 2=V"
+    ],
+    [
+      "0x0C",
+      "LOAD_DATA",
+      "RW; write commits one ld_en pulse with current LOAD_ADDR; [15:0] FP16"
+    ],
+    [
+      "0x10",
+      "LAST_OUT_ADDR",
+      "RO; last captured core o_addr"
+    ],
+    [
+      "0x14",
+      "LAST_OUT_DATA",
+      "RO; last captured core o_data"
+    ],
+    [
+      "0x18",
+      "OUT_IDX",
+      "RW; 0..255 index for OUT_DATA/OUT_VALID"
+    ],
+    [
+      "0x1C",
+      "OUT_DATA",
+      "RO; outmem[OUT_IDX], zero when not valid"
+    ],
+    [
+      "0x20",
+      "OUT_COUNT",
+      "RO; captured outputs since last accepted START"
+    ],
+    [
+      "0x24",
+      "OUT_VALID",
+      "RO; out_seen[OUT_IDX]"
+    ],
+    [
+      "0x28",
+      "LOAD_COUNT",
+      "RO; accepted LOAD_DATA writes since reset"
+    ]
+  ],
+  "regressions": {
+    "ref": {
+      "dut": "top_ref",
+      "checks": 543,
+      "errors": 0,
+      "sva_checks": 7464,
+      "sva_fail": 0,
+      "aw_first": 785,
+      "w_first": 504,
+      "simul": 517,
+      "b_backpressure": 148,
+      "r_backpressure": 1,
+      "wstrb": 3,
+      "illegal": 4,
+      "status": "PASS"
+    },
+    "varA": {
+      "dut": "top_varA",
+      "checks": 543,
+      "errors": 0,
+      "sva_checks": 4060,
+      "sva_fail": 0,
+      "aw_first": 785,
+      "w_first": 504,
+      "simul": 517,
+      "b_backpressure": 148,
+      "r_backpressure": 1,
+      "wstrb": 3,
+      "illegal": 4,
+      "status": "PASS"
+    },
+    "varB": {
+      "dut": "top_varB",
+      "checks": 543,
+      "errors": 0,
+      "sva_checks": 3344,
+      "sva_fail": 0,
+      "aw_first": 785,
+      "w_first": 504,
+      "simul": 517,
+      "b_backpressure": 148,
+      "r_backpressure": 1,
+      "wstrb": 3,
+      "illegal": 4,
+      "status": "PASS"
+    }
+  },
+  "signal_hit_files": {
+    "awvalid": 2,
+    "wvalid": 2,
+    "wstrb": 2,
+    "bready": 2,
+    "arvalid": 2,
+    "rvalid": 2,
+    "uvm": 0,
+    "aclk": 2,
+    "aresetn": 2
+  },
+  "uvm": {
+    "present": false,
+    "note": "Original UVM plan/testbench and crash log are absent from the repository. The directed+random AXI4-Lite test is the replacement; it does not claim to have reproduced or diagnosed the original UVM crash."
+  },
+  "conclusion": "AXI4-Lite wrapper implemented and verified with VCS V-2023.12-SP2 on ref/varA/varB. Directed/random protocol regression: 543 checks/variant, errors=0, sva_fail=0; AW-first/W-first/simultaneous order, B/R backpressure, WSTRB, illegal address, busy-time read/write, read-during-compute, mid-compute reset and consecutive tasks covered.",
+  "work_done": "Implemented wrapper, register map and tb; ran one-command regression and stored logs"
+}
