@@ -1,0 +1,15 @@
+vcs_rc_ref=0
+ref random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=9665 lat_avg=9665 lat_max=9665 ld=768 rmse=0.000125 maxae=0.000521 mism=0 status=PASS
+ref reset rc=0 [SUMMARY] cat=reset tasks=1 pass=1 fail=0 lat_min=9665 lat_avg=9665 lat_max=9665 ld=768 rmse=0.000104 maxae=0.000432 mism=0 status=PASS
+ref cont rc=0 [SUMMARY] cat=cont tasks=1 pass=1 fail=0 lat_min=9665 lat_avg=9665 lat_max=9665 ld=768 rmse=0.000101 maxae=0.000296 mism=0 status=PASS
+vcs_rc_varA=0
+varA random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001863 maxae=0.006034 mism=0 status=PASS
+varA reset rc=0 [SUMMARY] cat=reset tasks=1 pass=1 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001860 maxae=0.008570 mism=0 status=PASS
+varA cont rc=0 [SUMMARY] cat=cont tasks=1 pass=1 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001489 maxae=0.003950 mism=0 status=PASS
+vcs_rc_varB=0
+varB random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=1423 lat_avg=1423 lat_max=1423 ld=528 rmse=0.001863 maxae=0.006034 mism=0 status=PASS
+varB reset rc=0 [SUMMARY] cat=reset tasks=1 pass=1 fail=0 lat_min=1423 lat_avg=1423 lat_max=1423 ld=528 rmse=0.001860 maxae=0.008570 mism=0 status=PASS
+varB cont rc=0 [SUMMARY] cat=cont tasks=1 pass=1 fail=0 lat_min=1423 lat_avg=1423 lat_max=1423 ld=528 rmse=0.001489 maxae=0.003950 mism=0 status=PASS
+midreset rc=0 [MIDRESET] PASS: reset at first output cleared state; post-reset task matched expected (lat=1423, mism=0)
+unit_vcs_rc=0
+unit_rc=0 [TB PASS] attn_reset_sync release/async-clear/mid-txn reset checks, errors=0

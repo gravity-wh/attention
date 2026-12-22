@@ -1,0 +1,231 @@
+bash flow/sim/regress.sh varA reset-varA-smoke 20260101 smoke 100
+================================================================
+ 回归：variant=varA  tag=reset-varA-smoke  seed=20260101  mode=smoke
+================================================================
+[build] variant=varA top=top_varA clk=100MHz cfg=qb10qf7 → runs/reset-varA-smoke/simv
+                         Chronologic VCS (TM)
+       Version V-2023.12-SP2_Full64 -- Fri Dec 18 21:04:57 2026
+
+                    Copyright (c) 1991 - 2024 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file 'rtl/common/attn_pkg.sv'
+Parsing design file 'rtl/common/attn_ports.svh'
+Parsing design file 'rtl/common/attn_reset_sync.sv'
+Parsing design file 'rtl/core/attn_math.svh'
+Parsing design file 'rtl/core/fp16_quant.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/fp16_quant.sv'.
+Parsing design file 'rtl/core/exp2_unit.sv'
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/core/exp2_unit.sv'.
+Parsing design file 'rtl/core/fix2fp16.sv'
+Parsing design file 'rtl/core/recip_unit.sv'
+Parsing design file 'rtl/varA/top_varA.sv'
+Parsing included file 'rtl/common/attn_ports.svh'.
+Back to file 'rtl/varA/top_varA.sv'.
+Parsing included file 'rtl/core/attn_math.svh'.
+Back to file 'rtl/varA/top_varA.sv'.
+Parsing design file 'tb/common/attn_tb_pkg.sv'
+Parsing design file 'tb/sys/tb_attn.sv'
+Top Level Modules:
+       tb_attn
+assign 100 tb_attn.CLK_MHZ (Command line)
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+3 modules and 0 UDP read.
+recompiling package attn_pkg
+recompiling package attn_tb_pkg
+recompiling module tb_attn
+All of 3 modules done
+make[1]: Entering directory `/root/attn05/hw/runs/reset-varA-smoke/csrc'
+make[1]: Leaving directory `/root/attn05/hw/runs/reset-varA-smoke/csrc'
+make[1]: Entering directory `/root/attn05/hw/runs/reset-varA-smoke/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x /root/attn05/hw/runs/reset-varA-smoke/simv ]; then chmod a-x /root/attn05/hw/runs/reset-varA-smoke/simv; fi
+g++  -o /root/attn05/hw/runs/reset-varA-smoke/simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib -L/usr/synopsys/vcs/V-2023.12-SP2/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _9597_archive_1.so   SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o            -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive        _vcs_pli_stub_.o   /usr/synopsys/vcs/V-2023.12-SP2/linux64/lib/vcs_save_restore_new.o /usr/synopsys/verdi/V-2023.12-SP2/share/PLI/VCS/LINUX64/pli.a -ldl  -lc -lm -lpthread -ldl 
+/root/attn05/hw/runs/reset-varA-smoke/simv up to date
+make[1]: Leaving directory `/root/attn05/hw/runs/reset-varA-smoke/csrc'
+CPU time: .585 seconds to compile + .273 seconds to elab + .191 seconds to link
+Verdi KDB elaboration done and the database successfully generated: 0 error(s), 0 warning(s)
+[build] ✓ 编译通过
+[build] 完成
+[run] varA/random  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:05 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=random  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 random      任务 2/2 通过
+ 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.001889  最差 max|e|=0.006034  最大逐位失配=0 个元素
+ 覆盖率：cat=random lat_b=1 mism_b=0
+[SUMMARY] cat=random tasks=2 pass=2 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001889 maxae=0.006034 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time             72665000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 72665000 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:05:28 2026
+[run] varA     random       PASS  (pass 2/2, lat 2855/2855/2855, ld 768, rmse 0.001889, max|e| 0.006034, mism 0)
+[run] varA/zero  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:05 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=zero  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 zero        任务 2/2 通过
+ 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.000585  最差 max|e|=0.001041  最大逐位失配=0 个元素
+ 覆盖率：cat=zero lat_b=1 mism_b=0
+[SUMMARY] cat=zero tasks=2 pass=2 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.000585 maxae=0.001041 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time             72665000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 72665000 ps
+CPU Time:      0.250 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:05:38 2026
+[run] varA     zero         PASS  (pass 2/2, lat 2855/2855/2855, ld 768, rmse 0.000585, max|e| 0.001041, mism 0)
+[run] varA/extreme  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:05 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=extreme  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 extreme     任务 2/2 通过
+ 时延 lat: min=2759 avg=2767 max=2775 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.000190  最差 max|e|=0.000610  最大逐位失配=0 个元素
+ 覆盖率：cat=extreme lat_b=1 mism_b=0
+[SUMMARY] cat=extreme tasks=2 pass=2 fail=0 lat_min=2759 lat_avg=2767 lat_max=2775 ld=768 rmse=0.000190 maxae=0.000610 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time             70905000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 70905000 ps
+CPU Time:      0.220 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:05:48 2026
+[run] varA     extreme      PASS  (pass 2/2, lat 2759/2767/2775, ld 768, rmse 0.000190, max|e| 0.000610, mism 0)
+[run] varA/cancel  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:05 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=cancel  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 cancel      任务 2/2 通过
+ 时延 lat: min=2087 avg=2471 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.002249  最差 max|e|=0.003946  最大逐位失配=0 个元素
+ 覆盖率：cat=cancel lat_b=1 mism_b=0
+[SUMMARY] cat=cancel tasks=2 pass=2 fail=0 lat_min=2087 lat_avg=2471 lat_max=2855 ld=768 rmse=0.002249 maxae=0.003946 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time             64985000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 64985000 ps
+CPU Time:      0.210 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:05:59 2026
+[run] varA     cancel       PASS  (pass 2/2, lat 2087/2471/2855, ld 768, rmse 0.002249, max|e| 0.003946, mism 0)
+[run] varA/reset  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:05 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=reset  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 reset       任务 2/2 通过
+ 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.001873  最差 max|e|=0.008570  最大逐位失配=0 个元素
+ 覆盖率：cat=reset lat_b=1 mism_b=0
+[SUMMARY] cat=reset tasks=2 pass=2 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001873 maxae=0.008570 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time            145265000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 145265000 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:06:09 2026
+[run] varA     reset        PASS  (pass 2/2, lat 2855/2855/2855, ld 768, rmse 0.001873, max|e| 0.008570, mism 0)
+[run] varA/cont  n=2  seed=20260101  vec=tb/vectors/s20260101  cfg=qb10qf7
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 18 21:06 2026
+================================================================
+ tb_attn —— DUT=top_varA  cat=cont  n=2  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb10qf7
+================================================================
+----------------------------------------------------------------
+ 类别 cont        任务 2/2 通过
+ 时延 lat: min=2855 avg=2855 max=2855 周期（@100 MHz）；另装载 768 拍/任务
+ 最差 RMSE=0.001787  最差 max|e|=0.006044  最大逐位失配=0 个元素
+ 覆盖率：cat=cont lat_b=1 mism_b=0
+[SUMMARY] cat=cont tasks=2 pass=2 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001787 maxae=0.006044 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 456.
+$finish at simulation time             72565000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 72565000 ps
+CPU Time:      0.230 seconds;       Data structure size:   0.0Mb
+Fri Dec 18 21:06:19 2026
+[run] varA     cont         PASS  (pass 2/2, lat 2855/2855/2855, ld 768, rmse 0.001787, max|e| 0.006044, mism 0)
+================================================================
+ 全部通过 ✓   → runs/reset-varA-smoke/summary.csv
+-> runs/reset-varA-smoke/INFO.txt
+⚠ 没有 git、也没有 hw/.commit 戳 —— 这次结果绑不到 commit，表 2 的 commit 列会是 NOT-A-REPO
+varA_rc=0
+ 全部通过 ✓   → runs/reset-varA-smoke/summary.csv
+-> runs/reset-varA-smoke/INFO.txt
+⚠ 没有 git、也没有 hw/.commit 戳 —— 这次结果绑不到 commit，表 2 的 commit 列会是 NOT-A-REPO
+varA_rc=0
