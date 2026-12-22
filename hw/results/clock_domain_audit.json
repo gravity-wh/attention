@@ -1,0 +1,54 @@
+{
+  "issue": "#16",
+  "scope": "hw/rtl/**/*.sv + hw/rtl/common/attn_ports.svh + one tracked SMIC40 varB constraints.sdc",
+  "source_files": [
+    "hw/rtl/axi/attn_axi4_lite_wrap.sv",
+    "hw/rtl/common/attn_mem_1r1w.sv",
+    "hw/rtl/common/attn_out_ctrl.sv",
+    "hw/rtl/common/attn_pkg.sv",
+    "hw/rtl/common/attn_sync_fifo.sv",
+    "hw/rtl/core/exp2_unit.sv",
+    "hw/rtl/core/fix2fp16.sv",
+    "hw/rtl/core/fp16_quant.sv",
+    "hw/rtl/core/recip_unit.sv",
+    "hw/rtl/ref/top_ref.sv",
+    "hw/rtl/varA/top_varA.sv",
+    "hw/rtl/varB/top_varB.sv"
+  ],
+  "clock_names_from_port_contract": [
+    "clk"
+  ],
+  "identifiers_containing_clk": [
+    "clk",
+    "s_axi_aclk"
+  ],
+  "always_ff_posedge_clocks": [
+    "clk",
+    "s_axi_aclk"
+  ],
+  "always_ff_negedge_resets": [
+    "rst_n",
+    "s_axi_aresetn"
+  ],
+  "aclk_mentions": 3,
+  "aresetn_mentions": 4,
+  "aclk_identifiers": [
+    "s_axi_aclk"
+  ],
+  "aresetn_identifiers": [
+    "s_axi_aresetn"
+  ],
+  "always_ff_total": 11,
+  "always_ff_posedge_clk_only": 3,
+  "always_ff_posedge_clk_or_negedge_rst_n": 7,
+  "always_ff_posedge_s_axi_aclk_or_negedge_s_axi_aresetn": 1,
+  "axi_rtl_files": [
+    "hw/rtl/axi/attn_axi4_lite_wrap.sv"
+  ],
+  "axi_wrapper_connects_core_clk_to_s_axi_aclk": true,
+  "sdc_create_clock": [
+    "create_clock -name clk -period 10.0000 [get_ports clk]"
+  ],
+  "single_clock_domain": true,
+  "decision": "no independent clock: do not implement async FIFO; keep only reset RDC audit"
+}
