@@ -1,0 +1,25 @@
+Command: /root/issue11/hw/./simv_10m_ref +VECDIR=tb/vectors/s20260101 +CFG=qb16qf13 +CAT=extreme +N=1 +VERBOSE=0 -l /root/issue10_main_out/ref_smoke_extreme.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 20:55 2026
+
+================================================================
+ tb_attn —— DUT=top_ref  cat=extreme  n=1  clk=100 MHz
+ 判据：逐位一致 + RMSE<=0.060 + max|e|<=0.200
+ 向量：tb/vectors/s20260101   格式：qb16qf13
+================================================================
+[SVA PASS] o_addr order, done alignment, reset/start invariants
+----------------------------------------------------------------
+ 类别 extreme     任务 1/1 通过
+ 时延 lat: min=9665 avg=9665 max=9665 周期（@100 MHz）；另预装载 768 拍/任务
+ 最差 RMSE=0.000187  最差 max|e|=0.000590  最大逐位失配=0 个元素
+ 覆盖率：cat=extreme lat_b=2 mism_b=0
+[SUMMARY] cat=extreme tasks=1 pass=1 fail=0 lat_min=9665 lat_avg=9665 lat_max=9665 ld=768 rmse=0.000187 maxae=0.000590 mism=0 status=PASS
+ 结果：PASS
+================================================================
+$finish called from file "tb/sys/tb_attn.sv", line 565.
+$finish at simulation time            104470000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 104470000 ps
+CPU Time:      0.210 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 20:56:05 2026

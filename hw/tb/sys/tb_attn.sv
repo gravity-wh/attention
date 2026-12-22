@@ -77,6 +77,8 @@ module tb_attn;
   logic        o_vld;
   logic [7:0]  o_addr;
   logic [15:0] o_data;
+  logic [7:0]  sva_exp_addr;
+  bit          sva_enable = 1'b0;
 
   `DUT u_dut (
     .clk     (clk),
@@ -104,6 +106,7 @@ module tb_attn;
   int  n_task_pass = 0;
   int  n_task_fail = 0;
   int  n_proto_warn = 0;
+  int  n_sva_fail = 0;
   real worst_rmse = 0.0;
   real worst_ae   = 0.0;
   int  worst_mism = 0;
@@ -129,6 +132,72 @@ module tb_attn;
       if (done  === 1'b1 && rst_n === 1'b0) n_proto_warn++;
     end
   end
+
+  // Issue #10：当前接口没有 ready/stall/flush/kill 时，先断言已有 valid-only 协议。
+  // 序号从 0 开始，每个 o_vld 增一；新任务在 start && !busy 时归零。
+  initial begin
+    repeat (2) @(posedge clk);
+    sva_enable = 1'b1;
+  end
+
+  always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n)
+      sva_exp_addr <= 8'd0;
+    else if (start && !busy)
+      sva_exp_addr <= 8'd0;
+    else if (o_vld)
+      sva_exp_addr <= sva_exp_addr + 8'd1;
+  end
+
+  property p_reset_clears;
+    @(posedge clk) disable iff (!sva_enable)
+      !rst_n |-> (!busy && !done && !o_vld);
+  endproperty
+  a_reset_clears: assert property (p_reset_clears)
+    else begin n_sva_fail++; $display("[SVA FAIL] reset outputs busy=%b done=%b o_vld=%b", busy, done, o_vld); end
+
+  property p_o_vld_busy;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) o_vld |-> busy;
+  endproperty
+  a_o_vld_busy: assert property (p_o_vld_busy)
+    else begin n_sva_fail++; $display("[SVA FAIL] o_vld without busy at %0t", $time); end
+
+  property p_o_vld_known;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) o_vld |-> !$isunknown({o_addr, o_data});
+  endproperty
+  a_o_vld_known: assert property (p_o_vld_known)
+    else begin n_sva_fail++; $display("[SVA FAIL] X on o_addr/o_data when o_vld at %0t", $time); end
+
+  property p_order;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) o_vld |-> (o_addr == sva_exp_addr);
+  endproperty
+  a_order: assert property (p_order)
+    else begin n_sva_fail++; $display("[SVA FAIL] o_addr=%0d expected=%0d at %0t", o_addr, sva_exp_addr, $time); end
+
+  property p_last_done;
+    @(posedge clk) disable iff (!sva_enable || !rst_n)
+      (o_vld && sva_exp_addr == 8'd255) |-> done;
+  endproperty
+  a_last_done: assert property (p_last_done)
+    else begin n_sva_fail++; $display("[SVA FAIL] last output without done at %0t", $time); end
+
+  property p_done_align;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) done |-> (o_vld && o_addr == 8'd255);
+  endproperty
+  a_done_align: assert property (p_done_align)
+    else begin n_sva_fail++; $display("[SVA FAIL] done not aligned with addr 255 at %0t", $time); end
+
+  property p_done_pulse;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) done |=> !done;
+  endproperty
+  a_done_pulse: assert property (p_done_pulse)
+    else begin n_sva_fail++; $display("[SVA FAIL] done wider than one cycle at %0t", $time); end
+
+  property p_start_busy;
+    @(posedge clk) disable iff (!sva_enable || !rst_n) (start && !busy) |=> busy;
+  endproperty
+  a_start_busy: assert property (p_start_busy)
+    else begin n_sva_fail++; $display("[SVA FAIL] start did not raise busy at %0t", $time); end
 
   // ------------------------------------------------------------ 覆盖率
   // 全部用整数桶，避免 real 桶在不同仿真器上的边界差异。
@@ -454,6 +523,13 @@ module tb_attn;
         $display("[task %0d] FAIL  lat=%0d  mismatch=%0d  rmse=%0.6f  max|e|=%0.6f  nonfinite=%0d",
                  t, lat, mismatch, rmse, maxae, nf);
       end
+    end
+
+    if (n_sva_fail == 0)
+      $display("[SVA PASS] o_addr order, done alignment, reset/start invariants");
+    else begin
+      $display("[SVA FAIL] total=%0d", n_sva_fail);
+      n_task_fail = n_task_fail + 1;
     end
 
     // ---- 汇总 ----

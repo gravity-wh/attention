@@ -1,0 +1,160 @@
+{
+  "issue": "#10",
+  "rtl_stall_flush_ready_hits": [
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 3,
+      "text": "// exposes valid/ready downstream, and drops the in-flight task on flush until core_done."
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 16,
+      "text": "input  logic        flush,"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 20,
+      "text": "input  logic        out_ready,"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 31,
+      "text": "wire push = core_o_vld && !flush && !kill_active;"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 32,
+      "text": "wire pop  = out_vld && out_ready;"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 34,
+      "text": "assign out_vld  = (count != 0) && !flush;"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 37,
+      "text": "assign busy     = core_busy || (count != 0) || kill_active || flush;"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "line": 50,
+      "text": "if (flush) begin"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 5,
+      "text": "//  in_* 与 out_* 都遵守标准 valid/ready："
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 6,
+      "text": "//    - in_valid 且 in_ready 的上升沿才写入 in_data；"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 7,
+      "text": "//    - out_valid 且 out_ready 的上升沿才消费 out_data；"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 8,
+      "text": "//    - 队列空时 out_valid=0；队满时 in_ready=0，上游必须保持 in_valid/in_data。"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 19,
+      "text": "output logic             in_ready,"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 22,
+      "text": "input  logic             out_ready,"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 29,
+      "text": "wire do_push = in_valid && in_ready;"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 30,
+      "text": "wire do_pop  = out_valid && out_ready;"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 32,
+      "text": "assign in_ready  = (count < DEPTH);"
+    }
+  ],
+  "rtl_has_stall_flush_ready": true,
+  "sync_fifo_module_in_current_main": true,
+  "sva_assertions_in_tb": [
+    "a_reset_clears",
+    "a_o_vld_busy",
+    "a_o_vld_known",
+    "a_order",
+    "a_last_done",
+    "a_done_align",
+    "a_done_pulse",
+    "a_start_busy"
+  ],
+  "sva_pass_lines": 18,
+  "regressions": {
+    "varB-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true,
+      "categories": [
+        "random",
+        "zero",
+        "extreme",
+        "cancel",
+        "reset",
+        "cont"
+      ]
+    },
+    "ref-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true,
+      "categories": [
+        "random",
+        "zero",
+        "extreme",
+        "cancel",
+        "reset",
+        "cont"
+      ]
+    },
+    "varA-smoke": {
+      "tasks": 12,
+      "pass": 12,
+      "fail": 0,
+      "all_pass": true,
+      "categories": [
+        "random",
+        "zero",
+        "extreme",
+        "cancel",
+        "reset",
+        "cont"
+      ]
+    }
+  },
+  "conclusion": "COMPLETE: core 保持 valid-only，8 条 SVA 覆盖现有契约；新增 attn_out_ctrl 输出流控 wrapper，提供 out_vld/out_ready 反压、256×24 bit FIFO、busy 时忽略 user_start、flush 清空并丢弃旧输出直到 core_done。2026-12-20 已 rebase 到 origin/main f05fdaf，保留主线 Q 流式装载；三方案六类 smoke 18/18 PASS、wrapper 组合测试三方案全部 errors=0、sva_fail=0，varB 预装载 528 拍。",
+  "conditions_to_start": [],
+  "rebaseline": {
+    "main": "f05fdaf",
+    "qpre": {
+      "ref": 16,
+      "varA": 16,
+      "varB": 1
+    },
+    "smoke": "hw/results/issue10_pipeline_control/main_f05fdaf/summary.txt",
+    "wrapper": "hw/results/issue10_pipeline_control/ctrl/summary.txt"
+  },
+  "work_done": "在 tb_attn.sv 新增 8 条 SVA，新增 attn_out_ctrl wrapper 与 tb_attn_ctrl.sv；2026-12-20 rebase 到 f05fdaf 后重跑 smoke 与 wrapper 组合测试，日志归档于 main_f05fdaf/。"
+}
