@@ -1,0 +1,11 @@
+Command: /root/issue02/hw/./simv_mem02 -l /root/issue02_out/unit_sim.log
+Chronologic VCS simulator copyright 1991-2023
+Contains Synopsys proprietary information.
+Compiler version V-2023.12-SP2_Full64; Runtime version V-2023.12-SP2_Full64;  Dec 20 21:58 2026
+[TB PASS] attn_mem_1r1w partial-load/reset/read-old/continuous tests, errors=0
+$finish called from file "tb/unit/tb_attn_mem_1r1w.sv", line 96.
+$finish at simulation time               690000
+           V C S   S i m u l a t i o n   R e p o r t
+Time: 690000 ps
+CPU Time:      0.210 seconds;       Data structure size:   0.0Mb
+Sun Dec 20 21:58:17 2026
