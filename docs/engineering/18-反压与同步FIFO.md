@@ -1,12 +1,12 @@
 # 18 反压、skid buffer 与同步 FIFO（Issue #9）
 
-> 日期：2026-12-21　基线：main f05fdaf　状态：同步 FIFO 模块与 VCS 单测完成；尚未接入 top/AXI
+> 日期：2026-12-21　基线：main f05fdaf　状态：同步 FIFO 模块与 VCS 单测完成；wrapper 后由 PR #28 合入 main，FIFO 尚未接入
 > 代码：`hw/rtl/common/attn_sync_fifo.sv`、`hw/tb/unit/tb_attn_sync_fifo.sv`
 > 数据：`hw/results/issue09_sync_fifo/fifo_analysis.json`、`vcs_sim.log`、`vcs_compile.log`
 
 ## 1. 结论
 
-当前设计没有反压。核心只输出 `o_vld`，顶层端口里没有 `o_ready`；`ld_en` 由装载方控制，也没有 ready。如果下游可能停顿，任何有限深度的缓冲都只能吸收有上限的停顿。
+本 issue 的 f05fdaf 基线上，core 没有反压：只输出 `o_vld`，顶层端口里没有 `o_ready`；`ld_en` 由装载方控制，也没有 ready。PR #28 后续合入的 `attn_axi4_lite_wrap.sv` 位于 core 外围，没有改变 core 接口，也没有接入本 FIFO。如果下游可能停顿，任何有限深度的缓冲都只能吸收有上限的停顿。
 
 main `f05fdaf` 在测试平台加入 Q 流式重叠装载，没有改变 RTL 接口。VCS random N=1 实测：varB 启动前预装 K（256 拍）、V（256 拍）和 Q 首行（16 拍），共 528 拍；剩余 15 行 Q（240 个元素）在计算期间补装，不计入端到端拍数。纯计算仍为 1423 拍，因此当前基线是 **1951 = 528 + 1423**。ref/varA 仍需一次读全 Q，`Q_PRELOAD_ROWS=16`，实测 `ld=768`，时延不变。旧归档 `metrics.csv` 中 varB 的 2191 拍（1423 + 768）只作历史对照。
 
@@ -16,11 +16,11 @@ main `f05fdaf` 在测试平台加入 Q 流式重叠装载，没有改变 RTL 接
 
 ## 2. 边界梳理
 
-| 边界 | 当前 RTL | 存在的问题 | 建议 |
+| 边界 | f05fdaf 基线 RTL | 存在的问题 | 建议 |
 |---|---|---|---|
 | 装载 → `qm/km/vm` | `ld_en`、`ld_sel`、`ld_addr`、`ld_data`；没有 `ld_ready` | 装载方若不能暂停，会丢数据；当前 tb/loader 自己控制 `ld_en`，所以功能用例正常 | loader 能暂停就不必加 FIFO；不能暂停则在装载口加同步 FIFO，用 `ld_ready` 反压 |
 | 核心 → 输出 | `o_vld/o_addr/o_data`；无 `o_ready` | 下游不接收时没有停核心的路径；`done` 与最后一拍 `o_vld` 同拍 | 在核心与输出寄存器之间加 `out_ready`；FIFO 满时冻结 C 级或让核心暂停发射 |
-| 输出 → AXI 寄存器 | main 没有 `hw/rtl/axi/attn_axi4_lite_wrap.sv` | 无法核对 AXI 寄存器的 R/W 通道与 `aresetn`；不能据此认定已接通 | AXI wrapper 合入 main 后，用本 FIFO 的 `out_ready` 接 AXI 的接受条件，再跑协议测试 |
+| 输出 → AXI 寄存器 | 本 issue 基线 f05fdaf 没有 `hw/rtl/axi/attn_axi4_lite_wrap.sv`；PR #28 已把 wrapper 合入 main，但 FIFO 尚未接入 | 无法核对 FIFO 与 wrapper 的接受条件及 `aresetn`；集成与协议测试未做 | wrapper 已在 main；接入时用本 FIFO 的 `out_ready` 接其接受条件，再跑协议测试与六类回归 |
 | 反压传播 | 无 | 只有 FIFO、没有上游 ready 时，只能靠“有界停顿”保证不溢出 | 将 `out_ready` 接到 `in_ready` 逻辑（满则停核心）；或者明确写下主机最大停顿拍数 |
 
 ## 3. 同步 FIFO 的 valid/ready 语义
@@ -127,8 +127,8 @@ property p_flags; @(posedge clk) disable iff (!rst_n)
 
 ## 7. 范围与尚未完成的部分
 
-- 本分支交付同步 FIFO 模块和单元验证，**没有把 FIFO 接到 top_varB 或 AXI wrapper**。main `f05fdaf` 只改测试平台的 Q 装载调度，核心仍没有 `o_ready` 端口，wrapper 在当前 main 也不存在，因此集成尚未完成。
-- 接入前置条件：给核心加输出停顿（或明确主机最大停顿不超过 4 拍并留足余量）；AXI wrapper 合入后用 `out_ready` 接它的寄存器接受条件；再跑六类回归。
+- 本分支交付同步 FIFO 模块和单元验证，**没有把 FIFO 接到 top_varB 或 AXI wrapper**。本 issue 的基线 `f05fdaf` 只改测试平台的 Q 装载调度，core 仍没有 `o_ready` 端口，当时 main 也没有 AXI wrapper；PR #28 后续已把 `hw/rtl/axi/attn_axi4_lite_wrap.sv` 合入 main，但 FIFO 仍未接入，集成测试未做。
+- 接入前置条件：给核心加输出停顿（或明确主机最大停顿不超过 4 拍并留足余量）；wrapper 已在 main，接入时用 `out_ready` 接它的寄存器接受条件；再跑协议测试与六类回归。
 - 面积是寄存器下限估算，不是 Genus 综合；若综合后 mux/控制使面积明显增长，以真实报告为准。
 - 异步 FIFO、CDC 不在本 issue 范围，且当前是单时钟域（#16 已审计）。
 

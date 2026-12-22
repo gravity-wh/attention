@@ -65,13 +65,13 @@ def build():
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#9   ·   P1   ·   area:digital-ic",
                  "基线：main f05fdaf（varB 1951 = 528 预装载 + 1423 计算）   ·   VCS V-2023.12-SP2_Full64",
-                 "日期：2026-12-21", "范围：同步 FIFO 模块与单元验证；尚未接入 top/AXI"]:
+                 "日期：2026-12-21", "范围：同步 FIFO 模块与单元验证；wrapper 后由 PR #28 合入 main，FIFO 尚未接入 top/AXI"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.2, False, "333333")
     doc.add_page_break()
 
     doc.add_heading("结论", level=1)
     for t in [
-        "当前 RTL 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。main f05fdaf 只在测试平台实现 Q 流式重叠装载，没有改变这个接口边界。如果下游可能停顿，有限 FIFO 只能吸收有上限的停顿。",
+        "本 issue 的 f05fdaf 基线上，core 没有反压：核心只有 o_vld，没有 o_ready；ld_en 由装载方控制，也没有 ready。main f05fdaf 只在测试平台实现 Q 流式重叠装载，没有改变这个接口边界。PR #28 后续已把 attn_axi4_lite_wrap.sv 合入 main，但它位于 core 外围，没有接入本 FIFO；集成测试未做。如果下游可能停顿，有限 FIFO 只能吸收有上限的停顿。",
         "main f05fdaf 的 VCS random N=1 实测：varB 预装载 528 拍（K、V 各 256 拍，Q 首行 16 拍），纯计算 1423 拍，端到端 1951 拍；其余 15 行 Q（240 个元素）在计算期间流式补装。ref/varA 仍预装 16 行 Q，实测 ld=768；旧归档 2191 拍不再作为当前口径。",
         "本分支交付参数化同步 FIFO（WIDTH/DEPTH），队头直接输出。VCS 对 DEPTH=2 和 4 运行了定向用例与 4000 拍随机反压，带 scoreboard 与 SVA；两个深度均 PASS、errors=0。",
         "深度规则：下游最多停 L 拍、上游不停时，至少需要 D ≥ L。深度 4 能吸收 4 拍突发；24 bit 宽时寄存器面积下限约 402.9 µm²（varB tt 的 0.550%，不含 mux/控制）。",
@@ -79,13 +79,13 @@ def build():
     ]: bullet(doc, t)
 
     doc.add_heading("1. valid/ready 边界", level=1)
-    add_table(doc, ["边界", "当前 RTL", "问题", "建议"], [
+    add_table(doc, ["边界", "f05fdaf 基线 RTL", "问题", "建议"], [
         ["装载 → qm/km/vm", "ld_en/ld_sel/ld_addr/ld_data；无 ld_ready", "装载方不能暂停时会丢数据；当前 loader 自己控制 ld_en", "loader 可停则不加 FIFO；否则装载口加 FIFO 并由 ld_ready 反压"],
         ["核心 → 输出", "o_vld/o_addr/o_data；无 o_ready", "下游不接收时无法停核心；done 与最后一拍 o_vld 同拍", "加 out_ready；FIFO 满时冻结 C 级或让核心暂停发射"],
-        ["输出 → AXI 寄存器", "main 没有 AXI wrapper 文件", "无法核对 AXI 寄存器的接受条件与 aresetn；集成未完成", "wrapper 合入 main 后，用 out_ready 接其接受条件，再跑协议测试"],
+        ["输出 → AXI 寄存器", "本 issue 基线 f05fdaf 没有 AXI wrapper；PR #28 已合入 attn_axi4_lite_wrap.sv", "FIFO 尚未接入 wrapper；接受条件与 aresetn 的集成测试未做", "用 out_ready 接 wrapper 的接受条件，再跑协议测试与六类回归"],
         ["反压传播", "没有", "只有 FIFO 而没有上游 ready 时，只能保证有界停顿", "把 ready 传回核心，或明确写下主机最大停顿拍数"],
     ], widths=[2.9, 3.6, 4.5, 5.5], size=7.8)
-    caption(doc, "表 1  当前设计的三段边界与建议。AXI wrapper 在 main 缺失，因此集成项没有验证结论。")
+    caption(doc, "表 1  本 issue 基线 f05fdaf 的三段边界与建议。AXI wrapper 后由 PR #28 合入 main，但 FIFO 尚未接入，集成项没有验证结论。")
 
     doc.add_heading("2. 同步 FIFO 语义与时序", level=1)
     para(doc, "端口：clk、rst_n；in_valid/in_ready/in_data；out_valid/out_ready/out_data。"
@@ -157,9 +157,10 @@ def build():
 
     doc.add_heading("6. 交付范围与未完成部分", level=1)
     para(doc, "本分支的同步 FIFO 模块与单元验证已完成，符合 Issue #9 的“本轮只做同步 FIFO”。"
-              "尚未把 FIFO 接入 top_varB 或 AXI wrapper：main f05fdaf 只改测试平台的 Q 装载调度，"
-              "核心仍没有 o_ready 端口，wrapper 不在当前 main。"
-              "接入还需要给核心加输出停顿，或用明确的有限停顿契约；AXI wrapper 合入后再跑协议测试与六类回归。")
+              "尚未把 FIFO 接入 top_varB 或 AXI wrapper。本 issue 的基线 f05fdaf 只改测试平台的 Q 装载调度，"
+              "核心仍没有 o_ready 端口，当时 main 也没有 AXI wrapper；PR #28 后续已把 hw/rtl/axi/attn_axi4_lite_wrap.sv 合入 main，"
+              "但 FIFO 仍未接入，集成测试未做。接入还需要给核心加输出停顿，或用明确的有限停顿契约；"
+              "接入 wrapper 后跑协议测试与六类回归。")
     para(doc, "六类回归、综合、面积签核不在本轮结果中；面积只有寄存器下限估算。"
               "复现：python hw/flow/collect/fifo_analysis.py → hw/results/issue09_sync_fifo/fifo_analysis.json；"
               "RTL：hw/rtl/common/attn_sync_fifo.sv；tb：hw/tb/unit/tb_attn_sync_fifo.sv；笔记：docs/engineering/18-反压与同步FIFO.md。")
