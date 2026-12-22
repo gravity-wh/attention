@@ -63,7 +63,7 @@ def build():
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8)
         sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
-        footer_page_field(sec)
+        footer_page_field(sec, "Issue #14 · 顺序单元与 DFT 取舍  ·  ")
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5)
     st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
