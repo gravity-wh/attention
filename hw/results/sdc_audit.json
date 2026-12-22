@@ -1,0 +1,103 @@
+{
+  "issue": "#4",
+  "scope": "static source audit: generated varB constraints.sdc + hw/flow/synth/syn.tcl; not a STA run",
+  "sdc": "hw\\results\\p4-sm40-20261120\\synthesis\\varB\\constraints.sdc",
+  "sdc_lines": [
+    "# 由 run_syn.sh 生成，勿手改（改了下次 make syn 就被覆盖）",
+    "# 目标频率 100 MHz → 周期 10.0000 ns",
+    "# 输入/输出延迟各 25% 周期，时钟不确定性 5% 周期",
+    "# 驱动单元 BUFH_X4M_A9TR40，输出负载 0.016 pF",
+    "create_clock -name clk -period 10.0000 [get_ports clk]",
+    "set_clock_uncertainty 0.5000 [get_clocks clk]",
+    "",
+    "# 输入侧：外面有一级寄存器 + 25% 周期的路径延迟。",
+    "# 时钟端口本身不设驱动单元（它由时钟树驱动，不是数据）。",
+    "set_driving_cell -lib_cell BUFH_X4M_A9TR40 -pin Y     [remove_from_collection [all_inputs] [get_ports clk]]",
+    "set_input_delay 2.5000 -clock clk     [remove_from_collection [all_inputs] [get_ports clk]]",
+    "set_input_transition 0.05 [all_inputs]",
+    "",
+    "set_load 0.016 [all_outputs]",
+    "set_output_delay 2.5000 -clock clk [all_outputs]",
+    "",
+    "# rst_n 是异步复位，不做时序检查（否则会被当成一条跨时钟路径）",
+    "set_false_path -from [get_ports rst_n]"
+  ],
+  "counts": {
+    "create_clock": 1,
+    "set_clock_uncertainty": 1,
+    "set_input_delay": 1,
+    "set_output_delay": 1,
+    "set_false_path": 1,
+    "set_multicycle_path": 0,
+    "set_max_transition": 0,
+    "set_max_capacitance": 0,
+    "set_max_fanout": 0
+  },
+  "report_commands": {
+    "report_timing_max1": true,
+    "report_timing_max10": true,
+    "report_analysis_coverage": false,
+    "report_constraint_violators": false,
+    "check_timing": false,
+    "timeDesign_postRoute": false
+  },
+  "rtl_always_ff_total": 11,
+  "rtl_posedge_clocks": [
+    "clk",
+    "s_axi_aclk"
+  ],
+  "rtl_async_reset_blocks": [
+    {
+      "file": "hw/rtl/axi/attn_axi4_lite_wrap.sv",
+      "event": "posedge s_axi_aclk or negedge s_axi_aresetn"
+    },
+    {
+      "file": "hw/rtl/common/attn_mem_1r1w.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/core/recip_unit.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/ref/top_ref.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/varA/top_varA.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/varB/top_varB.sv",
+      "event": "posedge clk or negedge rst_n"
+    }
+  ],
+  "rtl_async_reset_count": 8,
+  "rtl_reset_synchronizer_present": false,
+  "rtl_axi_wrapper_present": true,
+  "false_paths": [
+    "set_false_path -from [get_ports rst_n]"
+  ],
+  "clock_uncertainty_lines": [
+    "set_clock_uncertainty 0.5000 [get_clocks clk]"
+  ],
+  "blockers": [
+    "no check_timing output: unconstrained endpoints cannot be enumerated",
+    "no report_analysis_coverage: setup/hold endpoint coverage not tabulated",
+    "only report_timing max 1 / max 10 paths are generated; no all-endpoint coverage table",
+    "single set_clock_uncertainty without -setup/-hold: cannot compare separately",
+    "set_false_path -from [get_ports rst_n] masks recovery/removal of async reset; no reset synchronizer exists",
+    "no multicycle exception is declared (count=0), but no exception ledger exists to say that is intentional",
+    "no explicit max_transition / max_capacitance / max_fanout constraints in generated SDC",
+    "no hold or recovery/removal report columns in metrics.csv"
+  ],
+  "status": "BLOCKED: needs Genus check_timing/report_analysis_coverage rerun plus SDC fixes before sign-off"
+}
