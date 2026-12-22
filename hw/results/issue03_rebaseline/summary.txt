@@ -1,0 +1,6 @@
+vcs_rc_ref=0
+ref random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=9665 lat_avg=9665 lat_max=9665 ld=768 rmse=0.000125 maxae=0.000521 mism=0 status=PASS
+vcs_rc_varA=0
+varA random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=2855 lat_avg=2855 lat_max=2855 ld=768 rmse=0.001863 maxae=0.006034 mism=0 status=PASS
+vcs_rc_varB=0
+varB random rc=0 [SUMMARY] cat=random tasks=1 pass=1 fail=0 lat_min=1423 lat_avg=1423 lat_max=1423 ld=528 rmse=0.001863 maxae=0.006034 mism=0 status=PASS
