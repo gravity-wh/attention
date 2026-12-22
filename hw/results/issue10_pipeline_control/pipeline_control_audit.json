@@ -40,10 +40,55 @@
       "file": "hw/rtl/common/attn_out_ctrl.sv",
       "line": 50,
       "text": "if (flush) begin"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 5,
+      "text": "//  in_* 与 out_* 都遵守标准 valid/ready："
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 6,
+      "text": "//    - in_valid 且 in_ready 的上升沿才写入 in_data；"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 7,
+      "text": "//    - out_valid 且 out_ready 的上升沿才消费 out_data；"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 8,
+      "text": "//    - 队列空时 out_valid=0；队满时 in_ready=0，上游必须保持 in_valid/in_data。"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 19,
+      "text": "output logic             in_ready,"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 22,
+      "text": "input  logic             out_ready,"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 29,
+      "text": "wire do_push = in_valid && in_ready;"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 30,
+      "text": "wire do_pop  = out_valid && out_ready;"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "line": 32,
+      "text": "assign in_ready  = (count < DEPTH);"
     }
   ],
   "rtl_has_stall_flush_ready": true,
-  "sync_fifo_module_in_current_main": false,
+  "sync_fifo_module_in_current_main": true,
   "sva_assertions_in_tb": [
     "a_reset_clears",
     "a_o_vld_busy",
