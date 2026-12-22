@@ -1,12 +1,14 @@
 # 22 ECC/parity 与 MBIST 前置条件审计（Issue #17）
 
-> 日期：2026-12-18　基线：main 98d6393 / SMIC40 TT Liberty　状态：**BLOCKED / 暂不立项**（#2 未选定存储宏）
+> 日期：2026-12-18；2026-12-22 按 rebase 后 main 062edd4 与 #2 合并结论更新　基线：SMIC40 TT Liberty 数据采集于 98d6393　状态：**BLOCKED / 当前 DFF 架构不立项**（#2 已保持 DFF，无多 bit SRAM 宏）
 > 脚本：`hw/flow/collect/ecc_mbist_audit.py`
 > 数据：`hw/results/issue17_mbist_ecc/ecc_mbist_audit.json`
 
 ## 1. 结论
 
-当前 RTL 没有任何 SRAM 宏实例、ECC/parity 逻辑或 MBIST collar；`hw/rtl` 下搜索 `SRAM|MBIST|ECC|parity|RF1R1WS|BIST` 命中 0 条。存储器项仍是综合出来的 DFF 阵列：varB 共 9411 个寄存器，其中 qm/km/vm 7680 bit，s_row 512、pu_row 272、erow 544 bit（P4 综合面积 67,960.6 µm²）。
+Issue #2（PR #32，merge `aa1c888`）已完成存储体系选型，结论是三个方案继续使用 **DFF 阵列**：latch 因缺少扫描引脚与单相时钟方案不采用，多 bit 1R1W SRAM 编译宏在 PDK 中不存在，也不采用单 bit RF1R1WS 自建阵列。`hw/rtl/common/attn_mem_1r1w.sv` 是 #2 的可仿真 1R1W wrapper，只做读写行为与单元验证，没有接入 top，当前 RTL 也没有硬件 valid 位。
+
+因此当前 RTL 没有任何 SRAM 宏实例、ECC/parity 逻辑或 MBIST collar；`hw/rtl` 下搜索 `SRAM|MBIST|ECC|parity|RF1R1WS|BIST` 命中 0 条。存储器项仍是综合出来的 DFF 阵列：varB 共 9411 个寄存器，其中 qm/km/vm 7680 bit，s_row 512、pu_row 272、erow 544 bit（P4 综合面积 67,960.6 µm²）。
 
 SMIC40 标准单元库里确实有 3 个单 bit 1R1W **寄存器文件单元**（不是编译宏）：
 
@@ -16,7 +18,7 @@ SMIC40 标准单元库里确实有 3 个单 bit 1R1W **寄存器文件单元**�
 | `RF1R1WS_X1P4M_A9TR40` | 3.8304 | 同上 | 同上 |
 | `RF1R1WS_X2M_A9TR40` | 3.8304 | 同上 | 同上 |
 
-这些单元只有逐 bit 的读写字线/位线接口，不能直接当作带 ECC/MBIST 的 SRAM 宏；`dont_use` 意味着综合不会自动映射。它们可以成为 #2 自建 1R1W 阵列的候选，但位宽/深度、外围读写、时序面积和测试尚未设计。因此 #17 目前没有适用的 ECC/MBIST 对象，继续保持 open。
+这些单元只有逐 bit 的读写字线/位线接口，不能直接当作带 ECC/MBIST 的 SRAM 宏；`dont_use` 意味着综合不会自动映射。#2 已比较后决定不采用它们自建阵列；它们只保留为未来重新选型时的候选，当前没有已选定的宏或外围。因此 #17 在当前 DFF 架构下没有适用的 ECC/MBIST 对象，继续保持 OPEN/BLOCKED。
 
 ## 2. 核查结果
 
@@ -28,7 +30,7 @@ Liberty 来自 `D:\virtual machine\centos7-eda\sc9mc_tt.lib`（68,834,930 B，SH
 - `dont_use=true`、`dont_touch=true`；如果自建阵列，需要明确是否取消 dont_use、如何映射/仿真，并给出读写外围与阵列面积。
 - 当前 P4 综合结果没有实例化 RF1R1WS；已有面积/时序是 DFF 阵列的数据，不能用于推断 RF 阵列。
 
-## 3. 如果 #2 将来选定 1R1W 阵列，ECC 的条件尺寸
+## 3. 如果未来改变 DFF 结论并采用 1R1W 阵列，ECC 的条件尺寸
 
 以下按标准 Hamming SECDED 核算位数，尚未实现：
 
@@ -39,11 +41,11 @@ Liberty 来自 `D:\virtual machine\centos7-eda\sc9mc_tt.lib`（68,834,930 B，SH
 
 ## 4. MBIST 与错误注入
 
-按 issue 验收要求，需要 March 测试、BIST collar、错误注入覆盖可纠/不可纠场景，以及模式/复位/测试访问路径和测试时间。现在没有宏的测试接口、没有 BIST 控制器，也没有可注入故障的 SRAM 模型；缺少这些对象时，编写 MBIST 只能验证虚构模型，不能产生可签核结论，本轮不实现。
+按 issue 验收要求，需要 March 测试、BIST collar、错误注入覆盖可纠/不可纠场景，以及模式/复位/测试访问路径和测试时间。#2 已决定保持 DFF，当前没有 SRAM 宏的测试接口、没有 BIST 控制器，也没有可注入故障的 SRAM 模型；缺少这些对象时，编写 MBIST 只能验证虚构模型，不能产生可签核结论，本轮不实现。
 
 将来启动条件：
 
-1. #2 选定至少一个具体宏或自建阵列，给出位宽、深度、宏数量、读延迟和端口；
+1. 当前 #2 已决定保持 DFF，因此启动前提是未来重新选型：选定至少一个具体 SRAM 宏或自建 RF 阵列，给出位宽、深度、宏数量、读延迟和端口；
 2. 有宏的 Liberty/LEF/GDS 或可仿真 Verilog（自建阵列则需完整读写外围与阵列模型）；
 3. 明确 ECC/parity 是每字保护、每行保护还是只做检测，以及错误上报/中断路径；
 4. 有 March 测试算法、BIST collar 的时钟/复位/测试模式定义，以及故障注入模型；
