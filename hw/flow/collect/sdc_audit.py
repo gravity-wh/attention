@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SDC = ROOT / "hw" / "results" / "p4-sm40-20261120" / "synthesis" / "varB" / "constraints.sdc"
 TCL = ROOT / "hw" / "flow" / "synth" / "syn.tcl"
 OUT = ROOT / "hw" / "results" / "sdc_audit.json"
+RTL = ROOT / "hw" / "rtl"
 
 
 def main():
@@ -39,6 +40,20 @@ def main():
         "check_timing": "check_timing" in tcl,
         "timeDesign_postRoute": "timeDesign -postRoute" in tcl,
     }
+    rtl_files = sorted(RTL.rglob("*.sv"))
+    always_events = []
+    posedge_clocks = set()
+    reset_blocks = []
+    reset_sync_present = False
+    for path in rtl_files:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if "module attn_reset_sync" in text:
+            reset_sync_present = True
+        for event in re.findall(r"always_ff\s*@\s*\(([^)]*)\)", text):
+            always_events.append(event.strip())
+            posedge_clocks.update(re.findall(r"posedge\s+([A-Za-z_]\w*)", event))
+            if "negedge" in event:
+                reset_blocks.append({"file": path.relative_to(ROOT).as_posix(), "event": event.strip()})
     data = {
         "issue": "#4",
         "scope": "static source audit: generated varB constraints.sdc + hw/flow/synth/syn.tcl; not a STA run",
@@ -46,6 +61,12 @@ def main():
         "sdc_lines": lines,
         "counts": counts,
         "report_commands": checks,
+        "rtl_always_ff_total": len(always_events),
+        "rtl_posedge_clocks": sorted(posedge_clocks),
+        "rtl_async_reset_blocks": reset_blocks,
+        "rtl_async_reset_count": len(reset_blocks),
+        "rtl_reset_synchronizer_present": reset_sync_present,
+        "rtl_axi_wrapper_present": (RTL / "axi" / "attn_axi4_lite_wrap.sv").exists(),
         "false_paths": [l for l in lines if l.startswith("set_false_path")],
         "clock_uncertainty_lines": [l for l in lines if l.startswith("set_clock_uncertainty")],
         "blockers": [

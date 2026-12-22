@@ -1,6 +1,6 @@
 # 17 SDC 完整性与 STA 覆盖：先审计，后签核（Issue #4）
 
-> 日期：2026-12-18　基线：main 98d6393（P4 SMIC40 varB）　状态：**BLOCKED / 不能签核**
+> 日期：2026-12-18；2026-12-22 按 rebase 后 main 062edd4 复核　基线：P4 SMIC40 varB 数据采集于 98d6393　状态：**BLOCKED / 不能签核**
 > 数据：`hw/results/sdc_audit.json`；脚本：`hw/flow/collect/sdc_audit.py`
 
 ## 0. 结论
@@ -45,7 +45,7 @@ set_max_transition=0、set_max_capacitance=0、set_max_fanout=0**。
 | `check_timing` 无未约束端点 | **未满足** | `syn.tcl` 从未调用 check_timing（grep=false），无输出可查 |
 | setup/hold 覆盖全部端点并输出表 | **未满足** | 只有 `report_timing max 1/10`；无 `report_analysis_coverage`，metrics 无 hold 列 |
 | 每条 false/multicycle 有 justification + 仿真/结构证据 | **未满足** | 唯一 `set_false_path -from [get_ports rst_n]` 只有注释“异步复位”；无仿真/结构证据；无 multicycle（count=0，但无 ledger） |
-| 复位按同步器方案建模并检查 recovery/removal | **未满足** | RTL 4 个 negedge rst_n 块没有 reset synchronizer；SDC 用 `set_false_path -from rst_n` 屏蔽了路径 |
+| 复位按同步器方案建模并检查 recovery/removal | **未满足** | 当前 main 的 8 个异步复位时序块（7 个 core/common 的 `negedge rst_n` + 1 个 AXI wrapper 的 `negedge s_axi_aresetn`）没有 reset synchronizer；P4 SDC 用 `set_false_path -from rst_n` 屏蔽路径，且未覆盖 wrapper 的 `s_axi_aclk`/`s_axi_aresetn` |
 | 约束审计结论写入 docs，命令/报告可复现 | **部分** | 本文 + `sdc_audit.json` 已记录；完整的 STA 复跑被 Genus 缺失阻塞 |
 
 ## 3. 缺口与下一步（精确）
@@ -58,8 +58,10 @@ set_max_transition=0、set_max_capacitance=0、set_max_fanout=0**。
    constrsint.sdc 生成 `-setup` / `-hold` 两条（同三角同一口径）。
 3. **复位例外。** `set_false_path -from [get_ports rst_n]` 把所有从 rst_n 出发的路
    径都排除了；在没有 reset synchronizer 的情况下，recovery/removal 根本未检查。
-   应先做 Issue #5 的 reset synchronizer，再对其输出建立普通时序约束，删掉这条
-    blanket false path；若保留，要求给出其覆盖范围和仿真证据（目前没有）。
+   当前 main 已合入 AXI wrapper（`s_axi_aclk`/`s_axi_aresetn`），但 P4 SDC 只覆盖
+   core 的 `clk`/`rst_n`；应先做 Issue #5 的 reset synchronizer，再对 core 与 wrapper
+   输出建立普通时序约束，删掉这条 blanket false path；若保留，要求给出其覆盖范围
+   和仿真证据（目前没有）。
 4. **max transition/capacitance/fanout：** 生成 SDC 无显式 constraint；目前依赖库
    默认/工具 DRC 报告，不能据此认定审计通过。需要明确列进 SDC 或记录“库默认+报告
    位置”。

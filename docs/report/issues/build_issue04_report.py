@@ -55,7 +55,7 @@ def build():
     doc = Document(); doc.core_properties.title = "Issue #4 SDC完整性与STA覆盖审计"; doc.core_properties.author = "attention team"
     for sec in doc.sections:
         sec.top_margin = Cm(2.0); sec.bottom_margin = Cm(1.8); sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
-        footer_page_field(sec)
+        footer_page_field(sec, "Issue #4 · SDC 完整性与 STA 覆盖审计  ·  ")
     st = doc.styles["Normal"]; st.font.name = "Microsoft YaHei"; st.font.size = Pt(10.5); st._element.rPr.rFonts.set(qn("w:eastAsia"), "Microsoft YaHei")
 
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(65); set_font(p.add_run("数字集成电路设计 · 课程项目技术报告"), 14, True, ORANGE)
@@ -64,16 +64,16 @@ def build():
     p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(12); set_font(p.add_run("静态审计：WNS=0 不能证明覆盖完整；缺少 check_timing 与 coverage"), 19, False, BLUE)
     rule(doc)
     for line in ["仓库：github.com/gravity-wh/attention", "对应 Issue：#4   ·   P1   ·   area:digital-ic",
-                 "基线：main 98d6393（P4 SMIC40 varB）",
-                 "日期：2026-12-18", "状态：BLOCKED / 未重跑 STA，不关闭 issue"]:
+                 "基线：main 062edd4（复核；P4 SMIC40 varB 数据采集基线 98d6393）",
+                 "日期：2026-12-18；2026-12-22 按 rebase 后 main 复核", "状态：BLOCKED / 未重跑 STA，不关闭 issue"]:
         pp = doc.add_paragraph(); pp.paragraph_format.space_after = Pt(5); set_font(pp.add_run(line), 11.1, False, "333333")
     doc.add_page_break()
 
     doc.add_heading("结论", level=1)
     for t in [
         "当前 WNS=0 不能当 SDC 完整或 STA 覆盖完整的证据。已提交文件没有 check_timing 输出，也没有 report_analysis_coverage 输出；report_timing 只报最差 1 条和 10 条路径，不能枚举未约束端点或给出全端点 setup/hold 覆盖表。",
-        "生成的 varB SDC 只有 1 条 create_clock、1 条未区分 -setup/-hold 的 clock uncertainty、1 条 input_delay、1 条 output_delay、1 条 false_path；没有 multicycle、max_transition、max_capacitance、max_fanout 约束。",
-        "唯一例外 set_false_path -from [get_ports rst_n] 把所有从 rst_n 出发的路径排除；当前 RTL 的 4 个 negedge rst_n 块没有 reset synchronizer，recovery/removal 没有检查。",
+        "已提交 P4 的 varB SDC 只有 1 条 create_clock、1 条未区分 -setup/-hold 的 clock uncertainty、1 条 input_delay、1 条 output_delay、1 条 false_path；没有 multicycle、max_transition、max_capacitance、max_fanout 约束。",
+        "唯一例外 set_false_path -from [get_ports rst_n] 把所有从 rst_n 出发的路径排除；当前 main 的 8 个异步复位时序块（7 个 core/common 的 negedge rst_n + 1 个 AXI wrapper 的 negedge s_axi_aresetn）没有 reset synchronizer，recovery/removal 没有检查；P4 SDC 也未覆盖 wrapper 的 s_axi_aclk/s_axi_aresetn。",
         "metrics.csv 只有 wns_ns，没有 hold、recovery/removal 或 endpoint coverage。当前重建 VM 没有 Genus，不能重跑 check_timing/report_analysis_coverage 或签核；Issue #4 保持 OPEN。",
     ]: bullet(doc, t)
 
@@ -113,7 +113,7 @@ def build():
         ["check_timing 无未约束端点", "未满足：syn.tcl 从未调用，check_timing=0"],
         ["setup/hold 覆盖全部端点并输出表", "未满足：只有 max 1/10 路径；无 report_analysis_coverage；metrics 无 hold 列"],
         ["每条 false/multicycle 有 justification + 仿真/结构证据", "未满足：唯一 false_path 只有“异步复位”注释，无结构/仿真证据；无 multicycle"],
-        ["复位按同步器方案建模并检查 recovery/removal", "未满足：4 个 negedge rst_n 块无 synchronizer；false_path 屏蔽路径"],
+        ["复位按同步器方案建模并检查 recovery/removal", "未满足：8 个异步复位时序块（7 个 rst_n + 1 个 s_axi_aresetn）无 synchronizer；false_path 屏蔽 rst_n 路径"],
         ["约束审计结论写入 docs，命令/报告可复现", "部分：工程笔记与 JSON 已记录；完整的 STA 复跑被 Genus 缺失阻塞"],
     ], widths=[6.7, 8.7], size=7.8)
     caption(doc, "表 3  当前 WNS=0 只说明已报告的最差路径满足 100 MHz，不说明 SDC 或覆盖完整。")
@@ -122,7 +122,7 @@ def build():
     for t in [
         "在 syn.tcl 的 report 段增加 check_timing -verbose → check_timing.rpt、report_analysis_coverage → coverage.rpt；需要 Genus 实测，本轮不盲改。",
         "把单条 set_clock_uncertainty 分成 -setup / -hold 两条，并对 hold 列和 recovery/removal 建报告。",
-        "复位例外 set_false_path -from rst_n 把所有从该端口出发的路径排除了；在没有 reset synchronizer 时 recovery/removal 未检查。先采用 #5 的异步断言/同步释放方案，再按工具要求设置复位检查或例外。",
+        "复位例外 set_false_path -from rst_n 把所有从该端口出发的路径排除了；在没有 reset synchronizer 时 recovery/removal 未检查。当前 main 另有 AXI wrapper 的 s_axi_aclk/s_axi_aresetn 未纳入 P4 SDC；先采用 #5 的异步断言/同步释放方案，再按工具要求设置复位检查或例外。",
         "补 multicycle 例外台账（当前 0 条也要说明是有意为之）；增加 max_transition/max_capacitance/max_fanout 约束或在报告中说明由库/工具默认处理。",
         "恢复 Genus 后重跑 check_timing/report_analysis_coverage，保存 setup/hold 全端点覆盖表和 recovery/removal 结果；在此之前不签核、不关闭 #4。",
     ]: bullet(doc, t)

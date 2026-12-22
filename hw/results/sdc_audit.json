@@ -41,6 +41,48 @@
     "check_timing": false,
     "timeDesign_postRoute": false
   },
+  "rtl_always_ff_total": 11,
+  "rtl_posedge_clocks": [
+    "clk",
+    "s_axi_aclk"
+  ],
+  "rtl_async_reset_blocks": [
+    {
+      "file": "hw/rtl/axi/attn_axi4_lite_wrap.sv",
+      "event": "posedge s_axi_aclk or negedge s_axi_aresetn"
+    },
+    {
+      "file": "hw/rtl/common/attn_mem_1r1w.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/common/attn_out_ctrl.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/common/attn_sync_fifo.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/core/recip_unit.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/ref/top_ref.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/varA/top_varA.sv",
+      "event": "posedge clk or negedge rst_n"
+    },
+    {
+      "file": "hw/rtl/varB/top_varB.sv",
+      "event": "posedge clk or negedge rst_n"
+    }
+  ],
+  "rtl_async_reset_count": 8,
+  "rtl_reset_synchronizer_present": false,
+  "rtl_axi_wrapper_present": true,
   "false_paths": [
     "set_false_path -from [get_ports rst_n]"
   ],
