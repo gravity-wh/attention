@@ -55,7 +55,7 @@ set_max_transition=0、set_max_capacitance=0、set_max_fanout=0**。
    `coverage.rpt`；并对输出做解析。当前命令链里没有这两项。
 2. **setup/hold uncertainty 分开定义。** 现在一条 `set_clock_uncertainty 0.5000`
    不带 `-setup/-hold`，无法分别比较 setup 与 hold；需要配置两个独立参数并在
-   constrsint.sdc 生成 `-setup` / `-hold` 两条（同三角同一口径）。
+   constraints.sdc 生成 `-setup` / `-hold` 两条（同三角同一口径）。
 3. **复位例外。** `set_false_path -from [get_ports rst_n]` 把所有从 rst_n 出发的路
    径都排除了；在没有 reset synchronizer 的情况下，recovery/removal 根本未检查。
    当前 main 已合入 AXI wrapper（`s_axi_aclk`/`s_axi_aresetn`），但 P4 SDC 只覆盖
