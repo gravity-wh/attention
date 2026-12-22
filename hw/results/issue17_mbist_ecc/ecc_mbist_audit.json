@@ -1,0 +1,96 @@
+{
+  "issue": "#17",
+  "scope": "read-only preflight for ECC/parity and MBIST; #2 selected DFF arrays, no compiled SRAM macro available",
+  "issue2_storage_decision": {
+    "issue": "#2",
+    "pr": 32,
+    "merge_commit": "aa1c8882743798dca4d39a6fc597420e9b50a7c1",
+    "decision": "keep DFF arrays; latch and compiled 1R1W SRAM macro not adopted",
+    "compiled_sram_macro_available": false,
+    "wrapper": "hw/rtl/common/attn_mem_1r1w.sv (1R1W wrapper/test; not integrated into top)"
+  },
+  "smic40_rf1r1ws": {
+    "liberty_path": "D:\\virtual machine\\centos7-eda\\sc9mc_tt.lib",
+    "liberty_file": "sc9mc_tt.lib",
+    "sha256": "07cc4778869657495feee51aa1f9012ce6a18383ec0f7eabe7a5d521dd3b2b2f",
+    "cells": [
+      {
+        "name": "RF1R1WS_X1M_A9TR40",
+        "area_um2": 3.1122,
+        "pins": [
+          "RBL",
+          "RWL",
+          "WBL",
+          "WWL"
+        ],
+        "latch_based": true,
+        "latch_enable": "WWL",
+        "dont_use": true,
+        "dont_touch": true
+      },
+      {
+        "name": "RF1R1WS_X1P4M_A9TR40",
+        "area_um2": 3.8304,
+        "pins": [
+          "RBL",
+          "RWL",
+          "WBL",
+          "WWL"
+        ],
+        "latch_based": true,
+        "latch_enable": "WWL",
+        "dont_use": true,
+        "dont_touch": true
+      },
+      {
+        "name": "RF1R1WS_X2M_A9TR40",
+        "area_um2": 3.8304,
+        "pins": [
+          "RBL",
+          "RWL",
+          "WBL",
+          "WWL"
+        ],
+        "latch_based": true,
+        "latch_enable": "WWL",
+        "dont_use": true,
+        "dont_touch": true
+      }
+    ]
+  },
+  "rtl_mbist_ecc_hits": [],
+  "rtl_has_ecc_or_mbist": false,
+  "storage_without_macro": {
+    "varB_qm_km_vm_bits": 7680,
+    "varB_s_row_bits": 512,
+    "varB_pu_row_bits": 272,
+    "varB_erow_bits": 544,
+    "p4_varB_regs": 9411,
+    "p4_area_um2": 67960.6,
+    "note": "all are synthesized DFF arrays; no compiled SRAM/1R1W macro instance or BIST collar"
+  },
+  "conditional_ecc_sizing": {
+    "if_10bit_data_word_1r1w": {
+      "data_bits": 10,
+      "secded_check_bits": 5,
+      "total_bits": 15,
+      "overhead_pct": 50,
+      "note": "standard Hamming SECDED expansion; not implemented"
+    },
+    "if_16bit_data_word_1r1w": {
+      "data_bits": 16,
+      "secded_check_bits": 6,
+      "total_bits": 22,
+      "overhead_pct": 37.5,
+      "note": "standard Hamming SECDED expansion; not implemented"
+    }
+  },
+  "decision": "BLOCKED / NOT APPLICABLE ON CURRENT DFF ARCHITECTURE: #2 已合并并决定保持 DFF 阵列，没有选定或提供多 bit SRAM 编译宏。当前 RTL 只有 DFF 阵列，SMIC40 标准单元库只提供 RF1R1WS 单 bit 1R1W 寄存器文件单元，没有多 bit SRAM/1R1W 编译宏、ECC/MBIST collar 或错误注入对象。",
+  "conditions_to_start": [
+    "若未来改变 #2 的 DFF 结论并选定具体 SRAM 宏，或自建 1R1W RF 阵列：提交位宽、深度、宏数量、读延迟、是否有 BIST/ECC 端口，并提供 .lib/.lef/.gds 或可仿真模型",
+    "确认宏提供厂商 ECC 或可加 parity/ECC 的读写端口；否则先做宏外围 ECC 编解码",
+    "确认 March 测试时钟、复位和测试访问路径，再生成 BIST collar 与错误注入",
+    "工具环境具备可综合/可仿真的 SRAM 宏模型与故障注入模型"
+  ],
+  "work_done": "PDK 审查、RTL 扫描、条件 ECC 位数说明；#2 结论为保持 DFF；未生成 BIST/March/错误注入"
+}
