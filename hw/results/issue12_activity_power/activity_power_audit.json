@@ -1,0 +1,414 @@
+{
+  "issue": "#12",
+  "scope": "read-only comparison of committed P4 synthesis reports and gate-level activity power summary",
+  "vectorless_genus_25_12_tt_100mhz": {
+    "ref": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.00915283,
+          "internal_mw": 14.8422,
+          "switching_mw": 0.584665,
+          "total_mw": 15.436
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.0035997,
+          "internal_mw": 0.765935,
+          "switching_mw": 2.34459,
+          "total_mw": 3.1141300000000003
+        },
+        "Subtotal": {
+          "leakage_mw": 0.0127525,
+          "internal_mw": 15.6081,
+          "switching_mw": 2.9292599999999998,
+          "total_mw": 18.5501
+        }
+      },
+      "total_mw": 18.5501
+    },
+    "varA": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.007715649999999999,
+          "internal_mw": 12.5306,
+          "switching_mw": 0.489463,
+          "total_mw": 13.027800000000001
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.0038663099999999995,
+          "internal_mw": 0.75312,
+          "switching_mw": 1.98109,
+          "total_mw": 2.73808
+        },
+        "Subtotal": {
+          "leakage_mw": 0.011582,
+          "internal_mw": 13.2838,
+          "switching_mw": 2.4705500000000002,
+          "total_mw": 15.765899999999998
+        }
+      },
+      "total_mw": 15.7659
+    },
+    "varB": {
+      "categories": {
+        "register": {
+          "leakage_mw": 0.00339766,
+          "internal_mw": 5.53502,
+          "switching_mw": 0.229319,
+          "total_mw": 5.767740000000001
+        },
+        "latch": {
+          "leakage_mw": 0.0,
+          "internal_mw": 0.0,
+          "switching_mw": 0.0,
+          "total_mw": 0.0
+        },
+        "logic": {
+          "leakage_mw": 0.00237879,
+          "internal_mw": 0.956608,
+          "switching_mw": 1.66902,
+          "total_mw": 2.628
+        },
+        "Subtotal": {
+          "leakage_mw": 0.00577644,
+          "internal_mw": 6.49163,
+          "switching_mw": 1.8983299999999999,
+          "total_mw": 8.39574
+        }
+      },
+      "total_mw": 8.3957
+    }
+  },
+  "activity_driven_innovus_25_12_100mhz": {
+    "ref": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.95044177,
+          "leakage_mw": 0.01215531,
+          "total_mw": 13.96259707,
+          "energy_nj": 1456.717752
+        },
+        "extreme_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.73259257,
+          "leakage_mw": 0.01155613,
+          "total_mw": 13.74414869,
+          "energy_nj": 1433.927033
+        },
+        "random_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 14.00769207,
+          "leakage_mw": 0.01234528,
+          "total_mw": 14.02003735,
+          "energy_nj": 1462.710497
+        },
+        "zero_0": {
+          "duration_us": 104.33,
+          "coverage_pct": 99.6728,
+          "dynamic_mw": 13.54829916,
+          "leakage_mw": 0.01110345,
+          "total_mw": 13.55940261,
+          "energy_nj": 1414.652474
+        }
+      },
+      "mean_total_mw": 13.8215,
+      "min_total_mw": 13.55940261,
+      "max_total_mw": 14.02003735
+    },
+    "varA": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 28.55,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.74542474,
+          "leakage_mw": 0.01090351,
+          "total_mw": 11.75632825,
+          "energy_nj": 335.643172
+        },
+        "extreme_0": {
+          "duration_us": 35.27,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.66213622,
+          "leakage_mw": 0.01058682,
+          "total_mw": 11.67272305,
+          "energy_nj": 411.696942
+        },
+        "random_0": {
+          "duration_us": 36.23,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.87046439,
+          "leakage_mw": 0.01113709,
+          "total_mw": 11.88160148,
+          "energy_nj": 430.470422
+        },
+        "zero_0": {
+          "duration_us": 36.23,
+          "coverage_pct": 98.5811,
+          "dynamic_mw": 11.43836101,
+          "leakage_mw": 0.01018549,
+          "total_mw": 11.4485465,
+          "energy_nj": 414.78084
+        }
+      },
+      "mean_total_mw": 11.6898,
+      "min_total_mw": 11.4485465,
+      "max_total_mw": 11.88160148
+    },
+    "varB": {
+      "samples": {
+        "cancel_0": {
+          "duration_us": 21.43,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.35855665,
+          "leakage_mw": 0.00557376,
+          "total_mw": 5.36413042,
+          "energy_nj": 114.953315
+        },
+        "extreme_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.31361015,
+          "leakage_mw": 0.00530373,
+          "total_mw": 5.31891388,
+          "energy_nj": 116.537403
+        },
+        "random_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.59505171,
+          "leakage_mw": 0.00564063,
+          "total_mw": 5.60069233,
+          "energy_nj": 122.711169
+        },
+        "zero_0": {
+          "duration_us": 21.91,
+          "coverage_pct": 98.9467,
+          "dynamic_mw": 5.0622441,
+          "leakage_mw": 0.00513264,
+          "total_mw": 5.06737673,
+          "energy_nj": 111.026224
+        }
+      },
+      "mean_total_mw": 5.3378,
+      "min_total_mw": 5.06737673,
+      "max_total_mw": 5.60069233
+    }
+  },
+  "varB_comparison": {
+    "vectorless_mw": 8.3957,
+    "activity_random_mw": 5.60069233,
+    "activity_zero_mw": 5.06737673,
+    "vectorless_over_random_pct": 49.9,
+    "vectorless_over_zero_pct": 65.68,
+    "activity_total_range_mw": [
+      5.06737673,
+      5.60069233
+    ]
+  },
+  "vector_coverage": {
+    "available_activity_classes": [
+      "cancel",
+      "extreme",
+      "random",
+      "zero"
+    ],
+    "missing_classes": [
+      "cont",
+      "reset"
+    ],
+    "raw_vcd_committed": false,
+    "yosys_gate_vcd_classes": [
+      "reset_0",
+      "cont_0",
+      "random_0",
+      "zero_0",
+      "extreme_0",
+      "cancel_0"
+    ],
+    "yosys_gate_vcd_missing_classes": [],
+    "yosys_gate_vcd_committed": true,
+    "vcd_script": "hw/results/p4-sm40-20261120/reproduce/gate-vcd.sh",
+    "power_script": "hw/results/p4-sm40-20261120/reproduce/run-power-sweep.sh"
+  },
+  "yosys_varB_gate_vcd_20261221": {
+    "mapping": {
+      "tool": "Yosys 0.72+34 with bundled read_slang",
+      "rtl_top": "top_varB",
+      "defines": {
+        "ATTN_QB": 10,
+        "ATTN_QF": 7,
+        "ATTN_LUT": 4
+      },
+      "liberty": "/root/tools/sc9mc_tt.lib (SMIC 40LL SC9MC RVT TT, copy of sc9mc_logic0040ll_base_rvt_c40_tt_typical_max_1p10v_25c.lib)",
+      "netlist": "yosys_varB/netlist_varB_yosys.v",
+      "netlist_sha256": "4881be384aa9ac1c94c8713862d5e84f188af51739dff714d6ca1f7adc4d3489",
+      "instances": 55479,
+      "distinct_cell_types": 66,
+      "sequential_cells": {
+        "DFFQ_X0P5M_A9TR40": 9024,
+        "DFFRPQ_X0P5M_A9TR40": 388,
+        "DFFSQ_X0P5M_A9TR40": 1
+      },
+      "liberty_cells": 1027,
+      "all_cell_types_in_liberty": true,
+      "area_liberty_units": 87285.9582,
+      "read_slang_warning": "rtl/varB/top_varB.sv:233: asynchronous load value missing for variable '\\nzrow_r'"
+    },
+    "simulation": {
+      "simulator": "Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod), --cc --exe --trace without --timing",
+      "harness": "yosys_varB/gate_harness.cpp (clock and bounded window driven from C++; equivalent to tb_power.sv)",
+      "cell_models": "yosys_varB/cells-functional.v (Yosys read_liberty -ignore_miss_func -ignore_miss_dir -ignore_miss_data_latch -ignore_buses sc9mc_tt.lib; write_verilog -noattr)",
+      "host_compiler": "clang 10.0.0 from VCS V-2023.12-SP2 qualis-llvm with VCS libc++ headers/libc++.so.1; system g++ 4.8.5 rejected Verilator --timing output (-faligned-new, -fcf-protection=none, -fcoroutines)",
+      "clock_mhz": 100,
+      "timescale": "1ps",
+      "window": "first load edge to last output sample; VCD dump starts at 70000 ps, window_start at 75000 ps",
+      "trace_scope": "Verilator public signals of top_varB (856 unique signals / 9519 bits); anonymous synthesized gate nets are not traced"
+    },
+    "classes": {
+      "reset_0": {
+        "pass": true,
+        "cycles": 1422,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 854,
+        "bit_toggles": 76002,
+        "clock_bit_toggles": 4383,
+        "bit_toggles_excluding_clock": 71619,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/reset_0.vcd",
+        "vcd_sha256": "d707f00c70b20f8d4f459de1b5d42aa48a65ce1743bdd41e18c3c12eb36e0815"
+      },
+      "cont_0": {
+        "pass": true,
+        "cycles": 1422,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 851,
+        "bit_toggles": 76246,
+        "clock_bit_toggles": 4383,
+        "bit_toggles_excluding_clock": 71863,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/cont_0.vcd",
+        "vcd_sha256": "e9ac5c3a451e889699923dba0c5bc4b8b96cfc2d53dc03f2077a364bb29ef422"
+      },
+      "random_0": {
+        "pass": true,
+        "cycles": 1422,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 852,
+        "bit_toggles": 75321,
+        "clock_bit_toggles": 4383,
+        "bit_toggles_excluding_clock": 70938,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/random_0.vcd",
+        "vcd_sha256": "7cd0ea875c908bb4761cad82b2e70f83bb76e27d127eb580928c3ec3069190ae"
+      },
+      "zero_0": {
+        "pass": true,
+        "cycles": 1422,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 66,
+        "bit_toggles": 15740,
+        "clock_bit_toggles": 4383,
+        "bit_toggles_excluding_clock": 11357,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/zero_0.vcd",
+        "vcd_sha256": "8507875a1970fd177529ba87616bafd516b644eb2a5806cf06ee21c7d1f82ce9"
+      },
+      "extreme_0": {
+        "pass": true,
+        "cycles": 1422,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 711,
+        "bit_toggles": 50574,
+        "clock_bit_toggles": 4383,
+        "bit_toggles_excluding_clock": 46191,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/extreme_0.vcd",
+        "vcd_sha256": "8475767dc8819cc233d99a4452ab72e6d821ce647da12f41ba56f422d9bfeb13"
+      },
+      "cancel_0": {
+        "pass": true,
+        "cycles": 1374,
+        "duration_ns": 21430.0,
+        "outputs": 256,
+        "signals": 856,
+        "signal_bits": 9519,
+        "active_signals": 851,
+        "bit_toggles": 40139,
+        "clock_bit_toggles": 4287,
+        "bit_toggles_excluding_clock": 35852,
+        "vcd": "hw/results/issue12_activity_power/yosys_varB/vcd/cancel_0.vcd",
+        "vcd_sha256": "cc8eb91bd050a2c9e0b7f2ef93482a51504d4c78b32adc791345701d7844511d"
+      }
+    },
+    "all_six_pass": true,
+    "total_bit_toggles_six_classes": 334022,
+    "summary_json": "hw/results/issue12_activity_power/yosys_varB/activity_summary.json",
+    "audit_script": "hw/flow/collect/vcd_activity_audit.py",
+    "boundaries": [
+      "Zero-delay functional VCD from the Yosys mapping netlist; not the P4 Genus/Innovus netlist and not SDF-annotated.",
+      "No Innovus or other power engine was run on this netlist; no mW or nJ values are derived from these VCDs.",
+      "P4 activity-driven power summary.csv still covers only random/zero/extreme/cancel; reset/cont have VCD and toggle counts here but no P4 mW sample.",
+      "Clock gating and operand isolation are not implemented."
+    ]
+  },
+  "varB_activity_register_dominance": {
+    "register_total_mw": 5.767740000000001,
+    "subtotal_mw": 8.3957,
+    "register_share_pct": 68.7,
+    "qmkv_bits": 7680,
+    "total_regs": 9411,
+    "qmkv_bits_share_pct": 81.6,
+    "coarse_saving_upper_bound_if_qmkv_clock_power_fully_gated_mw": 4.707
+  },
+  "candidates": [
+    {
+      "group": "qm/km/vm load arrays",
+      "bits": 7680,
+      "activity": "written only under ld_en; idle during compute",
+      "candidate": "clock gate on load write enable group (or operand isolation)",
+      "risk": "flow currently disables ICG for fair comparison; DFT/test mode, reset, scan mux and recovery/removal must be checked",
+      "benefit": "coarse upper bound only; exact saving needs per-group clock-pin power"
+    },
+    {
+      "group": "erow per-row buffers",
+      "bits": 544,
+      "activity": "A writes / C reads per row",
+      "candidate": "row-level enable already exists; consider ICG if measured clock power is significant",
+      "risk": "read/write overlap and early-release timing; small bit count"
+    },
+    {
+      "group": "combinational datapath (u_exp, u_quant, multipliers)",
+      "bits": null,
+      "activity": "activity varies by vector class",
+      "candidate": "operand isolation / enable on unused lanes",
+      "risk": "most candidates add muxes on critical paths; must preserve bit-exact regressions"
+    }
+  ],
+  "gating_implemented": false,
+  "status": "analysis only; Yosys SMIC40 mapping and six-class gate VCD done (switching counts, no power conversion); P4 Innovus activity power still 4/6 classes; gating not implemented"
+}

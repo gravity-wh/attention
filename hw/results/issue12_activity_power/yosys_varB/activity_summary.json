@@ -1,0 +1,448 @@
+{
+  "issue": "#12",
+  "scope": "zero-delay gate-level VCD from the Yosys SMIC40-mapped varB netlist, simulated with Verilator; switching counts only, no power conversion",
+  "generated_by": "hw/flow/collect/vcd_activity_audit.py",
+  "mapping": {
+    "tool": "Yosys 0.72+34 with bundled read_slang",
+    "rtl_top": "top_varB",
+    "defines": {
+      "ATTN_QB": 10,
+      "ATTN_QF": 7,
+      "ATTN_LUT": 4
+    },
+    "liberty": "/root/tools/sc9mc_tt.lib (SMIC 40LL SC9MC RVT TT, copy of sc9mc_logic0040ll_base_rvt_c40_tt_typical_max_1p10v_25c.lib)",
+    "netlist": "yosys_varB/netlist_varB_yosys.v",
+    "netlist_sha256": "4881be384aa9ac1c94c8713862d5e84f188af51739dff714d6ca1f7adc4d3489",
+    "instances": 55479,
+    "distinct_cell_types": 66,
+    "sequential_cells": {
+      "DFFQ_X0P5M_A9TR40": 9024,
+      "DFFRPQ_X0P5M_A9TR40": 388,
+      "DFFSQ_X0P5M_A9TR40": 1
+    },
+    "liberty_cells": 1027,
+    "all_cell_types_in_liberty": true,
+    "area_liberty_units": 87285.9582,
+    "read_slang_warning": "rtl/varB/top_varB.sv:233: asynchronous load value missing for variable '\\nzrow_r'"
+  },
+  "simulation": {
+    "simulator": "Verilator 5.055 devel rev v5.054-666-g82c52b78e (mod), --cc --exe --trace without --timing",
+    "harness": "yosys_varB/gate_harness.cpp (clock and bounded window driven from C++; equivalent to tb_power.sv)",
+    "cell_models": "yosys_varB/cells-functional.v (Yosys read_liberty -ignore_miss_func -ignore_miss_dir -ignore_miss_data_latch -ignore_buses sc9mc_tt.lib; write_verilog -noattr)",
+    "host_compiler": "clang 10.0.0 from VCS V-2023.12-SP2 qualis-llvm with VCS libc++ headers/libc++.so.1; system g++ 4.8.5 rejected Verilator --timing output (-faligned-new, -fcf-protection=none, -fcoroutines)",
+    "clock_mhz": 100,
+    "timescale": "1ps",
+    "window": "first load edge to last output sample; VCD dump starts at 70000 ps, window_start at 75000 ps",
+    "trace_scope": "Verilator public signals of top_varB (856 unique signals / 9519 bits); anonymous synthesized gate nets are not traced"
+  },
+  "classes": {
+    "reset_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4384,
+      "first_time_ps": 70000,
+      "last_time_ps": 21985000,
+      "active_signals": 854,
+      "bit_toggles": 76002,
+      "clock_bit_toggles": 4383,
+      "bit_toggles_excluding_clock": 71619,
+      "value_changes": 16543,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.c_acc",
+          "bit_toggles": 19696
+        },
+        {
+          "signal": "TOP.top_varB.a_acc",
+          "bit_toggles": 14188
+        },
+        {
+          "signal": "TOP.top_varB.ld_data",
+          "bit_toggles": 4853
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.rem",
+          "bit_toggles": 3657
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 2625
+        },
+        {
+          "signal": "TOP.top_varB.a_tsum",
+          "bit_toggles": 2061
+        },
+        {
+          "signal": "TOP.top_varB.o_data",
+          "bit_toggles": 1733
+        },
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        }
+      ],
+      "sha256": "d707f00c70b20f8d4f459de1b5d42aa48a65ce1743bdd41e18c3c12eb36e0815",
+      "vcd_bytes": 324201,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21985.0,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "cycles": 1422,
+        "dump_warnings": 2
+      }
+    },
+    "cont_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4384,
+      "first_time_ps": 70000,
+      "last_time_ps": 21985000,
+      "active_signals": 851,
+      "bit_toggles": 76246,
+      "clock_bit_toggles": 4383,
+      "bit_toggles_excluding_clock": 71863,
+      "value_changes": 16543,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.c_acc",
+          "bit_toggles": 19246
+        },
+        {
+          "signal": "TOP.top_varB.a_acc",
+          "bit_toggles": 14736
+        },
+        {
+          "signal": "TOP.top_varB.ld_data",
+          "bit_toggles": 4959
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.rem",
+          "bit_toggles": 3837
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 2564
+        },
+        {
+          "signal": "TOP.top_varB.a_tsum",
+          "bit_toggles": 2091
+        },
+        {
+          "signal": "TOP.top_varB.o_data",
+          "bit_toggles": 1743
+        },
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        }
+      ],
+      "sha256": "e9ac5c3a451e889699923dba0c5bc4b8b96cfc2d53dc03f2077a364bb29ef422",
+      "vcd_bytes": 325458,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21985.0,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "cycles": 1422,
+        "dump_warnings": 2
+      }
+    },
+    "random_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4384,
+      "first_time_ps": 70000,
+      "last_time_ps": 21985000,
+      "active_signals": 852,
+      "bit_toggles": 75321,
+      "clock_bit_toggles": 4383,
+      "bit_toggles_excluding_clock": 70938,
+      "value_changes": 16553,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.c_acc",
+          "bit_toggles": 19110
+        },
+        {
+          "signal": "TOP.top_varB.a_acc",
+          "bit_toggles": 14558
+        },
+        {
+          "signal": "TOP.top_varB.ld_data",
+          "bit_toggles": 4906
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.rem",
+          "bit_toggles": 3856
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 2645
+        },
+        {
+          "signal": "TOP.top_varB.a_tsum",
+          "bit_toggles": 1928
+        },
+        {
+          "signal": "TOP.top_varB.o_data",
+          "bit_toggles": 1653
+        },
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        }
+      ],
+      "sha256": "7cd0ea875c908bb4761cad82b2e70f83bb76e27d127eb580928c3ec3069190ae",
+      "vcd_bytes": 324377,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21985.0,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "cycles": 1422,
+        "dump_warnings": 2
+      }
+    },
+    "zero_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4384,
+      "first_time_ps": 70000,
+      "last_time_ps": 21985000,
+      "active_signals": 66,
+      "bit_toggles": 15740,
+      "clock_bit_toggles": 4383,
+      "bit_toggles_excluding_clock": 11357,
+      "value_changes": 11498,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        },
+        {
+          "signal": "TOP.top_varB.pv_done",
+          "bit_toggles": 1024
+        },
+        {
+          "signal": "TOP.top_varB.a_j",
+          "bit_toggles": 956
+        },
+        {
+          "signal": "TOP.top_varB.c_j",
+          "bit_toggles": 956
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 671
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.rem",
+          "bit_toggles": 640
+        },
+        {
+          "signal": "TOP.top_varB.pv_first",
+          "bit_toggles": 512
+        },
+        {
+          "signal": "TOP.top_varB.a_tsum",
+          "bit_toggles": 511
+        }
+      ],
+      "sha256": "8507875a1970fd177529ba87616bafd516b644eb2a5806cf06ee21c7d1f82ce9",
+      "vcd_bytes": 159885,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21985.0,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "cycles": 1422,
+        "dump_warnings": 2
+      }
+    },
+    "extreme_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4384,
+      "first_time_ps": 70000,
+      "last_time_ps": 21985000,
+      "active_signals": 711,
+      "bit_toggles": 50574,
+      "clock_bit_toggles": 4383,
+      "bit_toggles_excluding_clock": 46191,
+      "value_changes": 15567,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.c_acc",
+          "bit_toggles": 12138
+        },
+        {
+          "signal": "TOP.top_varB.a_acc",
+          "bit_toggles": 6796
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.rem",
+          "bit_toggles": 3501
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 2402
+        },
+        {
+          "signal": "TOP.top_varB.ld_data",
+          "bit_toggles": 1904
+        },
+        {
+          "signal": "TOP.top_varB.a_tsum",
+          "bit_toggles": 1550
+        },
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.o_data",
+          "bit_toggles": 1468
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        }
+      ],
+      "sha256": "8475767dc8819cc233d99a4452ab72e6d821ce647da12f41ba56f422d9bfeb13",
+      "vcd_bytes": 294375,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21985.0,
+        "duration_ns": 21910.0,
+        "outputs": 256,
+        "cycles": 1422,
+        "dump_warnings": 2
+      }
+    },
+    "cancel_0": {
+      "signals": 856,
+      "signal_bits": 9519,
+      "timestamps": 4288,
+      "first_time_ps": 70000,
+      "last_time_ps": 21505000,
+      "active_signals": 851,
+      "bit_toggles": 40139,
+      "clock_bit_toggles": 4287,
+      "bit_toggles_excluding_clock": 35852,
+      "value_changes": 12551,
+      "top_signals_by_bit_toggles": [
+        {
+          "signal": "TOP.top_varB.a_acc",
+          "bit_toggles": 13226
+        },
+        {
+          "signal": "TOP.top_varB.ld_data",
+          "bit_toggles": 4085
+        },
+        {
+          "signal": "TOP.top_varB.a_g",
+          "bit_toggles": 1536
+        },
+        {
+          "signal": "TOP.top_varB.ld_addr",
+          "bit_toggles": 1522
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.cnt",
+          "bit_toggles": 1278
+        },
+        {
+          "signal": "TOP.top_varB.o_data",
+          "bit_toggles": 1229
+        },
+        {
+          "signal": "TOP.top_varB.a_j",
+          "bit_toggles": 956
+        },
+        {
+          "signal": "TOP.top_varB.c_j",
+          "bit_toggles": 956
+        },
+        {
+          "signal": "TOP.top_varB.u_rcp.quo",
+          "bit_toggles": 799
+        },
+        {
+          "signal": "TOP.top_varB.a_maxv",
+          "bit_toggles": 667
+        }
+      ],
+      "sha256": "cc8eb91bd050a2c9e0b7f2ef93482a51504d4c78b32adc791345701d7844511d",
+      "vcd_bytes": 197609,
+      "simulation": {
+        "pass": true,
+        "start_ns": 75.0,
+        "end_ns": 21505.0,
+        "duration_ns": 21430.0,
+        "outputs": 256,
+        "cycles": 1374,
+        "dump_warnings": 2
+      }
+    }
+  },
+  "coverage": {
+    "classes_present": [
+      "reset_0",
+      "cont_0",
+      "random_0",
+      "zero_0",
+      "extreme_0",
+      "cancel_0"
+    ],
+    "missing_classes": [],
+    "all_six_pass": true
+  },
+  "boundaries": [
+    "Zero-delay functional VCD from the Yosys mapping netlist; not the P4 Genus/Innovus netlist and not SDF-annotated.",
+    "No Innovus or other power engine was run on this netlist; no mW or nJ values are derived from these VCDs.",
+    "P4 activity-driven power summary.csv still covers only random/zero/extreme/cancel; reset/cont have VCD and toggle counts here but no P4 mW sample.",
+    "Clock gating and operand isolation are not implemented."
+  ]
+}

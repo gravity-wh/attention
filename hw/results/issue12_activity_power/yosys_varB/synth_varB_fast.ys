@@ -1,0 +1,19 @@
+read_slang --top top_varB -DATTN_QB=10 -DATTN_QF=7 -DATTN_LUT=4 -I rtl/common -I rtl/core rtl/common/attn_pkg.sv rtl/core/fp16_quant.sv rtl/core/exp2_unit.sv rtl/core/fix2fp16.sv rtl/core/recip_unit.sv rtl/varB/top_varB.sv
+hierarchy -check -top top_varB
+proc
+flatten
+opt_expr
+opt_clean
+check
+memory -nomap
+opt -full
+memory_map
+opt -full
+techmap
+opt -full
+dfflibmap -liberty /root/tools/sc9mc_tt.lib
+abc -liberty /root/tools/sc9mc_tt.lib -script "+strash; &get -n; &dch -f; &nf; &put"
+opt_clean -purge
+setundef -zero
+write_verilog -noattr -noexpr -nohex -nodec /root/issue12/work/netlist_varB_yosys.v
+stat -liberty /root/tools/sc9mc_tt.lib
